@@ -38,6 +38,9 @@ pub struct Hello {
     pub panicked: Option<insulr_core::crash::Panicked>,
 }
 
+/// How long after a connection to insulrd fails or drops the next is made.
+pub const TRIES_AFTER: Duration = Duration::from_secs(1);
+
 /// What insulrd says of itself, or `None` when it can't be asked.
 pub fn hello() -> Option<Hello> {
     let mut client = Client::connect().ok()?;
@@ -98,7 +101,7 @@ pub fn subscribe() -> async_channel::Receiver<Event> {
                     }
                 }
             }
-            std::thread::sleep(Duration::from_secs(1));
+            std::thread::sleep(TRIES_AFTER);
         }
     });
     rx
@@ -360,6 +363,14 @@ pub async fn restart_sidecar() -> std::io::Result<()> {
 /// How the sidecar ended, once it has.
 pub fn sidecar_ended() -> Option<ExitStatus> {
     SIDECAR.with(|sidecar| sidecar.borrow_mut().as_mut().and_then(|c| c.try_wait().ok().flatten()))
+}
+
+/// Forgets this app's sidecar if it has ended, as another insulrd answers in
+/// its place.
+pub fn forget_ended_sidecar() {
+    if sidecar_ended().is_some() {
+        SIDECAR.with(|sidecar| sidecar.borrow_mut().take());
+    }
 }
 
 /// insulrd next to this binary (a cargo build), else from PATH.

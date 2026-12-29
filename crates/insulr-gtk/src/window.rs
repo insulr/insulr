@@ -265,6 +265,9 @@ const SESSION_EVERY: std::time::Duration = std::time::Duration::from_secs(5);
 const INSULRD_STARTS_WITHIN: std::time::Duration = std::time::Duration::from_millis(1500);
 /// How long an insulrd gets otherwise.
 const INSULRD_ANSWERS_WITHIN: std::time::Duration = std::time::Duration::from_millis(500);
+/// How long insulrd can't be reached before the banner says so, as one that
+/// starts or restarts is there again by then.
+const INSULRD_AWAY_FOR: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// What a switcher goes back through (see `switcher`), and its shortcut.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1956,6 +1959,8 @@ struct Shared {
     connected: Cell<bool>,
     /// insulrd went away after its last status.
     lost: Cell<bool>,
+    /// Since when insulrd can't be reached and why, while it can't.
+    away: RefCell<Option<(std::time::Instant, String)>>,
     started_daemon: Cell<bool>,
     /// This computer's memory and CPU, sampled every couple of seconds.
     host_usage: Cell<Option<usage::HostUsage>>,
@@ -2088,6 +2093,7 @@ impl Shared {
                     insulrd: RefCell::default(),
                     connected: Cell::new(false),
                     lost: Cell::new(false),
+                    away: RefCell::default(),
                     started_daemon: Cell::new(false),
                     usage: RefCell::default(),
                     usage_read: RefCell::default(),
@@ -2458,7 +2464,7 @@ impl Shared {
         }
     }
 
-    fn on_event(&self, event: Event) {
+    fn on_event(self: &Rc<Self>, event: Event) {
         match event {
             Event::Hello(hello) => {
                 *self.insulrd.borrow_mut() = hello;
@@ -2470,6 +2476,26 @@ impl Shared {
             Event::Disconnected(why) => {
                 self.lost.set(true);
                 self.unread_reply.borrow_mut().take();
+                let since = self.away.borrow().as_ref().map(|(since, _)| *since);
+                *self.away.borrow_mut() = Some((since.unwrap_or_else(std::time::Instant::now), why));
+                if since.is_none() {
+                    // Nothing more may come until insulrd is back: the
+                    // service's socket takes the next connection without it.
+                    // One that's back by then has been connected to first.
+                    let weak = Rc::downgrade(self);
+                    glib::timeout_add_local_once(INSULRD_AWAY_FOR + daemon::TRIES_AFTER, move || {
+                        if let Some(shared) = weak.upgrade() {
+                            shared.tell_away();
+                        }
+                    });
+                }
+                // What it said of its configuration went with it.
+                if self.unread_config.replace(false) {
+                    self.unreachable.borrow_mut().take();
+                    for app in self.windows() {
+                        app.show_banner();
+                    }
+                }
                 if !self.started_daemon.replace(true) {
                     match self.last() {
                         Some(app) => app.start_daemon(),
@@ -2477,21 +2503,12 @@ impl Shared {
                     }
                     return;
                 }
-                let why = match daemon::sidecar_ended() {
-                    // Translators: {status} is how the program ended, such as
-                    // "exit status: 1".
-                    Some(status) => gettext!("{why}; the insulrd this app started stopped ({status})", why, status),
-                    None => why,
-                };
-                *self.unreachable.borrow_mut() = Some(gettext!("insulrd isn't reachable: {why}", why));
-                self.unread_config.set(false);
-                for app in self.windows() {
-                    app.show_banner();
-                }
+                self.tell_away();
             }
             // Its terminals carry on; the rest waits for a restart.
             Event::UnreadConfig(why) => {
                 self.lost.set(true);
+                self.back();
                 self.started_daemon.set(true);
                 *self.unreachable.borrow_mut() = Some(why);
                 self.unread_config.set(true);
@@ -2500,11 +2517,41 @@ impl Shared {
                 }
             }
             Event::Unreadable(why) => {
+                self.back();
                 *self.unread_reply.borrow_mut() = Some(why);
                 for app in self.windows() {
                     app.show_banner();
                 }
             }
+        }
+    }
+
+    /// Has the banner say that insulrd can't be reached, once it hasn't been
+    /// for `INSULRD_AWAY_FOR`, or the one this app started has ended.
+    fn tell_away(&self) {
+        let Some((since, why)) = self.away.borrow().clone() else { return };
+        let ended = daemon::sidecar_ended();
+        if ended.is_none() && since.elapsed() < INSULRD_AWAY_FOR {
+            return;
+        }
+        let why = match ended {
+            // Translators: {status} is how the program ended, such as
+            // "exit status: 1".
+            Some(status) => gettext!("{why}; the insulrd this app started stopped ({status})", why, status),
+            None => why,
+        };
+        *self.unreachable.borrow_mut() = Some(gettext!("insulrd isn't reachable: {why}", why));
+        for app in self.windows() {
+            app.show_banner();
+        }
+    }
+
+    /// insulrd answers, whatever it says.
+    fn back(&self) {
+        self.unreachable.borrow_mut().take();
+        self.unread_config.set(false);
+        if self.away.borrow_mut().take().is_some() {
+            daemon::forget_ended_sidecar();
         }
     }
 
@@ -2527,8 +2574,7 @@ impl Shared {
         }
         *self.status.borrow_mut() = status;
         self.connected.set(true);
-        self.unreachable.borrow_mut().take();
-        self.unread_config.set(false);
+        self.back();
         // Back after a panic, as an insulrd under the service is, it has
         // written its report.
         if self.lost.replace(false) {
