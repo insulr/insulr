@@ -1,0 +1,3 @@
+#!/bin/sh
+# devbox's own name, as the machine the screencast's ssh reaches.
+echo devbox

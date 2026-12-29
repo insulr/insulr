@@ -1,0 +1,24 @@
+{"type":"ok"}
+{"type":"taken"}
+{"type":"error","message":"there's no workspace app1","code":"not_found"}
+{"type":"status","workspaces":[{"name":"app1","profile":"work","directory":"/src/app1","environment":[{"name":"KEY","source":{"kind":"secret"},"default":true,"stored":true}],"connection":{"name":"devbox","command":"ssh -t {env} devbox {login-shell}","env":"-o SendEnv={name}","source":"SSH hosts","remote_sh":"ssh -T devbox sh","tunnel":"ssh -N -D 127.0.0.1:{port} devbox","forward":"ssh -N -R {remote}:{local} devbox","waypipe":"-c zstd","sound":true,"keep":"there"}}],"profiles":[{"id":"work","name":"Work"}]}
+{"type":"session","id":"s1"}
+{"type":"secret","value":"hunter2"}
+{"type":"profile","id":"work"}
+{"type":"terminals","terminals":[{"id":"a1","pid":42,"argv":["zsh"],"cwd":"/src/app1","meta":"{}","size":{"rows":24,"cols":80,"xpixel":800,"ypixel":480},"title":"vim","attached":1,"ended":0,"created":1700000000,"workspace":"app1","state":{"state":"blocked","waiting_for":"permission","app":"claude","title":"Run tests?","message":"Allow cargo test?","progress":40,"since":1700000100},"log":"/tmp/a1.log","leave_running":true,"hidden_input":true,"bracketed_paste":true,"login":true}]}
+{"type":"attached","pid":42,"created":true}
+{"type":"event","event":{"v":1,"boot":"b1","seq":7,"time":"2026-01-01T00:00:00Z","kind":"pane.opened","terminal":"a1","workspace":"app1","pane":1}}
+{"type":"hello","version":"0.1.0","requests":["status"]}
+{"type":"screen","revision":3,"text":"$ ls","changed":true,"size":{"rows":24,"cols":80,"xpixel":0,"ypixel":0},"command":"ls"}
+{"type":"lines","first":10,"lines":["a","b"],"missed":2,"ended":0}
+{"type":"log","path":"/tmp/a1.log"}
+{"type":"copied","copy":{"number":2,"text":"hello","primary":true}}
+{"type":"said","text":"focused","err":true,"code":3,"pass":true}
+{"type":"asked","number":4,"asked":{"Focus":null},"caller":{"host":"desk"}}
+{"type":"windows","revision":3,"windows":{"windows":[]}}
+{"type":"process","pid":42,"argv":["zsh"],"busy":true,"foreground":{"pid":43,"argv":["vim"],"cwd":"/src/app1"},"cwd":"/src/app1","editor_cwd":"/src/app1/web"}
+{"type":"apps","apps":[{"id":"a1","pid":42,"argv":["gimp"],"meta":"{}","socket":"/run/user/1000/insulr/apps/a1.sock","wayland":"wayland-a1","protocol":1}]}
+{"type":"said"}
+{"type":"error","message":"insulrd is older","code":"unknown_request"}
+{"type":"hello","version":"0.1.0","requests":["status"],"panicked":{"at":"src/scopes.rs:313:31","message":"no reactor","report":"/home/a/.local/state/insulr/crashes/insulrd-1-2-0.txt"}}
+{"type":"ran","text":"a b","command":"ls","status":2,"state":{"state":"done","app":"claude","message":"Fixed it","since":1700000100}}

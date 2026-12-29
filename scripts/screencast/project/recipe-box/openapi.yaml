@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info:
+  title: Recipe Box API
+  version: 0.4.0
+paths:
+  /api/recipes:
+    get:
+      summary: Every recipe, newest first
+  /api/recipes/{id}:
+    get:
+      summary: One recipe and its ingredients

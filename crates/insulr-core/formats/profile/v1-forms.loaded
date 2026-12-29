@@ -1,0 +1,4 @@
+Profile {
+    id: "default",
+    name: "Home",
+}

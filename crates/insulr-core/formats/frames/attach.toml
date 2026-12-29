@@ -1,0 +1,66 @@
+# The frames a connection carries once insulrd has replied `attached`,
+# as Insulr has written them since its first release: a byte of kind, the
+# payload's length as four little-endian bytes, then the payload, given
+# here in hex. A kind's number means one thing from the client and
+# another from insulrd.
+#
+# A released frame never changes. A kind added later goes in a file of its
+# own beside this one (see docs/development/formats.md).
+
+# Typed into the terminal, as bytes.
+[[client]]
+kind = "input"
+text = "ls\r"
+bytes = "00 03 00 00 00 6c 73 0d"
+
+[[client]]
+kind = "input"
+text = "\u001b[A"
+bytes = "00 03 00 00 00 1b 5b 41"
+
+# The terminal's new size: rows, columns, then its width and height in
+# pixels, each as two little-endian bytes.
+[[client]]
+kind = "resize"
+size = { rows = 40, cols = 132, xpixel = 1320, ypixel = 800 }
+bytes = "01 08 00 00 00 28 00 84 00 28 05 20 03"
+
+# Pixels not known.
+[[client]]
+kind = "resize"
+size = { rows = 24, cols = 80 }
+bytes = "01 08 00 00 00 18 00 50 00 00 00 00 00"
+
+# What the terminal's program wrote, as bytes.
+[[insulrd]]
+kind = "output"
+text = "héllo\r\n"
+bytes = "00 08 00 00 00 68 c3 a9 6c 6c 6f 0d 0a"
+
+# The program ended, with its wait status as four little-endian bytes:
+# here exit code 1.
+[[insulrd]]
+kind = "exit"
+status = 256
+bytes = "01 04 00 00 00 00 01 00 00"
+
+# Killed by signal 9.
+[[insulrd]]
+kind = "exit"
+status = 9
+bytes = "01 04 00 00 00 09 00 00 00"
+
+# Who has the terminal's size, in JSON: this connection.
+[[insulrd]]
+kind = "sized"
+sizing = { you = 3 }
+bytes = "02 09 00 00 00 7b 22 79 6f 75 22 3a 33 7d"
+
+# Another connection, which said what it is as it attached.
+[[insulrd]]
+kind = "sized"
+sizing = { you = 3, by = "insulr terminal attach" }
+bytes = """
+02 27 00 00 00 7b 22 79 6f 75 22 3a 33 2c 22 62 79 22 3a 22 69 6e 73 75
+6c 72 20 74 65 72 6d 69 6e 61 6c 20 61 74 74 61 63 68 22 7d
+"""

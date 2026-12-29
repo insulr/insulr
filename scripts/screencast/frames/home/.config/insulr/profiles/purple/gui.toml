@@ -1,0 +1,10 @@
+theme = "dark"
+color = "purple"
+icon = "weather-clear-night-symbolic"
+terminal_scheme = "dracula"
+workspace_order = ["purple/tinyjson", "purple/shelf"]
+
+[layout]
+sidebar = "full"
+tab_sidebar_hidden = false
+sidebar_meter = false

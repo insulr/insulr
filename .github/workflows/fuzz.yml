@@ -1,0 +1,127 @@
+# Runs each fuzz target in fuzz/ for a minute on every push and pull
+# request, and for half an hour each night, from the corpus the last night
+# left. An input that crashes a target fails its job. The input isn't kept
+# as an artifact, and what the fuzzer prints, which has the input in it,
+# isn't shown, as anyone could read either before the fault is fixed:
+# `cargo +nightly fuzz run TARGET` in the repository looks for it again. The
+# fuzzed crates link no GTK, so Ubuntu's runner builds them, with
+# libxkbcommon for the compositor.
+name: Fuzz
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  fuzz:
+    name: Fuzz ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TARGET: ${{ matrix.target }}
+      # AddressSanitizer at night, for the unsafe code in vte. A minute
+      # goes about ten times as far without it, with debug assertions and
+      # overflow checks still on.
+      SANITIZER: ${{ github.event_name == 'schedule' && 'address' || 'none' }}
+      # cargo-fuzz builds for the triple it was built for, and the release
+      # cargo-binstall fetches is a musl one, which nightly has no std for.
+      TRIPLE: x86_64-unknown-linux-gnu
+      # smithay 0.7.0 keeps what a program had that leaves without
+      # destroying its xdg_dialog, or its primary selection device with a
+      # keymap of 182 KB, which would be all that's found.
+      ASAN_OPTIONS: ${{ matrix.target == 'wayland' && 'detect_leaks=0' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [screen, screen_ops, api, windows, attach, formats, links, wayland]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@nightly
+
+      # Every target builds the same dependencies, so one job keeps them.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz -> target
+          shared-key: fuzz-${{ env.SANITIZER }}
+          save-if: ${{ matrix.target == 'screen' }}
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz@0.13.1
+
+      - name: Install what the compositor links
+        if: matrix.target == 'wayland'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxkbcommon-dev
+
+      - name: Bring back the corpus
+        uses: actions/cache/restore@v6
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: fuzz-corpus-${{ matrix.target }}-
+
+      - name: Build
+        run: cargo +nightly fuzz build -s "$SANITIZER" --target "$TRIPLE" "$TARGET"
+
+      - name: Fuzz
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          mkdir -p "fuzz/corpus/$TARGET"
+          set -- "fuzz/corpus/$TARGET"
+          if [ -d "fuzz/seeds/$TARGET" ]; then
+            set -- "$@" "fuzz/seeds/$TARGET"
+          fi
+          set -- "$@" -- -timeout=30
+          case $TARGET in
+            screen) set -- "$@" -dict=fuzz/screen.dict ;;
+            screen_ops) set -- "$@" -len_control=0 -max_len=2048 ;;
+            wayland) set -- "$@" -max_len=2048 ;;
+          esac
+          if [ "$EVENT" = schedule ]; then
+            set -- "$@" -max_total_time=1800 -fork=2
+          else
+            set -- "$@" -max_total_time=60
+          fi
+          log=$RUNNER_TEMP/fuzz.log
+          if ! cargo +nightly fuzz run -s "$SANITIZER" --target "$TRIPLE" "$TARGET" "$@" > "$log" 2>&1; then
+            echo "::error::Fuzzing $TARGET failed. Run it in the repository to see why, as the log here is public."
+            exit 1
+          fi
+          echo "Nothing found in $TARGET"
+          grep -E '^Done [0-9]+ runs in [0-9]+ second\(s\)$' "$log" || true
+
+      # What tomorrow's runs start from: the fewest inputs that reach as much.
+      - name: Minimize the corpus
+        if: github.event_name == 'schedule'
+        run: |
+          if ! cargo +nightly fuzz cmin -s "$SANITIZER" --target "$TRIPLE" "$TARGET" "fuzz/corpus/$TARGET" > "$RUNNER_TEMP/cmin.log" 2>&1; then
+            echo "::error::Minimizing the corpus of $TARGET failed. Run it in the repository to see why, as the log here is public."
+            exit 1
+          fi
+
+      - name: Keep the corpus
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        uses: actions/cache/save@v6
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}

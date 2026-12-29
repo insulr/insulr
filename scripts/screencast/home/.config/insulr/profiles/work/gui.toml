@@ -1,0 +1,19 @@
+color = "purple"
+icon = "network-workgroup-symbolic"
+terminal_scheme = "catppuccin-mocha"
+workspace_order = ["work/billing-api", "work/admin-portal", "work/infra"]
+
+[workspace_looks."work/billing-api"]
+color = "green"
+icon = "package-x-generic-symbolic"
+
+[workspace_looks."work/admin-portal"]
+color = "blue"
+icon = "web-browser-symbolic"
+
+[workspace_looks."work/infra"]
+color = "orange"
+icon = "network-server-symbolic"
+
+[layout]
+sidebar_meter = false

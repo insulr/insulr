@@ -1,0 +1,51 @@
+[package]
+name = "insulr-gtk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "Insulr's app, with terminals, browsers and apps side by side, in GTK 4 and libadwaita"
+
+[[bin]]
+name = "insulr-app"
+path = "src/main.rs"
+
+[features]
+# Capture mode, for the screencast (window/capture.rs).
+capture = []
+
+[lints]
+workspace = true
+
+[dependencies]
+insulr-core.workspace = true
+insulr-compositor.workspace = true
+anyhow.workspace = true
+async-channel.workspace = true
+libc.workspace = true
+rustix = { workspace = true, features = ["fs", "net", "param", "process"] }
+tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+gtk.workspace = true
+gio = "0.22"
+# For the applications installed, whether one needs a terminal.
+gio-unix = "0.22"
+# For the addresses the network gives this computer, and takes away.
+glib-unix = "0.22"
+adw.workspace = true
+vte = { workspace = true, features = ["v0_80"] }
+webkit.workspace = true
+ammonia = "4.2"
+# How many cells a character takes, for copy mode's cursor.
+unicode-width = "0.2"
+flate2 = "1"
+comrak = { version = "0.56", default-features = false, features = ["shortcodes"] }
+syntect = { version = "5.3", default-features = false, features = ["parsing", "regex-onig"] }
+two-face = { version = "0.5", default-features = false, features = ["syntect-onig"] }
+
+[dev-dependencies]
+insulr-core = { workspace = true, features = ["fixtures"] }

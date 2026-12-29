@@ -1,0 +1,21 @@
+#!/bin/bash
+# pnpm, for the screencast. `pnpm dev` prints what pnpm and Vite print,
+# clears the screen as Vite does, and serves the recipe-box site.
+
+if [ "$*" != dev ] && [ "$*" != "run dev" ]; then
+    echo "pnpm: only 'pnpm dev' is here" >&2
+    exit 1
+fi
+printf '\n> recipe-box@0.4.0 dev %s\n> vite\n\n' "$PWD"
+sleep 0.35
+# Vite scrolls what was there out of sight, then draws from the top.
+rows=$(tput lines 2>/dev/null || echo 24)
+printf '%*s' $((rows - 2)) '' | tr ' ' '\n'
+printf '\e[H\e[J'
+b=$'\e[1m' d=$'\e[2m' g=$'\e[32m' c=$'\e[36m' r=$'\e[0m'
+printf '\n  %s%sVITE%s %sv7.1.4%s  %sready in %s%s386%s %sms%s\n\n' "$g" "$b" "$r" "$g" "$r" "$d" "$r" "$b" "$r" "$d" "$r"
+printf '  %s➜%s  %sLocal%s:   %shttp://localhost:%s5173%s%s/%s\n' "$g" "$r" "$b" "$r" "$c" "$b" "$r" "$c" "$r"
+printf '  %s➜%s  %sNetwork%s: %suse %s%s--host%s%s to expose%s\n' "$g" "$r" "$d$b" "$r" "$d" "$r" "$b" "$r" "$d" "$r"
+printf '  %s➜%s  %spress %s%sh + enter%s%s to show help%s\n' "$g" "$r" "$d" "$r" "$b" "$r" "$d" "$r"
+here=$(dirname "$(readlink -f "$0")")
+exec -a node python3 "$here/devserver.py" "$here/../site" "$PWD"

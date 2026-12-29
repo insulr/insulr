@@ -1,0 +1,11 @@
+#!/bin/bash
+# What `ip -brief address` prints on devbox.
+case "$*" in
+    "-brief address" | "-br a" | "-br addr" | "-brief a" | "-brief addr")
+        printf '%-16s %-14s %s\n' lo UNKNOWN "127.0.0.1/8 ::1/128"
+        printf '%-16s %-14s %s\n' enp5s0 UP "10.20.0.14/24 fe80::5054:ff:fe3a:7c21/64"
+        printf '%-16s %-14s %s\n' tailscale0 UNKNOWN "100.101.62.8/32 fd7a:115c:a1e0::6f01:3e08/128"
+        printf '%-16s %-14s %s\n' docker0 DOWN "172.17.0.1/16"
+        ;;
+    *) echo "ip: devbox only answers ip -brief address" >&2; exit 1 ;;
+esac

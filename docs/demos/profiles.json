@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "frame": "workspaces",
+      "label": "First profile",
+      "title": "A profile and its workspaces",
+      "hint": "The sidebar lists the profile's workspaces. The outlined profile button goes to the next profile.",
+      "links": [{ "tooltip": "Profile: *", "to": "second-profile" }]
+    },
+    {
+      "frame": "second-profile",
+      "label": "Second profile",
+      "title": "Another profile, with workspaces of its own",
+      "hint": "Its own workspaces and preferences: the light theme, an orange accent, Solarized in its terminals and Chromium as its browser.",
+      "links": [{ "tooltip": "Profile: *", "to": "third-profile" }]
+    },
+    {
+      "frame": "third-profile",
+      "label": "Third profile",
+      "title": "A third profile, with a look of its own",
+      "hint": "Dark again, with a purple accent and Dracula in its terminals. The profile button goes back to the first profile.",
+      "links": [{ "tooltip": "Profile: *", "to": "workspaces" }]
+    }
+  ]
+}

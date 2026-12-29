@@ -1,0 +1,145 @@
+# For a tag vVERSION, publishes the release of that version:
+#
+# - the static insulr and insulrd that `insulr host install` sends to other
+#   machines, for each processor. A release build fetches them through
+#   https://insulr.dev/download/VERSION/FILE, which docs/public/_redirects
+#   sends on to these assets
+# - insulr-VERSION-vendored.tar.xz, the source with its crates in it, for
+#   building without the network
+# - THIRD-PARTY-NOTICES, as the licenses of what's in the programs ask
+# - SHA256SUMS of them all, and SHA256SUMS.minisig, its signature by the key
+#   whose public half is crates/insulr-cli/release.pub
+#
+# The notes are what CHANGELOG.md says of the version. A version with a
+# dash, such as 0.2.0-rc.1, is a pre-release. Making a release, in
+# docs/development/index.md, has the rest.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Check the version and its notes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag names the version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag is $GITHUB_REF_NAME, and Cargo.toml's version is $version" >&2
+            exit 1
+          fi
+
+      - name: Check it has notes
+        run: scripts/release-notes.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Check the software centers are told of it
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: grep -F "<release version=\"${GITHUB_REF_NAME#v}\"" data/dev.insulr.Insulr.metainfo.xml
+
+  hosts:
+    name: Static programs for other machines
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl,aarch64-unknown-linux-musl
+
+      - name: Build
+        env:
+          INSULR_RELEASE: "1"
+        run: make hosts
+
+      - name: Name them
+        run: |
+          mkdir dist
+          for machine in x86_64 aarch64; do
+            for program in insulr insulrd; do
+              cp "target/$machine-unknown-linux-musl/release/$program" "dist/$program-linux-$machine"
+            done
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hosts
+          path: dist
+
+  source:
+    name: Source with its crates
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - run: scripts/source-package.sh --tarball dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: source
+          path: dist
+
+  # Alone in having the signing key, and in being able to write to the
+  # repository.
+  publish:
+    name: Sign and publish
+    needs: [hosts, source]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Install minisign
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y minisign
+
+      # `insulr host install` checks that the comment names the version it
+      # asked for.
+      - name: Sign the checksums
+        env:
+          MINISIGN_KEY: ${{ secrets.MINISIGN_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          cp THIRD-PARTY-NOTICES dist/
+          (cd dist && sha256sum -- * > ../SHA256SUMS)
+          mv SHA256SUMS dist/
+          (umask 077 && printf '%s\n' "$MINISIGN_KEY" > "$RUNNER_TEMP/release.key")
+          printf '%s\n' "$MINISIGN_PASSWORD" |
+            minisign -S -s "$RUNNER_TEMP/release.key" -t "insulr ${GITHUB_REF_NAME#v}" -m dist/SHA256SUMS
+          rm "$RUNNER_TEMP/release.key"
+          minisign -V -p crates/insulr-cli/release.pub -m dist/SHA256SUMS
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          scripts/release-notes.sh "$version" > notes.md
+          case $version in
+            *-*) set -- --prerelease ;;
+            *) set -- ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Insulr $version" --notes-file notes.md "$@" dist/*

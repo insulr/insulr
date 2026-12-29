@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Box</title>
+<link rel="icon" href="/favicon.svg">
+<style id="project"></style>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 "Adwaita Sans", Cantarell, sans-serif; }
+  header { display: flex; align-items: center; gap: 24px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .brand { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand span { color: var(--accent); }
+  nav { display: flex; gap: 18px; color: var(--muted); white-space: nowrap; }
+  nav b { color: var(--ink); font-weight: 600; }
+  main { padding: 22px 24px; }
+  h1 { font-size: 24px; margin: 0 0 2px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .dish { height: 96px; display: grid; place-items: center; font-size: 40px; }
+  .card div.t { padding: 9px 12px 11px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card p { margin: 0; color: var(--muted); font-size: 13px; }
+  .card p.stars { color: var(--accent); letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">recipe<span>box</span></div>
+  <nav><b>Recipes</b><span>Meal plan</span><span>Shopping list</span></nav>
+</header>
+<main>
+  <h1>This week</h1>
+  <p class="sub">Six dinners planned, 23 things to buy</p>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+  const looks = {
+    8: ["#e85d3a", "#f4a259"], 7: ["#6b3fa0", "#c084fc"], 6: ["#eab308", "#fde68a"], 5: ["#b45309", "#f59e0b"],
+    4: ["#15803d", "#86efac"], 3: ["#be123c", "#fb7185"], 2: ["#9a3412", "#fdba74"], 1: ["#78350f", "#d6a76c"],
+  };
+  const stars = { 8: 5, 7: 4, 6: 5, 5: 4, 4: 3, 3: 5, 2: 4, 1: 5 };
+  fetch("/api/recipes").then((r) => r.json()).then((recipes) => {
+    document.getElementById("grid").innerHTML = recipes.map((r) => {
+      const [a, b] = looks[r.id];
+      const s = "★".repeat(stars[r.id]) + "☆".repeat(5 - stars[r.id]);
+      return `<div class="card"><div class="dish" style="background:linear-gradient(135deg,${a},${b})"></div>` +
+        `<div class="t"><h2>${r.title}</h2><p>${r.minutes} min · serves ${r.servings}</p><p class="stars">${s}</p></div></div>`;
+    }).join("");
+  });
+  // The project's own styles, now and each time they change.
+  const styled = (r) => r.text().then((css) => { document.getElementById("project").textContent = css; });
+  const wait = () => fetch("/src/style.css?wait").then(styled).then(wait, () => setTimeout(wait, 100));
+  fetch("/src/style.css").then(styled).then(wait);
+</script>
+</body>
+</html>

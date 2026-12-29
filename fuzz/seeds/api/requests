@@ -1,0 +1,41 @@
+{"op":"status"}
+{"op":"subscribe","events":{"kinds":["pane.opened"],"after":{"boot":"b1","seq":7},"kept":true,"follow":true}}
+{"op":"emit","events":[{"kind":"pane.opened","terminal":"a1","workspace":"app1","fields":{"pane":1}}]}
+{"op":"create","name":"app1","directory":"/src/app1","profile":"work","environment":[{"name":"KEY","source":{"kind":"secret"},"default":true},{"name":"LOG","source":{"kind":"value","value":"debug"},"default":false},{"name":"TOKEN","source":{"kind":"command","command":"gh auth token"},"default":true}],"connection":{"name":"devbox","command":"ssh -t {env} devbox {login-shell}","env":"-o SendEnv={name}","source":"SSH hosts","remote_sh":"ssh -T devbox sh","tunnel":"ssh -N -D 127.0.0.1:{port} devbox","forward":"ssh -N -R {remote}:{local} devbox","waypipe":"-c zstd","sound":true,"keep":"there"}}
+{"op":"remove","name":"app1","purge":true}
+{"op":"create_profile","name":"work"}
+{"op":"rename_profile","id":"work","name":"Work"}
+{"op":"remove_profile","id":"work"}
+{"op":"rename_workspace","name":"app1","new_name":"app2"}
+{"op":"set_workspace_profile","name":"app1","profile":"work"}
+{"op":"set_environment","name":"app1","environment":[{"name":"KEY","source":{"kind":"secret"},"default":true},{"name":"LOG","source":{"kind":"value","value":"debug"},"default":false},{"name":"TOKEN","source":{"kind":"command","command":"gh auth token"},"default":true}]}
+{"op":"set_directory","name":"app1","directory":"/tmp"}
+{"op":"set_connection","name":"app1","connection":{"name":"devbox","command":"ssh -t {env} devbox {login-shell}","env":"-o SendEnv={name}","source":"SSH hosts","remote_sh":"ssh -T devbox sh","tunnel":"ssh -N -D 127.0.0.1:{port} devbox","forward":"ssh -N -R {remote}:{local} devbox","waypipe":"-c zstd","sound":true,"keep":"there"}}
+{"op":"set_secret_value","name":"app1","secret":"KEY","value":"hunter2"}
+{"op":"stage_session","name":"app1","env":["KEY"],"dotenv":"/src/app1/.env"}
+{"op":"secret_value","name":"app1","secret":"KEY"}
+{"op":"terminals"}
+{"op":"terminal","id":"a1","wait_ms":500}
+{"op":"close_terminal","id":"a1"}
+{"op":"attach","id":"a1","size":{"rows":24,"cols":80,"xpixel":800,"ypixel":480},"history":true,"open":{"argv":["zsh"],"cwd":"/src/app1","env":[["KEY","value"]],"meta":"{}","history":1000,"workspace":"app1","leave_running":true,"login":true,"take":["SSH_AUTH_SOCK"]},"from":"desk","sizes":true}
+{"op":"hello"}
+{"op":"read","id":"a1","history":100,"last_command":true,"after":5,"wait_ms":500,"colored":true}
+{"op":"send","id":"a1","text":"ls\n","paste":true,"when_idle":true,"wait_ms":500,"confirm_ms":200}
+{"op":"report","id":"a1","data":"state=working"}
+{"op":"seen","id":"a1"}
+{"op":"log","id":"a1","on":true,"path":"/tmp/a1.log"}
+{"op":"copied","id":"a1"}
+{"op":"take_size","id":"a1","connection":3}
+{"op":"ask","app":"dev.insulr.Insulr","asked":{"Focus":null},"caller":{"host":"desk"},"wait_ms":500}
+{"op":"answer","app":"dev.insulr.Insulr"}
+{"op":"windows","app":"dev.insulr.Insulr"}
+{"op":"put_windows","app":"dev.insulr.Insulr","base":3,"windows":{"windows":[]}}
+{"op":"watch_windows","app":"dev.insulr.Insulr"}
+{"op":"process","id":"a1"}
+{"op":"link","agent":"/run/user/1000/ssh-agent.sock","env":[["DISPLAY",":0"]],"from":"desk"}
+{"op":"apps"}
+{"op":"close_app","id":"a1"}
+{"op":"keys","id":"a1","keys":["ctrl+left"]}
+{"op":"read_lines","id":"a1"}
+{"op":"run","id":"a1","text":"make","when_idle":true,"wait_ms":500,"confirm_ms":200}
+{"op":"wait_prompt","id":"a1","wait_ms":500}

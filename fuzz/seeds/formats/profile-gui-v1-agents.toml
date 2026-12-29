@@ -1,0 +1,3 @@
+version = 1
+agents_use_browser_panes = true
+agents_use_app_panes = true

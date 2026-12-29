@@ -1,0 +1,315 @@
+#!/usr/bin/env bash
+# Run a debug build in an isolated sandbox, so it can be tested while an
+# installed Insulr is running. The debug build has its own app id, and the
+# XDG dirs point at a scratch directory, so the daemon socket, config, and
+# state are separate from the installed copy.
+#
+# Usage: scripts/sandbox [--keep] [--copy-config] [--root DIR] [-- insulr args...]
+#        scripts/sandbox --prune
+#   --keep         keep the scratch directory afterwards, and its insulrd
+#                  for as long as it keeps terminals running, and the
+#                  programs of application panes, so that --root with
+#                  that directory shows them again
+#   --copy-config  start with a copy of ~/.config/insulr
+#   --root DIR     use DIR instead of a new scratch directory, and keep it
+#                  as --keep does
+#   --prune        end the insulrd that kept sandboxes left running, with
+#                  their terminals, and the programs kept for their
+#                  application panes, and delete the scratch directories
+#                  this script made for them. Any other directory given
+#                  with --root is left, and so is a sandbox Insulr is
+#                  open on. It also ends what still runs in a sandbox
+#                  that no Insulr runs in, of any checkout
+#
+# It prints "sandbox: DIR" once it has made the directory, and "ready"
+# once the app answers commands. DIR/insulr runs this checkout's insulr in
+# the sandbox, for scripts and agents outside it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bin=$PWD/target/debug
+
+# In a scratch directory this script made, so --prune knows it may delete
+# it.
+made=.insulr-sandbox
+
+# The sandboxes of this checkout that still run, a line each: the pid of
+# `program` there and the sandbox's directory. A sandbox is told by its
+# directories: what runs in one has its runtime directory in `run`, beside
+# `config`, `data` and `state`.
+running() {
+  local pid dir
+  for pid in $(pgrep -f "^$bin/$1( |\$)" || true); do
+    dir=$(tr '\0' '\n' 2>/dev/null < "/proc/$pid/environ" | sed -n 's|^XDG_RUNTIME_DIR=\(.*\)/run$|\1|p' || true)
+    if [[ -n $dir && -d $dir/config && -d $dir/data && -d $dir/state ]]; then
+      echo "$pid $dir"
+    fi
+  done
+}
+
+# Ends the processes `$@`, at once those still there three seconds later.
+end() {
+  local pid left
+  kill "$@" 2>/dev/null || true
+  for _ in $(seq 1 30); do
+    left=0
+    for pid; do
+      kill -0 "$pid" 2>/dev/null && left=1
+    done
+    ((left)) || return 0
+    sleep 0.1
+  done
+  kill -9 "$@" 2>/dev/null || true
+}
+
+# Ends every process whose runtime directory is exactly the sandbox `$1`'s,
+# and prints how many there were: what its terminals left running, and
+# daemons that tools such as sbx start there. It does nothing when this
+# script runs in that sandbox itself.
+sweep() {
+  local dir=$1 env pid pids=()
+  # An empty directory would make the pattern the desktop's /run.
+  [[ $dir == /?* ]] || return 1
+  grep -qzxF "XDG_RUNTIME_DIR=$dir/run" "/proc/$$/environ" 2>/dev/null && return 1
+  for env in $(grep -lzxF "XDG_RUNTIME_DIR=$dir/run" /proc/[0-9]*/environ 2>/dev/null || true); do
+    pid=${env#/proc/}
+    pids+=("${pid%/environ}")
+  done
+  ((${#pids[@]} == 0)) || end "${pids[@]}"
+  echo "${#pids[@]}"
+}
+
+# The sandboxes, of any checkout, that something still runs in although no
+# Insulr does, a line each. A process is in one when its runtime, config,
+# data and state directories are `run`, `config`, `data` and `state` of
+# one directory, as this script gives them.
+abandoned() {
+  local env dir pid
+  local -A seen=()
+  for env in $(grep -lzx 'XDG_RUNTIME_DIR=/..*/run' /proc/[0-9]*/environ 2>/dev/null || true); do
+    dir=$(tr '\0' '\n' 2>/dev/null < "$env" | sed -n 's|^XDG_RUNTIME_DIR=\(/..*\)/run$|\1|p' || true)
+    [[ -n $dir && -z ${seen[$dir]:-} ]] || continue
+    grep -qzxF "XDG_CONFIG_HOME=$dir/config" "$env" 2>/dev/null &&
+      grep -qzxF "XDG_DATA_HOME=$dir/data" "$env" 2>/dev/null &&
+      grep -qzxF "XDG_STATE_HOME=$dir/state" "$env" 2>/dev/null || continue
+    seen[$dir]=1
+    for pid in $(pgrep -x 'insulrd|insulr-app|insulr-keeper' || true); do
+      grep -qzxF "XDG_RUNTIME_DIR=$dir/run" "/proc/$pid/environ" 2>/dev/null && continue 2
+    done
+    echo "$dir"
+  done
+}
+
+# The debug apps, of any checkout, that run on this session bus, a line
+# each: the pid and the sandbox it runs in, or its program when it isn't in
+# one.
+debug_apps() {
+  local pid bus dir
+  for pid in $(pgrep -f '/target/debug/insulr-app( |$)' || true); do
+    bus=$(tr '\0' '\n' 2>/dev/null < "/proc/$pid/environ" | sed -n 's|^DBUS_SESSION_BUS_ADDRESS=||p' || true)
+    [[ $bus == "${DBUS_SESSION_BUS_ADDRESS:-}" ]] || continue
+    dir=$(tr '\0' '\n' 2>/dev/null < "/proc/$pid/environ" | sed -n 's|^XDG_RUNTIME_DIR=\(.*\)/run$|\1|p' || true)
+    echo "$pid ${dir:-$(readlink "/proc/$pid/exe" || true)}"
+  done
+}
+
+prune() {
+  local pid dir kept apps left found=0
+  local -A daemons=()
+  while read -r pid dir; do
+    daemons[$dir]=$pid
+  done < <(running insulrd)
+  # The keepers of application panes' programs don't keep insulrd
+  # running, so a sandbox can have them and no insulrd. Each ends its
+  # programs as it's told to stop.
+  local -A keepers=()
+  while read -r pid dir; do
+    keepers[$dir]+="$pid "
+  done < <(running insulr-keeper)
+  for dir in $(printf '%s\n' "${!daemons[@]}" "${!keepers[@]}" | sort -u); do
+    found=1
+    if running insulr-app | grep -q " $dir\$"; then
+      echo "left $dir, which Insulr is open on"
+      continue
+    fi
+    kept=$(XDG_RUNTIME_DIR=$dir/run "$bin/insulr" terminal list 2>/dev/null | wc -l)
+    apps=0
+    for pid in ${keepers[$dir]:-}; do
+      end "$pid"
+      apps=$((apps + 1))
+    done
+    [[ -z ${daemons[$dir]:-} ]] || end "${daemons[$dir]}"
+    left=$(sweep "$dir") || left=0
+    if [[ -f $dir/$made ]]; then
+      rm -rf "$dir"
+      echo "ended what $dir kept running, $kept terminal(s), $apps application pane program(s) and $left other program(s), and deleted the directory"
+    else
+      echo "ended what $dir kept running, $kept terminal(s), $apps application pane program(s) and $left other program(s); the directory isn't one this script made, and is left"
+    fi
+  done
+  for dir in $(abandoned); do
+    found=1
+    left=$(sweep "$dir") || continue
+    if [[ -f $dir/$made ]]; then
+      rm -rf "$dir"
+      echo "ended $left program(s) left running in $dir, which no Insulr runs in, and deleted the directory"
+    else
+      echo "ended $left program(s) left running in $dir, which no Insulr runs in"
+    fi
+  done
+  ((found)) || echo "no sandbox is still running"
+}
+
+keep=0
+copy=0
+root=
+while (($#)); do
+  case $1 in
+    --keep) keep=1 ;;
+    --copy-config) copy=1 ;;
+    --root) root=${2:?--root needs a directory}; keep=1; shift ;;
+    --prune) prune; exit ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+  shift
+done
+
+# Debug builds share one app id on the session bus, so a second app would
+# only hand its command line to the first.
+while read -r pid dir; do
+  echo "a debug Insulr already runs on this session bus, in $dir (pid $pid). Debug builds share one app id there, so quit that one first." >&2
+  exit 1
+done < <(debug_apps)
+
+cargo build --workspace
+
+if [[ -n $root ]]; then
+  mkdir -p "$root"
+  root=$(cd "$root" && pwd)
+else
+  root=$(mktemp -d)
+  : > "$root/$made"
+fi
+mkdir -p "$root/run" "$root/config" "$root/data" "$root/state"
+chmod 700 "$root/run"
+((copy)) && [[ -d $HOME/.config/insulr && ! -d $root/config/insulr ]] && cp -r "$HOME/.config/insulr" "$root/config/insulr"
+# This checkout's insulr, run in the sandbox from anywhere.
+{
+  echo '#!/usr/bin/env bash'
+  echo 'unset INSULR_APP_ID INSULR_PANE INSULR_TERMINAL INSULR_TERMINAL_TOKEN INSULR_WORKSPACE'
+  printf 'export XDG_RUNTIME_DIR=%q XDG_CONFIG_HOME=%q XDG_DATA_HOME=%q XDG_STATE_HOME=%q\n' \
+    "$root/run" "$root/config" "$root/data" "$root/state"
+  printf 'exec %q "$@"\n' "$bin/insulr"
+} > "$root/insulr"
+chmod +x "$root/insulr"
+echo "sandbox: $root"
+
+# The desktop's compositor and sound server are found in the runtime
+# directory, which the sandbox has its own of, so they're named by their
+# paths. Without the first GTK falls back to X11, and without the second
+# what runs in the sandbox makes no sound. In a terminal of an Insulr whose
+# terminals show their programs in panes the display is that Insulr's,
+# where the sandbox would open as a pane: the desktop's own is used then.
+desktop=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+display=${WAYLAND_DISPLAY:-}
+if [[ $display == insulr-* ]]; then
+  display=
+  for socket in "$desktop"/wayland-*; do
+    if [[ -S $socket ]]; then
+      display=$socket
+      break
+    fi
+  done
+fi
+if [[ -n $display && $display != /* ]]; then
+  display=$desktop/$display
+fi
+if [[ -n $display ]]; then
+  export WAYLAND_DISPLAY=$display
+fi
+if [[ -z ${PULSE_SERVER:-} && -S $desktop/pulse/native ]]; then
+  export PULSE_SERVER=unix:$desktop/pulse/native
+fi
+if [[ -z ${PIPEWIRE_RUNTIME_DIR:-} && -S $desktop/pipewire-0 ]]; then
+  export PIPEWIRE_RUNTIME_DIR=$desktop
+fi
+
+export XDG_RUNTIME_DIR=$root/run XDG_CONFIG_HOME=$root/config XDG_DATA_HOME=$root/data XDG_STATE_HOME=$root/state
+# Run in a terminal of another Insulr, these name its pane, its build and
+# its workspace, which the sandbox's Insulr has none of.
+unset INSULR_APP_ID INSULR_PANE INSULR_TERMINAL INSULR_TERMINAL_TOKEN INSULR_WORKSPACE
+
+# insulrd runs as the app's own would (--sidecar): it goes when this script
+# does, unless it keeps terminals running, and then once the last of them
+# has ended. One that an earlier run left on this directory is used as it
+# is.
+daemon=
+if ! "$bin/insulr" workspace list >/dev/null 2>&1; then
+  # Its input is a pipe that only this script holds the other end of.
+  [[ -p $root/run/hold ]] || mkfifo "$root/run/hold"
+  exec 9<>"$root/run/hold"
+  "$bin/insulrd" --sidecar <"$root/run/hold" 9>&- &
+  daemon=$!
+fi
+cleanup() {
+  exec 9>&-
+  [[ -z $waiting ]] || kill "$waiting" 2>/dev/null || true
+  if ((keep)); then
+    echo "sandbox kept at $root"
+    kept=$("$bin/insulr" terminal list 2>/dev/null | wc -l)
+    apps=$("$bin/insulr" app list 2>/dev/null | wc -l)
+    if ((kept || apps)); then
+      echo "it keeps $kept terminal(s) and $apps application pane program(s) running: scripts/sandbox --root $root"
+      echo "shows them again, and scripts/sandbox --prune ends them"
+    fi
+  else
+    # Programs kept for application panes would outlive the directory.
+    for id in $("$bin/insulr" app list 2>/dev/null | cut -f1); do
+      "$bin/insulr" app close "$id" >/dev/null 2>&1 || true
+    done
+    for _ in $(seq 1 40); do
+      [[ -z $("$bin/insulr" app list 2>/dev/null) ]] && break
+      sleep 0.1
+    done
+    if [[ -n $daemon ]]; then
+      kill "$daemon" 2>/dev/null || true
+      wait "$daemon" 2>/dev/null || true
+    fi
+    # What insulrd's terminals started in the background, and daemons
+    # that programs started there, would outlive it.
+    if [[ $root == /?* && -d $root ]]; then
+      sweep "$root" >/dev/null || true
+      rm -rf "$root"
+    fi
+  fi
+}
+waiting=
+trap cleanup EXIT
+
+# Says "ready" once the app answers commands. It waits up to 30 seconds,
+# and gives up sooner if the app whose pid is `$1`, when given, quits.
+ready() {
+  for _ in $(seq 1 300); do
+    if "$bin/insulr" window list >/dev/null 2>&1; then
+      echo ready
+      return 0
+    fi
+    [[ -z ${1:-} ]] || kill -0 "$1" 2>/dev/null || return 1
+    sleep 0.1
+  done
+  return 1
+}
+
+# The app runs here, and the sandbox goes once it quits. Given a command,
+# it starts with no window, and the command opens one once it answers.
+if (($#)); then
+  "$bin/insulr-app" --no-window 9>&- &
+  app=$!
+  ready "$app" || true
+  "$bin/insulr" "$@" 9>&- || true
+  wait "$app" || true
+else
+  ready 9>&- &
+  waiting=$!
+  "$bin/insulr-app" 9>&-
+fi

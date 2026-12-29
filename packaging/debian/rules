@@ -1,0 +1,56 @@
+#!/usr/bin/make -f
+
+# Ubuntu has GCC compile for its LTO, which lld, where Rust links with it,
+# can't read. The onig crate builds Oniguruma from C.
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+DPKG_EXPORT_BUILDFLAGS = 1
+include /usr/share/dpkg/default.mk
+
+# Where Ubuntu's cargo-1.97 has cargo and rustc by their own names.
+export PATH := $(addsuffix :,$(wildcard /usr/lib/rust-1.97/bin))$(PATH)
+export CARGO_HOME = $(CURDIR)/.cargo
+export CARGO_BUILD_JOBS = $(DEB_BUILD_OPTION_PARALLEL)
+# For the package of debug symbols.
+export CARGO_PROFILE_RELEASE_DEBUG = line-tables-only
+
+INSULR = CARGO_TARGET_DIR=target CARGOFLAGS=--frozen INSULR_RELEASE=1 \
+	DESTDIR=$(CURDIR)/debian/insulr PREFIX=/usr LICENSEDIR=/usr/share/doc/insulr \
+	ZSHCOMPDIR=/usr/share/zsh/vendor-completions
+
+%:
+	dh $@
+
+# cargo refuses a crate with a file changed or missing.
+override_dh_clean:
+	dh_clean -XCargo.toml.orig
+override_dh_update_autotools_config override_dh_autoreconf:
+
+override_dh_auto_configure:
+	install -Dm644 vendor/config.toml .cargo/config.toml
+
+override_dh_auto_build:
+	$(MAKE) $(INSULR)
+
+override_dh_auto_test:
+	$(MAKE) check $(INSULR)
+
+# debian/copyright is in place of Insulr's own licenses.
+override_dh_auto_install:
+	$(MAKE) install $(INSULR)
+	rm debian/insulr/usr/share/doc/insulr/LICENSE-*
+
+# The about window links to it.
+override_dh_compress:
+	dh_compress -XTHIRD-PARTY-NOTICES
+
+# dh_strip also takes the symbol table, by which the reports Insulr writes
+# when it crashes name its functions. So the debug symbols go in their own
+# package, and the programs keep the table.
+override_dh_strip:
+	mkdir -p debian/named
+	for program in debian/insulr/usr/bin/*; do \
+		strip --strip-debug --remove-section=.comment --remove-section=.note \
+			-o debian/named/$${program##*/} $$program || exit 1; \
+	done
+	dh_strip
+	cp debian/named/* debian/insulr/usr/bin/

@@ -1,0 +1,29 @@
+Third-party notices for Insulr
+==============================
+
+Insulr is licensed under the MIT license or the Apache License 2.0, at your
+option. It is built from the work of others, under the licenses below. The
+source of each crate is at its link, and on https://crates.io.
+
+Rust crates
+-----------
+
+{{#each overview}}
+{{{name}}}: {{count}}
+{{/each}}
+
+{{#each licenses}}
+--------------------------------------------------------------------------------
+{{{name}}}, used by:
+{{#each used_by}}
+  {{{crate.name}}} {{{crate.version}}}, {{#if crate.repository}}{{{crate.repository}}}{{else}}https://crates.io/crates/{{{crate.name}}}{{/if}}
+{{/each}}
+
+{{#if (eq id "MPL-2.0")}}
+Insulr uses each crate listed here unmodified. Its source code, under this
+license, is at the crate's link above.
+
+{{/if}}
+{{{text}}}
+
+{{/each}}

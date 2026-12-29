@@ -1,0 +1,1370 @@
+.insulr-pane {
+  border: 2px solid transparent;
+}
+
+.insulr-pane.active {
+  border-color: alpha(var(--accent-bg-color), 0.92);
+}
+
+/* On a picked row and other colored grounds, what's dimmed is stronger, to
+   be read there (see `strengths_css` in main.rs). */
+row:selected,
+entry,
+.switcher-row.selected,
+.pane-tab.front,
+.pane-tab.tab-blocked,
+.pane-tab.tab-error,
+.insulr-pane.agent-band.agent-blocked > .pane-header,
+.insulr-pane.agent-band.agent-blocked > overlay > .pane-header,
+.insulr-pane.agent-band.agent-error > .pane-header,
+.insulr-pane.agent-band.agent-error > overlay > .pane-header {
+  --dim-opacity: var(--dim-on-color);
+  --faint-opacity: var(--dim-on-color);
+}
+
+/* The names of a table's columns, which libadwaita dims more than its
+   labels. */
+columnview > header > button > box {
+  color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+}
+
+/* Where a dragged pane would land is marked over the pane. GTK outlines
+   the pane too, under what it shows, and the line came out along its edge
+   as it glided to its place after the drop. */
+.insulr-pane:drop(active) {
+  box-shadow: none;
+}
+
+.pane-root > paned > separator,
+paned.pane-split > separator {
+  min-width: 1px;
+  min-height: 1px;
+}
+
+.browser-toolbar {
+  padding: 3px 4px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor var(--edge-opacity), transparent);
+}
+
+.browser-toolbar entry {
+  min-height: 28px;
+}
+
+.workspace-row {
+  padding: 6px 4px;
+}
+
+/* A pane's header is the top of the pane: on a terminal's background (see
+   panes::set_background), else on the window's. The tints of the pane's
+   states are images over that. */
+.pane-header {
+  padding: 0 4px 0 10px;
+  min-height: 28px;
+}
+
+/* A header shown over the top of its pane rather than above it: opaque, so
+   what the pane shows doesn't show through. Its tints for the pane's
+   states go over the window's color. */
+.pane-header.over {
+  background-color: var(--window-bg-color);
+  background-image: linear-gradient(alpha(currentColor, 0.04), alpha(currentColor, 0.04));
+  box-shadow: 0 1px 3px alpha(black, 0.2);
+}
+
+/* A header that's dragged is the image under the pointer too, away from
+   the window's color. */
+.pane-header.dragged {
+  background-color: var(--window-bg-color);
+}
+
+/* A header keeping its room above a pane without the focus shows its
+   background and tints, and nothing in it until the pointer brings it. */
+.pane-header.blank > * {
+  opacity: 0;
+}
+
+/* What the pane is leads its header: bold while it has the focus. What
+   runs in a terminal is followed by where, dimmer. */
+.pane-title {
+  font-size: 0.9em;
+  opacity: var(--dim-opacity);
+}
+
+.insulr-pane.active > .pane-header .pane-title,
+.insulr-pane.active > overlay > .pane-header .pane-title {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.pane-subtitle {
+  font-size: 0.9em;
+  opacity: var(--faint-opacity);
+}
+
+.insulr-pane.active > .pane-header .pane-subtitle,
+.insulr-pane.active > overlay > .pane-header .pane-subtitle {
+  opacity: var(--dim-opacity);
+}
+
+button.pane-button {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 3px;
+}
+
+.pane-header button.pane-button image,
+.pane-header menubutton.pane-button > button image {
+  -gtk-icon-size: 14px;
+}
+
+/* A header's buttons are quiet until the pointer is on the header. Those
+   acting on the pane show only on the focused one until then (see
+   panes::new_leaf); those shown only while they say something of the pane
+   stay as they are. */
+.insulr-pane .pane-header button.pane-button,
+.insulr-pane .pane-header menubutton.pane-button > button {
+  opacity: var(--mark-opacity);
+  transition: opacity 120ms ease-out;
+}
+
+.insulr-pane .pane-header:hover button.pane-button,
+.insulr-pane .pane-header:hover menubutton.pane-button > button {
+  opacity: 0.8;
+}
+
+.insulr-pane .pane-header button.pane-button:hover,
+.insulr-pane .pane-header menubutton.pane-button > button:hover,
+.insulr-pane .pane-header menubutton.pane-button > button:checked {
+  opacity: 1;
+}
+
+.insulr-pane .pane-header button.pane-button.agents-allowed {
+  opacity: 1;
+}
+
+/* The modes a pane is in, as neutral chips in its header: an icon and a
+   short word, the icon alone while the pane is narrow, and past two a
+   chip that lists the rest. Only the dot of a log keeps a color. */
+button.pane-chip,
+menubutton.pane-chip > button {
+  min-height: 18px;
+  min-width: 0;
+  margin: 0 1px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background-color: alpha(currentColor, 0.13);
+  font-size: 0.72em;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+}
+
+button.pane-chip:hover,
+button.pane-chip:checked,
+menubutton.pane-chip > button:hover,
+menubutton.pane-chip > button:checked {
+  background-color: alpha(currentColor, 0.2);
+}
+
+button.pane-chip.sync-button:not(:checked) {
+  opacity: var(--dim-on-color);
+}
+
+button.pane-chip image {
+  -gtk-icon-size: 11px;
+}
+
+button.pane-chip.log-button image {
+  color: var(--error-color);
+}
+
+/* A terminal with scrollback above doesn't shade its top edge: its header,
+   in its own color, would show the shading as a line. */
+.terminal-backdrop scrolledwindow > undershoot.top {
+  background: none;
+  box-shadow: none;
+}
+
+.pane-header .pane-usage {
+  opacity: var(--faint-opacity);
+}
+
+.insulr-pane.active .pane-header .pane-usage {
+  opacity: 0.75;
+}
+
+/* The panes of a stack, as tabs: in the header of the one in front, where
+   its title is, or down a side of the stack. */
+.pane-tab {
+  padding: 0 1px 0 8px;
+  margin: 2px 2px 2px 0;
+  border-radius: 5px;
+  font-size: 0.85em;
+}
+
+.pane-tab:hover {
+  background-color: alpha(currentColor, 0.07);
+}
+
+.pane-tab.front {
+  background-color: alpha(currentColor, 0.12);
+}
+
+.insulr-pane.active > .pane-header .pane-tab.front,
+.insulr-pane.active > overlay > .pane-header .pane-tab.front {
+  background-color: alpha(var(--accent-bg-color), 0.4);
+}
+
+.pane-tab:not(.front) > .pane-tab-title {
+  opacity: 0.75;
+}
+
+button.pane-tab-close {
+  min-height: 18px;
+  min-width: 18px;
+  padding: 0;
+  margin-left: 2px;
+  opacity: max(55%, var(--mark-opacity));
+}
+
+button.pane-tab-close:hover {
+  opacity: 1;
+}
+
+/* Where a dragged pane would go among them. */
+.pane-tab.drop-before {
+  box-shadow: -2px 0 0 0 var(--accent-bg-color);
+}
+
+.pane-tab.drop-after {
+  box-shadow: 2px 0 0 0 var(--accent-bg-color);
+}
+
+.pane-tab-list {
+  padding: 4px 6px;
+}
+
+.pane-tab-list > .pane-tab {
+  padding: 3px 2px 3px 8px;
+  margin: 0 0 4px 0;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor var(--edge-opacity), transparent);
+  background-color: @card_bg_color;
+}
+
+.pane-tab-list > .pane-tab:hover {
+  background-image: linear-gradient(alpha(currentColor, 0.05), alpha(currentColor, 0.05));
+}
+
+.pane-tab-list > .pane-tab.front {
+  border-color: alpha(var(--accent-bg-color), 0.9);
+  background-image: linear-gradient(alpha(var(--accent-bg-color), 0.25), alpha(var(--accent-bg-color), 0.25));
+}
+
+.pane-tab-list > .pane-tab.drop-before {
+  box-shadow: 0 -2px 0 0 var(--accent-bg-color);
+}
+
+.pane-tab-list > .pane-tab.drop-after {
+  box-shadow: 0 2px 0 0 var(--accent-bg-color);
+}
+
+.pane-tab-list > .pane-tab.drop-into {
+  border-color: var(--accent-bg-color);
+  background-image: linear-gradient(alpha(var(--accent-bg-color), 0.35), alpha(var(--accent-bg-color), 0.35));
+}
+
+/* A tab that's dragged is the image under the pointer too. One in a header
+   on a terminal's background gets that instead, as its text is colored to
+   be read there (see panes::background_rules). */
+.pane-tab.dragged,
+.pane-tab.dragged:hover,
+.pane-tab-list > .pane-tab.dragged,
+.pane-accordion > .pane-tab.dragged,
+.pane-accordion > .pane-tab.dragged:hover,
+.insulr-pane.active .pane-header .pane-tab.front.dragged {
+  background-color: var(--window-bg-color);
+}
+
+/* The panes of a stack shown as an accordion: each but the one in front is
+   a row as wide as the stack, as a pane's header is, above the one in front
+   or below it. */
+.pane-accordion > .pane-tab {
+  padding: 0 2px 0 8px;
+  margin: 0;
+  min-height: 26px;
+  border-radius: 0;
+  background-color: alpha(currentColor, 0.04);
+  border-bottom: 1px solid alpha(currentColor, 0.08);
+}
+
+.pane-accordion:last-child > .pane-tab {
+  border-bottom: none;
+  border-top: 1px solid alpha(currentColor, 0.08);
+}
+
+.pane-accordion > .pane-tab:hover {
+  background-color: alpha(currentColor, 0.09);
+}
+
+/* A row shows what its pane's header would: what it is, dimmer where it
+   runs, and what its agent said. */
+.pane-accordion .pane-row-words > .pane-tab-title {
+  opacity: 0.75;
+}
+
+.pane-accordion .pane-row-subtitle {
+  opacity: var(--faint-opacity);
+}
+
+/* Along the bottom of a tab that scrolls sideways, while the pointer is at
+   the window's bottom edge or on it (see strip). */
+strip > scrollbar.strip-scrollbar {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+strip > scrollbar.strip-scrollbar.shown {
+  opacity: 1;
+}
+
+/* Over the bottom of a process's command line in a pane's usage popover,
+   while the pointer is on the line (see details). */
+.usage-slide > scrollbar {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.usage-slide > scrollbar.shown {
+  opacity: 1;
+}
+
+/* Tab lists (browser panes, and workspaces in the tab sidebar): each tab a
+   card, lighter than the list behind it (still dark in dark mode), so the
+   borders between tabs and the tree's indents show. The list has the
+   sidebar's colors, which outside the panes take the profile's tint (see
+   profiles::look_css). */
+.tab-sidebar {
+  background-color: var(--sidebar-bg-color);
+  color: var(--sidebar-fg-color);
+}
+
+.tab-sidebar:backdrop {
+  background-color: var(--sidebar-backdrop-color);
+  transition: background-color 200ms ease-out;
+}
+
+.tab-list {
+  background: none;
+  padding: 4px 0;
+}
+
+.tab-list > row {
+  padding: 2px 6px;
+  background: none;
+  outline: none;
+}
+
+.tab-row {
+  padding: 3px 2px 3px 8px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor var(--edge-opacity), transparent);
+  background-color: @card_bg_color;
+}
+
+.tab-list > row:hover .tab-row {
+  background-image: linear-gradient(alpha(currentColor, 0.05), alpha(currentColor, 0.05));
+}
+
+.tab-list > row:selected .tab-row {
+  border-color: alpha(var(--accent-bg-color), 0.9);
+  background-image: linear-gradient(alpha(var(--accent-bg-color), 0.25), alpha(var(--accent-bg-color), 0.25));
+}
+
+.tab-list > row:focus-visible .tab-row {
+  outline: 2px solid alpha(var(--accent-color), 0.75);
+  outline-offset: -2px;
+}
+
+/* Where a dragged tab would go: above or below a tab, or under it. */
+.tab-row.drop-before {
+  box-shadow: 0 -2px 0 0 var(--accent-bg-color);
+}
+
+.tab-row.drop-after {
+  box-shadow: 0 2px 0 0 var(--accent-bg-color);
+}
+
+.tab-row.drop-into {
+  border-color: var(--accent-bg-color);
+  background-image: linear-gradient(alpha(var(--accent-bg-color), 0.35), alpha(var(--accent-bg-color), 0.35));
+}
+
+paned.tab-split > separator {
+  min-width: 1px;
+  background: color-mix(in srgb, currentColor var(--edge-opacity), transparent);
+}
+
+.sidebar-heading {
+  margin: 12px 12px 2px 12px;
+  opacity: max(70%, var(--dim-opacity));
+}
+
+/* Over a terminal in copy mode, at its top right, with what's being typed
+   and the keys worth knowing. */
+.copy-mode-badge {
+  background: alpha(@accent_bg_color, 0.9);
+  color: @accent_fg_color;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+/* Under the workspaces, how many are archived: quieter than their rows. */
+button.archived-workspaces {
+  font-weight: normal;
+}
+
+.treemap-frame {
+  border-radius: 8px;
+}
+
+.pane-number {
+  font-size: 0.9em;
+  font-feature-settings: "tnum";
+  margin-right: 4px;
+  opacity: var(--faint-opacity);
+}
+
+.insulr-pane.active > .pane-header .pane-number,
+.insulr-pane.active > overlay > .pane-header .pane-number {
+  opacity: var(--dim-opacity);
+}
+
+.drop-hint {
+  color: var(--accent-color);
+}
+
+button.meters-button {
+  padding: 10px 12px;
+  margin: 4px;
+  border-radius: 8px;
+}
+
+/* Beside another host's name, shown while the pointer is on its meter. */
+button.meter-hide {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+  margin: -4px -6px -4px 0;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.host-meter:hover button.meter-hide,
+button.meter-hide:focus-visible {
+  opacity: 1;
+}
+
+menubutton.row-menu > button {
+  opacity: max(55%, var(--mark-opacity));
+}
+
+menubutton.row-menu > button:hover,
+menubutton.row-menu > button:checked {
+  opacity: 1;
+}
+
+/* The sidebar draws its own edge. */
+paned.sidebar-split > separator {
+  min-width: 1px;
+  background: none;
+}
+
+.compact-sidebar .workspace-row {
+  padding: 6px 0;
+}
+
+/* Small enough to fit past the corner of a row's icon or initials (see
+   `window::with_number`). */
+.compact-sidebar .sidebar-number {
+  min-width: 0;
+  padding: 0 3px;
+}
+
+.compact-sidebar button.meters-button {
+  padding: 8px 6px;
+}
+
+.pane-env label {
+  font-size: 0.85em;
+}
+
+/* Color swatches in the profile dialog; the colors come from
+   profiles::swatch_css. The check shows on the chosen one. */
+button.profile-swatch {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 9999px;
+  color: white;
+}
+
+button.profile-swatch.none {
+  background: alpha(currentColor, 0.12);
+  color: inherit;
+}
+
+button.profile-swatch image {
+  opacity: 0;
+}
+
+button.profile-swatch:checked image {
+  opacity: 1;
+}
+
+/* The custom color, until one is picked. */
+button.profile-swatch.custom {
+  background: conic-gradient(#e62d42, #ed5b00, #c88800, #3a944a, #2190a4, #3584e4, #9141ac, #d56199, #e62d42);
+}
+
+/* The custom color and those with an icon of their own, such as the
+   desktop's accent, show it until they're picked. */
+button.profile-swatch.custom image,
+button.profile-swatch.marked image {
+  opacity: 1;
+}
+
+/* A workspace's tabs, listed under its row in the sidebar while the
+   layout puts them there: the row that holds them stands back, and the
+   tabs are cards as in the tab sidebar, in line with the button that
+   folds them away. */
+.navigation-sidebar > row.sidebar-tabs-row,
+.navigation-sidebar > row.sidebar-tabs-row:hover,
+.navigation-sidebar > row.sidebar-tabs-row:active {
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.sidebar-tabs {
+  margin-left: 16px;
+}
+
+.sidebar-tabs > .tab-list {
+  padding: 0 0 4px 0;
+}
+
+.sidebar-tabs > .tab-list > row {
+  padding: 2px 6px 2px 0;
+}
+
+/* Another view's tab that's selected there, which isn't what shows. */
+.sidebar-tabs-row:not(.shown) .tab-list > row:selected .tab-row {
+  border-color: alpha(currentColor, 0.3);
+  background-image: linear-gradient(alpha(currentColor, 0.06), alpha(currentColor, 0.06));
+}
+
+/* Every workspace's tabs mixed in one list, under the workspaces in the
+   sidebar, each with its workspace's icon in its color. */
+.mixed-tabs {
+  padding: 0 0 4px 0;
+}
+
+.mixed-tabs > row {
+  padding: 2px 6px;
+}
+
+/* Wide enough for two initials, so the titles line up. */
+.mixed-tabs .mixed-mark {
+  min-width: 20px;
+}
+
+/* Over a row's icon, the button that folds its tabs away, in the icon's
+   place while the pointer is on the row or the button has the focus. */
+button.sidebar-fold {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.fold-face .fold-icon {
+  transition: opacity 120ms ease-out;
+}
+
+.workspace-row:hover button.sidebar-fold,
+.fold-face:focus-within button.sidebar-fold {
+  opacity: 1;
+}
+
+.workspace-row:hover .fold-face.foldable .fold-icon,
+.fold-face.foldable:focus-within .fold-icon {
+  opacity: 0;
+}
+
+/* Where a workspace dragged in the sidebar would go: above or below a
+   row. */
+.navigation-sidebar > row.drop-before {
+  box-shadow: inset 0 2px 0 0 var(--accent-bg-color);
+}
+
+.navigation-sidebar > row.drop-after {
+  box-shadow: inset 0 -2px 0 0 var(--accent-bg-color);
+}
+
+/* The one dragged is the image under the pointer too, away from the
+   sidebar's color. */
+.navigation-sidebar > row.dragged {
+  background-color: var(--sidebar-bg-color);
+}
+
+/* Over the side of a pane that a keyboard split gives the new pane. */
+.split-preview {
+  background-color: alpha(var(--accent-bg-color), 0.18);
+  border: 2px solid alpha(var(--accent-bg-color), 0.7);
+}
+
+.split-preview-card,
+.cheatsheet,
+.switcher,
+.tour {
+  padding: 14px 18px;
+  border-radius: 12px;
+  background-color: @popover_bg_color;
+  color: @popover_fg_color;
+  box-shadow: 0 2px 8px alpha(black, 0.25);
+}
+
+/* Over the panes while its keys are held. */
+.cheatsheet {
+  padding: 18px 24px;
+  margin: 12px;
+}
+
+/* The panes, tabs, workspaces or profiles used last, while the keys that
+   go back to them are held. */
+.switcher {
+  margin: 12px;
+  min-width: 320px;
+}
+
+.switcher-row {
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.switcher-row.selected {
+  background-color: alpha(var(--accent-bg-color), 0.25);
+}
+
+/* A maximized pane: a line under its header, and a chip that says how many
+   panes it hides. */
+.insulr-pane.maximized > .pane-header {
+  box-shadow: inset 0 -2px var(--accent-bg-color);
+}
+
+.insulr-pane.maximized > overlay > .pane-header.over {
+  box-shadow: inset 0 -2px var(--accent-bg-color), 0 1px 3px alpha(black, 0.2);
+}
+
+/* A sidebar row's or tab's digit, while the modifiers that go with it are
+   held. */
+.sidebar-number {
+  font-weight: bold;
+}
+
+.keycap {
+  min-width: 12px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid alpha(currentColor, 0.2);
+  background-color: alpha(currentColor, 0.06);
+  font-feature-settings: "tnum";
+}
+
+/* While Insulr's shortcuts go to the panes. */
+button.pass-indicator {
+  color: var(--accent-color);
+}
+
+/* Along the palette's top: what's typed, from where the list's rows start
+   to its buttons. */
+.palette-top {
+  padding: 6px;
+}
+
+.palette-list {
+  background: none;
+  padding: 0 6px 6px;
+}
+
+.palette-list > row {
+  border-radius: 6px;
+}
+
+.palette-row {
+  padding: 6px 8px;
+  min-height: 24px;
+}
+
+/* A row of Preferences that a search went to, for a moment. */
+row.preferences-found {
+  background-image: linear-gradient(alpha(var(--accent-color), 0.15), alpha(var(--accent-color), 0.15));
+}
+
+/* A pane whose program rang the bell, or a trigger marked, while in sight:
+   its header, for a moment. Its frame says only where the focus is. */
+.insulr-pane.fresh-output > .pane-header {
+  background-image: linear-gradient(alpha(var(--accent-color), 0.2), alpha(var(--accent-color), 0.2));
+}
+
+.insulr-pane.fresh-output > overlay > .pane-header.over {
+  background-image: linear-gradient(alpha(var(--accent-color), 0.2), alpha(var(--accent-color), 0.2));
+}
+
+.insulr-pane.fresh-output-fading > .pane-header,
+.insulr-pane.fresh-output-fading > overlay > .pane-header {
+  transition: background 1s ease-out;
+}
+
+/* Across a terminal, where its output began while it was out of sight,
+   for a few seconds after it's shown again (terminal.rs). */
+.last-read {
+  margin: 0 8px;
+  color: var(--accent-color);
+  font-size: 0.85em;
+  transition: opacity 700ms ease-out;
+}
+
+.last-read > separator {
+  min-height: 1px;
+  background-color: alpha(currentColor, 0.6);
+}
+
+.last-read.fading {
+  opacity: 0;
+}
+
+/* A hidden sidebar, the workspaces' or the tabs', shown over the panes
+   while its button is hovered. */
+revealer.sidebar-peek {
+  box-shadow: 1px 0 0 alpha(currentColor, 0.12), 4px 0 16px alpha(black, 0.22);
+}
+
+revealer.sidebar-peek.right {
+  box-shadow: -1px 0 0 alpha(currentColor, 0.12), -4px 0 16px alpha(black, 0.22);
+}
+
+/* Over the sidebar in fullscreen, its header keeps the sidebar's colors. */
+toolbarview.sidebar-pane > .top-bar.raised {
+  background-color: var(--sidebar-bg-color);
+  color: var(--sidebar-fg-color);
+}
+
+toolbarview.sidebar-pane > .top-bar.raised:backdrop {
+  background-color: var(--sidebar-backdrop-color);
+}
+
+/* The pane a keyboard move picked up. */
+.insulr-pane.moving {
+  border: 1px dashed var(--accent-bg-color);
+}
+
+.insulr-pane.moving > .pane-header {
+  background-image: linear-gradient(alpha(var(--accent-bg-color), 0.3), alpha(var(--accent-bg-color), 0.3));
+}
+
+.insulr-pane.moving > overlay > .pane-header.over {
+  background-image: linear-gradient(alpha(var(--accent-bg-color), 0.3), alpha(var(--accent-bg-color), 0.3));
+}
+
+/* While one terminal of those that synchronize input has the focus, the
+   others take what's typed there too: they draw its frame at half
+   strength. */
+.insulr-pane.sync-follows {
+  border-color: alpha(var(--accent-bg-color), 0.4);
+}
+
+/* What's still running, in the dialog that asks before closing: each view,
+   its tabs and their terminals, each level under a guide line from the
+   middle of its parent's icon. */
+.busy-tree {
+  padding: 10px 12px;
+}
+
+.busy-tree-children {
+  margin-left: 7px;
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, currentColor var(--edge-opacity), transparent);
+}
+
+/* The bar above a terminal or a page that finds text in it. */
+.find-bar {
+  padding: 4px 6px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor var(--edge-opacity), transparent);
+  background-color: @headerbar_bg_color;
+}
+
+/* The expo: every pane at once, over the panes. */
+revealer.expo {
+  background-color: alpha(@window_bg_color, 0.96);
+}
+
+.expo-tab {
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.expo-tab.selected {
+  background-color: alpha(var(--accent-bg-color), 0.14);
+}
+
+button.expo-pane {
+  padding: 0;
+  border-radius: 6px;
+  background-color: @view_bg_color;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.15);
+}
+
+button.expo-pane:focus-visible,
+button.expo-pane:hover {
+  box-shadow: inset 0 0 0 2px var(--accent-color);
+}
+
+.expo-label {
+  padding: 2px 6px;
+  background-color: alpha(black, 0.55);
+  color: white;
+}
+
+/* A pane behind the one drawn, named along its top. */
+button.expo-behind {
+  min-height: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: alpha(black, 0.55);
+  color: white;
+}
+
+button.expo-behind:focus-visible,
+button.expo-behind:hover {
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+}
+
+/* The tour, in a corner of the window while it's shown. */
+.tour {
+  padding: 16px 18px;
+}
+
+.tour-try {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: alpha(var(--accent-bg-color), 0.15);
+}
+
+.tour-try.done {
+  background-color: alpha(var(--success-bg-color), 0.2);
+}
+
+/* The rings round what the tour's step is about, over the window. */
+.tour-rings {
+  color: var(--accent-bg-color);
+}
+
+/* What a pane's or tab's processes use, in its header or its row, while
+   the window shows it. */
+.pane-usage {
+  margin: 0 6px;
+  opacity: 0.7;
+}
+
+.tab-usage {
+  opacity: var(--faint-opacity);
+}
+
+.pane-row-usage {
+  margin: 0 6px;
+  opacity: var(--dim-opacity);
+}
+
+.usage-badge > image {
+  margin-left: 2px;
+}
+
+/* A machine in Resource Usage. */
+.machine-card {
+  padding: 10px 12px;
+}
+
+/* A machine's CPU, memory and disk at the bottom of the sidebar, each with
+   its percentage written across it. */
+levelbar.usage-bar > trough,
+levelbar.usage-bar > trough > block {
+  min-height: 16px;
+  border-radius: 4px;
+}
+
+levelbar.usage-bar > trough > block.filled {
+  opacity: var(--usage-fill-opacity);
+}
+
+.usage-bar-label {
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+/* The same in the compact sidebar, too thin for figures. */
+levelbar.disk-bar > trough,
+levelbar.disk-bar > trough > block {
+  min-height: 3px;
+}
+
+/* A list to pick from by typing, as connection and application panes have
+   (see picker.rs), and what's around it. */
+.picker {
+  padding: 18px 12px 12px;
+}
+
+.picker-list {
+  background: none;
+}
+
+.picker-list > row {
+  border-radius: 6px;
+}
+
+/* Room for the scrollbar beside the rows' buttons (see
+   `picker::gutter_while_scrolling`). */
+.picker-list.scrolls {
+  margin-right: 12px;
+}
+
+.picker-row {
+  padding: 4px 4px 4px 8px;
+  min-height: 32px;
+}
+
+.picker-heading {
+  padding: 12px 8px 2px;
+}
+
+.picker-note {
+  padding: 4px 8px;
+}
+
+/* A row's menu button shows on the row picked or under the pointer. */
+.picker-list > row:not(:hover):not(:selected) .picker-more {
+  opacity: 0;
+}
+
+/* Beside the palette's list: the pane the item picked goes to, or for
+   one that goes to none, what it does. */
+.palette-preview {
+  margin: 12px;
+  padding: 8px;
+  border-radius: 10px;
+  background-color: alpha(currentColor, 0.05);
+}
+
+.palette-about {
+  padding: 12px 10px;
+}
+
+/* A finder's results, under what's typed. */
+.finder-list {
+  background: none;
+}
+
+.finder-list > row {
+  border-radius: 6px;
+}
+
+/* Over each pane's content, to dim it while another pane of its tab has
+   the focus, as far as the window settings say (see window::look_css).
+   Terminals dim toward their own background (see terminal). */
+.insulr-pane > overlay > .pane-dim {
+  background-color: var(--window-bg-color);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+/* What an agent in a pane says it's doing (agents.rs, window/marks.rs):
+   amber while it waits for you, the error color once it has failed, and
+   the accent color once it's done and you haven't looked, unless a
+   profile's preferences choose others (`--agent-*` on its windows). Each
+   has its own shape too, so color isn't the only cue (see cue.rs). */
+window {
+  --agent-blocked: oklab(from var(--warning-color) var(--state-color-oklab));
+  --agent-error: oklab(from var(--error-color) var(--state-color-oklab));
+  --agent-done: var(--accent-color);
+  --agent-blocked-plate: oklab(from var(--warning-bg-color) var(--state-plate-oklab));
+  --agent-blocked-fill: var(--warning-bg-color);
+  --agent-error-fill: var(--error-bg-color);
+  --agent-done-fill: var(--accent-bg-color);
+}
+
+/* The marks read their colors from these, which take no room. */
+.cue-probe > .blocked {
+  color: var(--agent-blocked-plate);
+}
+
+.cue-probe > .error {
+  color: var(--agent-error);
+}
+
+.cue-probe > .done {
+  color: var(--agent-done);
+}
+
+.cue-probe > .accent {
+  color: var(--accent-color);
+}
+
+.cue-probe > .warning {
+  color: var(--warning-color);
+}
+
+/* A tally of panes' states: after a mark how many are in its state, after
+   the first how long the longest has waited or how far progress is, and a
+   pill for the states left out. */
+.cue-count {
+  font-size: 0.8em;
+  font-weight: bold;
+}
+
+.cue-figure {
+  font-size: 0.8em;
+  opacity: max(70%, var(--dim-opacity));
+}
+
+.cue-more {
+  min-width: 8px;
+  min-height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background-color: alpha(currentColor, 0.17);
+  font-size: 0.68em;
+  font-weight: 800;
+}
+
+/* A row with new output out of sight, in a tab or a workspace. */
+.cue-unseen {
+  font-weight: bold;
+}
+
+/* On the corner of a workspace's face in the compact sidebar, cut out of
+   it by the sidebar's color. */
+.cue-corner {
+  padding: 2px;
+  border-radius: 999px;
+  background-color: var(--sidebar-bg-color);
+}
+
+/* A pane whose agent needs you, or failed, has a band across its header in
+   the state's color, with a line under it, and a sweep across it once as
+   it starts to wait. The band stays as strong when panes without the
+   focus are faded. */
+.insulr-pane.agent-band.agent-blocked > .pane-header:not(.with-tabs),
+.insulr-pane.agent-band.agent-blocked > overlay > .pane-header.over:not(.with-tabs) {
+  background-image: linear-gradient(alpha(var(--agent-blocked-fill), 0.3), alpha(var(--agent-blocked-fill), 0.3));
+  box-shadow: inset 0 -2px var(--agent-blocked-fill);
+}
+
+.insulr-pane.agent-band.agent-error > .pane-header:not(.with-tabs),
+.insulr-pane.agent-band.agent-error > overlay > .pane-header.over:not(.with-tabs) {
+  background-image: linear-gradient(alpha(var(--agent-error-fill), 0.24), alpha(var(--agent-error-fill), 0.24));
+  box-shadow: inset 0 -2px var(--agent-error-fill);
+}
+
+@keyframes band-sweep {
+  from {
+    background-position: 100% 0, 0 0;
+  }
+
+  to {
+    background-position: 0% 0, 0 0;
+  }
+}
+
+.insulr-pane.agent-band.agent-blocked > .pane-header.band-sweep:not(.with-tabs),
+.insulr-pane.agent-band.agent-blocked > overlay > .pane-header.over.band-sweep:not(.with-tabs) {
+  background-image:
+    linear-gradient(to right, transparent 40%, alpha(var(--agent-blocked-fill), 0.7) 50%, transparent 60%),
+    linear-gradient(alpha(var(--agent-blocked-fill), 0.3), alpha(var(--agent-blocked-fill), 0.3));
+  background-size: 300% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  animation: band-sweep 800ms ease-out 1;
+}
+
+/* A stack's tab in its pane's header, while its pane's agent needs you or
+   failed: the state's color, as a band has, the tab's own, as the header
+   is each pane's in turn. */
+.pane-tab.tab-blocked {
+  background-image: linear-gradient(alpha(var(--agent-blocked-fill), 0.3), alpha(var(--agent-blocked-fill), 0.3));
+  box-shadow: inset 0 -2px var(--agent-blocked-fill);
+}
+
+.pane-tab.tab-error {
+  background-image: linear-gradient(alpha(var(--agent-error-fill), 0.24), alpha(var(--agent-error-fill), 0.24));
+  box-shadow: inset 0 -2px var(--agent-error-fill);
+}
+
+/* After a row's name while panes of it have new output out of sight: its
+   small mark, with the count, if any, at the size of a tally's. */
+.cue-new-tag {
+  margin-left: 2px;
+}
+
+/* How long the agent in a pane has waited for you. */
+.pane-age {
+  margin: 0 4px;
+  opacity: max(65%, var(--dim-opacity));
+}
+
+/* What an agent said while it waits for you, or after it failed, in its
+   state's color where it's away from its pane. */
+.said-blocked {
+  color: var(--agent-blocked);
+}
+
+.said-error {
+  color: var(--agent-error);
+}
+
+/* On a ground of a color of its own, with some of the text's. */
+row:selected .said-blocked,
+.pane-header .said-blocked,
+row:selected .workspace-said.workspace-unread {
+  color: color-mix(in srgb, var(--agent-blocked) 80%, currentColor);
+}
+
+row:selected .said-error,
+.pane-header .said-error {
+  color: color-mix(in srgb, var(--agent-error) 80%, currentColor);
+}
+
+/* The bars along a preview or a peek (window/peek.rs): its buttons, and how
+   to close it. */
+.over-bar {
+  min-height: 34px;
+  padding: 4px 6px 4px 12px;
+}
+
+.over-hint {
+  padding: 4px 12px;
+}
+
+/* The header's queue button (window/queue.rs): a bell, with the tally of
+   what waits and what works beside it while anything does. */
+button.queue-button {
+  padding: 0 9px;
+  min-width: 16px;
+  min-height: 34px;
+}
+
+button.queue-button.busy {
+  background-color: alpha(currentColor, 0.08);
+}
+
+button.queue-button.busy:hover {
+  background-color: alpha(currentColor, 0.14);
+}
+
+/* The queue's list: each mark as wide as an icon, so titles line up, and
+   the agents under the fold quieter than those that need attention. */
+.palette-mark {
+  min-width: 16px;
+}
+
+.palette-mark.cue-working {
+  opacity: max(55%, var(--mark-opacity));
+}
+
+/* The queue in the sidebar, above the host usage (window/queue.rs). Its
+   heading is a button that opens the queue's list. */
+.sidebar-queue {
+  border-top: 1px solid alpha(currentColor, 0.08);
+}
+
+button.sidebar-queue-button {
+  padding: 0 0 6px 0;
+  margin: 4px 4px 0 4px;
+  border-radius: 8px;
+}
+
+button.sidebar-queue-button .sidebar-heading {
+  margin: 6px 8px 2px 8px;
+}
+
+.sidebar-queue-empty {
+  margin: 0 8px;
+}
+
+/* The line under a marked title starts under the title. */
+.palette-marked {
+  margin-left: 28px;
+}
+
+.palette-empty {
+  margin: 12px 20px;
+}
+
+/* The notification history's list (window/history.rs): what hasn't been
+   read in bold, what goes to a pane that has closed grayed, a heading over
+   what came while Insulr was closed, and each row's clear button only
+   while the pointer is on it or it's picked. */
+.palette-unread {
+  font-weight: bold;
+}
+
+.palette-list > row.palette-gone {
+  opacity: var(--dim-opacity);
+}
+
+.palette-list > row.palette-gone .dim-label {
+  opacity: 1;
+}
+
+.palette-heading {
+  margin: 12px 8px 4px;
+}
+
+.palette-list > row button.palette-row-clear {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+  opacity: 0;
+}
+
+.palette-list > row:hover button.palette-row-clear,
+.palette-list > row:selected button.palette-row-clear {
+  opacity: 1;
+}
+
+/* Under a workspace's name, its latest notification not read yet, in
+   amber. */
+.workspace-said.workspace-unread {
+  color: oklab(from var(--warning-color) var(--state-color-oklab));
+  opacity: 1;
+}
+
+.palette-hint {
+  margin: 4px 20px 12px;
+}
+
+/* What an agent said, where Preferences put it. */
+.pane-said,
+.tab-said,
+.workspace-said {
+  opacity: 0.8;
+}
+
+.said-blocked,
+.said-error {
+  opacity: 1;
+}
+
+/* What a program in a pane reports of its progress (OSC 9;4): a thin bar
+   under the pane's header. */
+progressbar.pane-progress > trough > progress {
+  background-color: var(--accent-bg-color);
+}
+
+progressbar.pane-progress.failed > trough > progress {
+  background-color: var(--error-bg-color);
+}
+
+progressbar.pane-progress.paused > trough > progress {
+  background-color: var(--warning-bg-color);
+}
+
+progressbar.pane-progress.still > trough > progress {
+  opacity: 0.5;
+}
+
+/* A connection picker's row marked to open with the others, and the bar
+   that opens them. */
+.picker-list > row.marked .picker-row {
+  font-weight: bold;
+}
+
+.picker-mark {
+  color: var(--accent-color);
+}
+
+.picker-marks {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background-color: alpha(var(--accent-bg-color), 0.12);
+}
+
+/* Preferences' pictures of what a setting changes (sketch.rs). A picture
+   draws in its own color, the accent, and its frame's, the text's. */
+.sketch {
+  color: var(--accent-color);
+}
+
+.sketch-frame {
+  border: 1px solid color-mix(in srgb, currentColor var(--edge-opacity), transparent);
+  border-radius: 8px;
+  background-color: alpha(currentColor, 0.03);
+}
+
+.sketch-cards > flowboxchild {
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+button.sketch-card,
+button.sketch-card:hover,
+button.sketch-card:active,
+button.sketch-card:checked {
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+button.sketch-card label {
+  font-weight: normal;
+}
+
+button.sketch-card:hover .sketch-frame {
+  background-color: alpha(currentColor, 0.07);
+}
+
+button.sketch-card:checked .sketch-frame {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* The address of a link a terminal asks about before it's opened. */
+.link-address {
+  padding: 9px 12px;
+}
+
+/* What a tab's menu has under Arrange: radio buttons, laid out as the
+   menu's own items are. */
+.arrange-menu checkbutton {
+  min-height: 32px;
+  padding: 0 9px;
+  border-radius: 6px;
+}
+
+.arrange-menu checkbutton:hover {
+  background-color: alpha(currentColor, 0.1);
+}
+
+.arrange-menu separator {
+  margin: 6px 0;
+}
+
+/* The arrangement a tab has, among the pictures of them all on the card
+   that arranges it from the keyboard. */
+.sketch-frame.chosen {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}

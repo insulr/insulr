@@ -1,0 +1,3 @@
+Config {
+    secret_store: Auto,
+}

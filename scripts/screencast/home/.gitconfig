@@ -1,0 +1,7 @@
+[user]
+	name = Dev
+	email = dev@example.com
+[init]
+	defaultBranch = main
+[advice]
+	statusHints = false

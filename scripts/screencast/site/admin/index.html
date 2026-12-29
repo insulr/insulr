@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoices · Billing admin</title>
+<style>
+  :root { --side: #111827; --side-ink: #9ca3af; --bg: #f9fafb; --ink: #111827; --muted: #6b7280; --line: #e5e7eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; display: flex; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 "Adwaita Sans", Cantarell, sans-serif; }
+  aside { width: 200px; flex: none; background: var(--side); color: var(--side-ink); padding: 18px 12px; }
+  aside b { display: block; color: #fff; font-size: 15px; padding: 0 10px 18px; }
+  aside a { display: block; padding: 7px 10px; border-radius: 6px; color: inherit; text-decoration: none; margin-bottom: 4px; }
+  aside a.on { background: #1f2937; color: #fff; }
+  main { flex: 1; padding: 22px 28px; min-width: 0; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  p.sub { color: var(--muted); margin: 0 0 18px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  td.id { font-family: "Adwaita Mono", monospace; font-size: 13px; }
+  td.amount { text-align: right; font-variant-numeric: tabular-nums; }
+  .paid, .due, .late { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+  .paid { background: #dcfce7; color: #166534; }
+  .due { background: #fef9c3; color: #854d0e; }
+  .late { background: #fee2e2; color: #991b1b; }
+  @media (max-width: 720px) {
+    aside { width: 128px; padding: 16px 8px; }
+    aside b { padding: 0 8px 14px; }
+    aside a { padding: 6px 8px; }
+    main { padding: 18px 14px; }
+    th, td { padding: 10px 8px; }
+    td { white-space: nowrap; }
+    .status, td.amount, th.amount { display: none; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <b>Billing admin</b>
+  <a href="#">Overview</a>
+  <a class="on" href="#">Invoices</a>
+  <a href="#">Customers</a>
+  <a href="#">Plans</a>
+  <a href="#">Webhooks</a>
+</aside>
+<main>
+  <h1>Invoices</h1>
+  <p class="sub">42 this month, 3 overdue</p>
+  <table>
+    <tr><th>Invoice</th><th>Customer</th><th class="status">Status</th><th class="amount" style="text-align:right">Amount</th></tr>
+    <tr><td class="id">inv_8f2k</td><td>Northwind Traders</td><td class="status"><span class="paid">Paid</span></td><td class="amount">$1,240.00</td></tr>
+    <tr><td class="id">inv_8f2j</td><td>Hollis &amp; Byrne</td><td class="status"><span class="due">Due</span></td><td class="amount">$129.00</td></tr>
+    <tr><td class="id">inv_8f2h</td><td>Kestrel Labs</td><td class="status"><span class="paid">Paid</span></td><td class="amount">$860.50</td></tr>
+    <tr><td class="id">inv_8f2g</td><td>Oakline Studio</td><td class="status"><span class="late">Overdue</span></td><td class="amount">$2,075.00</td></tr>
+    <tr><td class="id">inv_8f2f</td><td>Pemberton Freight</td><td class="status"><span class="paid">Paid</span></td><td class="amount">$412.80</td></tr>
+    <tr><td class="id">inv_8f2e</td><td>Juniper Health</td><td class="status"><span class="due">Due</span></td><td class="amount">$3,300.00</td></tr>
+    <tr><td class="id">inv_8f2d</td><td>Marlow &amp; Finch</td><td class="status"><span class="paid">Paid</span></td><td class="amount">$96.00</td></tr>
+  </table>
+</main>
+</body>
+</html>

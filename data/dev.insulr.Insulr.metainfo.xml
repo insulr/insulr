@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.insulr.Insulr</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>Insulr</name>
+  <summary>Terminals, browsers and apps, side by side</summary>
+  <developer id="io.github.scriptsmith">
+    <name translate="no">ScriptSmith</name>
+  </developer>
+  <description>
+    <p>
+      Insulr shows terminals, browsers, editors and other apps as panes in
+      one window, arranged as you like. Workspaces keep each project's tabs,
+      directory and secrets together.
+    </p>
+    <ul>
+      <li>Terminals keep running when Insulr closes or crashes, and come back in the tabs and splits they were in, with their scrollback.</li>
+      <li>An application pane runs Firefox or any other Wayland program and shows its windows in the pane.</li>
+      <li>Each workspace's tabs are a tree in the sidebar, and new tabs scroll sideways in columns.</li>
+      <li>Profiles keep sets of workspaces and preferences apart, each with its own color, fonts and browser profiles.</li>
+      <li>AI coding agents in a terminal say what they're doing, and the panes whose agents wait for you join a queue.</li>
+      <li>Connection panes open terminals on other machines over ssh, in containers and in Kubernetes pods.</li>
+      <li>The insulr command opens panes, reads and types into terminals, and prints events as JSON.</li>
+    </ul>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A coding agent beside the page it works on</caption>
+      <image>https://insulr.dev/screenshots/agent.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Chromium and Firefox in application panes</caption>
+      <image>https://insulr.dev/screenshots/browsers.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A terminal and an application on another machine</caption>
+      <image>https://insulr.dev/screenshots/devbox.png</image>
+    </screenshot>
+  </screenshots>
+  <launchable type="desktop-id">dev.insulr.Insulr.desktop</launchable>
+  <url type="homepage">https://insulr.dev</url>
+  <url type="bugtracker">https://github.com/insulr/insulr/issues</url>
+  <url type="vcs-browser">https://github.com/insulr/insulr</url>
+  <categories>
+    <category>System</category>
+    <category>TerminalEmulator</category>
+  </categories>
+  <provides>
+    <binary>insulr</binary>
+    <binary>insulr-app</binary>
+    <binary>insulrd</binary>
+  </provides>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-29">
+      <description translate="no">
+        <p>The first release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

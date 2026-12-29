@@ -1,0 +1,8 @@
+#insulr-desktop org.example.App.desktop
+[Desktop Entry]
+Type=Application
+Name=App
+Exec=app %U --x=%%
+Icon=app
+#insulr-has waypipe
+insulr:error relay

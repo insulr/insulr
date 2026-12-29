@@ -1,0 +1,40 @@
+[package]
+name = "insulr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+description = "The command line of Insulr, a desktop app for Linux with terminals, browsers and apps side by side"
+readme = "../../README.md"
+keywords = ["terminal", "workspace", "multiplexer", "agent"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "insulr"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+insulr-core.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+# For the manual pages and completions `make` installs.
+clap_complete = { version = "4.6", features = ["unstable-dynamic"] }
+clap_mangen = "0.3"
+rustix = { workspace = true, features = ["event", "net", "process", "stdio", "system", "termios", "time"] }
+regex-automata = "0.4"
+# The version oo7 uses in insulrd, for checking what insulr host install fetches.
+sha2 = "0.11"
+# Checks who signed those checksums.
+minisign-verify = "0.3"
+serde_json.workspace = true
+toml.workspace = true
+# Splits the command line `-e` is given, as a shell would.
+shlex = "2"
+
+[dev-dependencies]
+rustix = { workspace = true, features = ["pty"] }

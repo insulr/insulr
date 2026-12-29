@@ -1,0 +1,20 @@
+# Written by hand: without version, a connection that gives only what it
+# needs, and built-in sources that change none, some or all of what they
+# have, report and enabled among them, which are true when left out.
+[[connection]]
+name = "devbox"
+command = "ssh devbox"
+
+[[source]]
+builtin = "ssh"
+
+[[source]]
+builtin = "docker"
+title = "Containers"
+enabled = false
+
+[[source]]
+title = "Build machines"
+list = "cat ~/.machines"
+command = "ssh -t {1}"
+report = false

@@ -1,0 +1,6 @@
+workspace_order = ["recipe-box", "portfolio", "chess-engine"]
+
+[layout]
+sidebar = "hidden"
+tab_sidebar_hidden = true
+sidebar_meter = false

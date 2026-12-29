@@ -1,0 +1,11 @@
+Config {
+    secret_store: Auto,
+}
+# ---
+Config {
+    secret_store: File,
+}
+# ---
+Config {
+    secret_store: Keyring,
+}

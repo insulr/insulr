@@ -1,0 +1,215 @@
+[
+  {
+    "id": 8,
+    "title": "Shakshuka",
+    "minutes": 30,
+    "servings": 4,
+    "tags": [
+      "vegetarian",
+      "breakfast"
+    ],
+    "ingredients": [
+      {
+        "name": "eggs",
+        "amount": 6,
+        "unit": ""
+      },
+      {
+        "name": "tinned tomatoes",
+        "amount": 800,
+        "unit": "g"
+      },
+      {
+        "name": "red pepper",
+        "amount": 2,
+        "unit": ""
+      },
+      {
+        "name": "cumin",
+        "amount": 1,
+        "unit": "tsp"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Miso glazed aubergine",
+    "minutes": 40,
+    "servings": 2,
+    "tags": [
+      "vegan"
+    ],
+    "ingredients": [
+      {
+        "name": "aubergine",
+        "amount": 2,
+        "unit": ""
+      },
+      {
+        "name": "white miso",
+        "amount": 3,
+        "unit": "tbsp"
+      },
+      {
+        "name": "mirin",
+        "amount": 2,
+        "unit": "tbsp"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Lemon ricotta pancakes",
+    "minutes": 25,
+    "servings": 4,
+    "tags": [
+      "vegetarian",
+      "breakfast"
+    ],
+    "ingredients": [
+      {
+        "name": "ricotta",
+        "amount": 250,
+        "unit": "g"
+      },
+      {
+        "name": "flour",
+        "amount": 150,
+        "unit": "g"
+      },
+      {
+        "name": "lemon",
+        "amount": 1,
+        "unit": ""
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Weeknight dal",
+    "minutes": 35,
+    "servings": 6,
+    "tags": [
+      "vegan"
+    ],
+    "ingredients": [
+      {
+        "name": "red lentils",
+        "amount": 300,
+        "unit": "g"
+      },
+      {
+        "name": "coconut milk",
+        "amount": 400,
+        "unit": "ml"
+      },
+      {
+        "name": "turmeric",
+        "amount": 1,
+        "unit": "tsp"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Spring minestrone",
+    "minutes": 50,
+    "servings": 6,
+    "tags": [
+      "vegetarian"
+    ],
+    "ingredients": [
+      {
+        "name": "cannellini beans",
+        "amount": 400,
+        "unit": "g"
+      },
+      {
+        "name": "peas",
+        "amount": 200,
+        "unit": "g"
+      },
+      {
+        "name": "orzo",
+        "amount": 100,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Charred corn tacos",
+    "minutes": 20,
+    "servings": 3,
+    "tags": [
+      "vegetarian"
+    ],
+    "ingredients": [
+      {
+        "name": "corn cobs",
+        "amount": 3,
+        "unit": ""
+      },
+      {
+        "name": "tortillas",
+        "amount": 9,
+        "unit": ""
+      },
+      {
+        "name": "feta",
+        "amount": 100,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Roast chicken thighs",
+    "minutes": 55,
+    "servings": 4,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "chicken thighs",
+        "amount": 8,
+        "unit": ""
+      },
+      {
+        "name": "lemon",
+        "amount": 1,
+        "unit": ""
+      },
+      {
+        "name": "garlic",
+        "amount": 6,
+        "unit": "cloves"
+      }
+    ]
+  },
+  {
+    "id": 1,
+    "title": "Brown butter cookies",
+    "minutes": 30,
+    "servings": 24,
+    "tags": [
+      "baking"
+    ],
+    "ingredients": [
+      {
+        "name": "butter",
+        "amount": 225,
+        "unit": "g"
+      },
+      {
+        "name": "brown sugar",
+        "amount": 200,
+        "unit": "g"
+      },
+      {
+        "name": "flour",
+        "amount": 280,
+        "unit": "g"
+      }
+    ]
+  }
+]

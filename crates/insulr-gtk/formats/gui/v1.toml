@@ -1,0 +1,30 @@
+version = 1
+profile = "work"
+profile_order = [
+    "work",
+    "default",
+]
+pass_shortcuts = true
+peek_escape = "pane"
+shell_search = false
+icon_count = false
+tray_icon = false
+show_hide_key = true
+toured = true
+notes_shown = ["terminal_sixel"]
+ask_before_quit = false
+ask_before_palette_changes = false
+usage_seconds = 3
+window_width = 1
+window_height = 1
+maximized = true
+
+[shortcuts]
+new-tab = "<Control><Shift>t"
+toggle-sidebar = ""
+
+[shortcuts_left]
+copy = "terminal app"
+
+[prefix_keys]
+split-right = "percent bar"

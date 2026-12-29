@@ -1,0 +1,194 @@
+Layout {
+    tabs: [
+        Tab {
+            name: Some(
+                "dev",
+            ),
+            under: None,
+            color: None,
+            arrange: Some(
+                MainStack,
+            ),
+            main: None,
+            main_share: None,
+            mains: None,
+            grid_columns: None,
+            scroll_columns: None,
+            panes: [
+                Pane {
+                    split: None,
+                    of: None,
+                    share: None,
+                    front: false,
+                    kind: None,
+                    pane_type: None,
+                    name: None,
+                    color: None,
+                    command: Some(
+                        [
+                            "npm",
+                            "run",
+                            "dev",
+                        ],
+                    ),
+                    type_in: None,
+                    directory: None,
+                    url: None,
+                    file: None,
+                    connection: None,
+                },
+                Pane {
+                    split: Some(
+                        Right,
+                    ),
+                    of: None,
+                    share: None,
+                    front: false,
+                    kind: Some(
+                        Browser,
+                    ),
+                    pane_type: None,
+                    name: None,
+                    color: None,
+                    command: None,
+                    type_in: None,
+                    directory: None,
+                    url: Some(
+                        ":5173",
+                    ),
+                    file: None,
+                    connection: None,
+                },
+                Pane {
+                    split: Some(
+                        Down,
+                    ),
+                    of: Some(
+                        1,
+                    ),
+                    share: Some(
+                        30,
+                    ),
+                    front: false,
+                    kind: None,
+                    pane_type: None,
+                    name: None,
+                    color: None,
+                    command: Some(
+                        [
+                            "npm",
+                            "test",
+                            "--",
+                            "--watch",
+                        ],
+                    ),
+                    type_in: None,
+                    directory: None,
+                    url: None,
+                    file: None,
+                    connection: None,
+                },
+            ],
+        },
+        Tab {
+            name: Some(
+                "agent",
+            ),
+            under: Some(
+                Name(
+                    "dev",
+                ),
+            ),
+            color: None,
+            arrange: None,
+            main: None,
+            main_share: None,
+            mains: None,
+            grid_columns: None,
+            scroll_columns: None,
+            panes: [
+                Pane {
+                    split: None,
+                    of: None,
+                    share: None,
+                    front: false,
+                    kind: None,
+                    pane_type: None,
+                    name: None,
+                    color: Some(
+                        "#3584e4",
+                    ),
+                    command: Some(
+                        [
+                            "claude",
+                            "--model",
+                            "opus 4",
+                        ],
+                    ),
+                    type_in: None,
+                    directory: None,
+                    url: None,
+                    file: None,
+                    connection: None,
+                },
+            ],
+        },
+        Tab {
+            name: None,
+            under: Some(
+                Number(
+                    1,
+                ),
+            ),
+            color: None,
+            arrange: None,
+            main: None,
+            main_share: None,
+            mains: None,
+            grid_columns: None,
+            scroll_columns: None,
+            panes: [
+                Pane {
+                    split: None,
+                    of: None,
+                    share: None,
+                    front: false,
+                    kind: Some(
+                        Viewer,
+                    ),
+                    pane_type: None,
+                    name: None,
+                    color: None,
+                    command: None,
+                    type_in: None,
+                    directory: None,
+                    url: None,
+                    file: Some(
+                        "README.md",
+                    ),
+                    connection: None,
+                },
+                Pane {
+                    split: Some(
+                        Stack,
+                    ),
+                    of: None,
+                    share: None,
+                    front: true,
+                    kind: None,
+                    pane_type: None,
+                    name: None,
+                    color: None,
+                    command: None,
+                    type_in: Some(
+                        "make check",
+                    ),
+                    directory: None,
+                    url: None,
+                    file: None,
+                    connection: None,
+                },
+            ],
+        },
+    ],
+}

@@ -1,0 +1,3 @@
+# The reports Insulr writes when it crashes name its functions by the symbol
+# table. The debug symbols are in insulr-dbgsym. See debian/rules.
+unstripped-binary-or-object [usr/bin/*]

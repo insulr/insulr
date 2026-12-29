@@ -1,0 +1,8 @@
+version = 1
+secret_store = "auto"
+# ---
+version = 1
+secret_store = "file"
+# ---
+version = 1
+secret_store = "keyring"

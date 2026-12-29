@@ -1,0 +1,5 @@
+profile = "default"
+
+[connection]
+name = "devbox"
+command = "ssh -t devbox 'cd data-pipeline && exec bash -l'"

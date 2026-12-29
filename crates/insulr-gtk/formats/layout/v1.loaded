@@ -1,0 +1,473 @@
+Layout {
+    tabs: [
+        Tab {
+            name: Some(
+                "tab 1",
+            ),
+            under: Some(
+                Number(
+                    1,
+                ),
+            ),
+            color: Some(
+                "orange",
+            ),
+            arrange: Some(
+                Scroll,
+            ),
+            main: Some(
+                Left,
+            ),
+            main_share: Some(
+                60,
+            ),
+            mains: Some(
+                2,
+            ),
+            grid_columns: Some(
+                3,
+            ),
+            scroll_columns: Some(
+                2,
+            ),
+            panes: [
+                Pane {
+                    split: Some(
+                        Right,
+                    ),
+                    of: Some(
+                        0,
+                    ),
+                    share: Some(
+                        25,
+                    ),
+                    front: true,
+                    kind: Some(
+                        Terminal,
+                    ),
+                    pane_type: Some(
+                        "lazygit",
+                    ),
+                    name: Some(
+                        "pane 1",
+                    ),
+                    color: Some(
+                        "teal",
+                    ),
+                    command: Some(
+                        [
+                            "npm",
+                            "run",
+                            "dev",
+                        ],
+                    ),
+                    type_in: Some(
+                        "make",
+                    ),
+                    directory: Some(
+                        "web",
+                    ),
+                    url: Some(
+                        ":5173",
+                    ),
+                    file: Some(
+                        "README.md",
+                    ),
+                    connection: Some(
+                        "devbox",
+                    ),
+                },
+                Pane {
+                    split: Some(
+                        Down,
+                    ),
+                    of: Some(
+                        1,
+                    ),
+                    share: Some(
+                        25,
+                    ),
+                    front: true,
+                    kind: Some(
+                        Browser,
+                    ),
+                    pane_type: Some(
+                        "lazygit",
+                    ),
+                    name: Some(
+                        "pane 2",
+                    ),
+                    color: Some(
+                        "teal",
+                    ),
+                    command: Some(
+                        [
+                            "npm",
+                            "run",
+                            "dev",
+                        ],
+                    ),
+                    type_in: Some(
+                        "make",
+                    ),
+                    directory: Some(
+                        "web",
+                    ),
+                    url: Some(
+                        ":5173",
+                    ),
+                    file: Some(
+                        "README.md",
+                    ),
+                    connection: Some(
+                        "devbox",
+                    ),
+                },
+                Pane {
+                    split: Some(
+                        Left,
+                    ),
+                    of: Some(
+                        2,
+                    ),
+                    share: Some(
+                        25,
+                    ),
+                    front: true,
+                    kind: Some(
+                        Viewer,
+                    ),
+                    pane_type: Some(
+                        "lazygit",
+                    ),
+                    name: Some(
+                        "pane 3",
+                    ),
+                    color: Some(
+                        "teal",
+                    ),
+                    command: Some(
+                        [
+                            "npm",
+                            "run",
+                            "dev",
+                        ],
+                    ),
+                    type_in: Some(
+                        "make",
+                    ),
+                    directory: Some(
+                        "web",
+                    ),
+                    url: Some(
+                        ":5173",
+                    ),
+                    file: Some(
+                        "README.md",
+                    ),
+                    connection: Some(
+                        "devbox",
+                    ),
+                },
+                Pane {
+                    split: Some(
+                        Up,
+                    ),
+                    of: Some(
+                        3,
+                    ),
+                    share: Some(
+                        25,
+                    ),
+                    front: true,
+                    kind: Some(
+                        Editor,
+                    ),
+                    pane_type: Some(
+                        "lazygit",
+                    ),
+                    name: Some(
+                        "pane 4",
+                    ),
+                    color: Some(
+                        "teal",
+                    ),
+                    command: Some(
+                        [
+                            "npm",
+                            "run",
+                            "dev",
+                        ],
+                    ),
+                    type_in: Some(
+                        "make",
+                    ),
+                    directory: Some(
+                        "web",
+                    ),
+                    url: Some(
+                        ":5173",
+                    ),
+                    file: Some(
+                        "README.md",
+                    ),
+                    connection: Some(
+                        "devbox",
+                    ),
+                },
+                Pane {
+                    split: Some(
+                        Stack,
+                    ),
+                    of: Some(
+                        4,
+                    ),
+                    share: Some(
+                        25,
+                    ),
+                    front: true,
+                    kind: Some(
+                        Connection,
+                    ),
+                    pane_type: Some(
+                        "lazygit",
+                    ),
+                    name: Some(
+                        "pane 5",
+                    ),
+                    color: Some(
+                        "teal",
+                    ),
+                    command: Some(
+                        [
+                            "npm",
+                            "run",
+                            "dev",
+                        ],
+                    ),
+                    type_in: Some(
+                        "make",
+                    ),
+                    directory: Some(
+                        "web",
+                    ),
+                    url: Some(
+                        ":5173",
+                    ),
+                    file: Some(
+                        "README.md",
+                    ),
+                    connection: Some(
+                        "devbox",
+                    ),
+                },
+                Pane {
+                    split: Some(
+                        Right,
+                    ),
+                    of: Some(
+                        5,
+                    ),
+                    share: Some(
+                        25,
+                    ),
+                    front: true,
+                    kind: Some(
+                        App,
+                    ),
+                    pane_type: Some(
+                        "lazygit",
+                    ),
+                    name: Some(
+                        "pane 6",
+                    ),
+                    color: Some(
+                        "teal",
+                    ),
+                    command: Some(
+                        [
+                            "npm",
+                            "run",
+                            "dev",
+                        ],
+                    ),
+                    type_in: Some(
+                        "make",
+                    ),
+                    directory: Some(
+                        "web",
+                    ),
+                    url: Some(
+                        ":5173",
+                    ),
+                    file: Some(
+                        "README.md",
+                    ),
+                    connection: Some(
+                        "devbox",
+                    ),
+                },
+            ],
+        },
+        Tab {
+            name: Some(
+                "tab 2",
+            ),
+            under: Some(
+                Name(
+                    "dev",
+                ),
+            ),
+            color: Some(
+                "orange",
+            ),
+            arrange: Some(
+                MainStack,
+            ),
+            main: Some(
+                Top,
+            ),
+            main_share: Some(
+                60,
+            ),
+            mains: Some(
+                2,
+            ),
+            grid_columns: Some(
+                3,
+            ),
+            scroll_columns: Some(
+                2,
+            ),
+            panes: [],
+        },
+        Tab {
+            name: Some(
+                "tab 3",
+            ),
+            under: Some(
+                Number(
+                    1,
+                ),
+            ),
+            color: Some(
+                "orange",
+            ),
+            arrange: Some(
+                Deck,
+            ),
+            main: Some(
+                Right,
+            ),
+            main_share: Some(
+                60,
+            ),
+            mains: Some(
+                2,
+            ),
+            grid_columns: Some(
+                3,
+            ),
+            scroll_columns: Some(
+                2,
+            ),
+            panes: [],
+        },
+        Tab {
+            name: Some(
+                "tab 4",
+            ),
+            under: Some(
+                Name(
+                    "dev",
+                ),
+            ),
+            color: Some(
+                "orange",
+            ),
+            arrange: Some(
+                Grid,
+            ),
+            main: Some(
+                Bottom,
+            ),
+            main_share: Some(
+                60,
+            ),
+            mains: Some(
+                2,
+            ),
+            grid_columns: Some(
+                3,
+            ),
+            scroll_columns: Some(
+                2,
+            ),
+            panes: [],
+        },
+        Tab {
+            name: Some(
+                "tab 5",
+            ),
+            under: Some(
+                Number(
+                    1,
+                ),
+            ),
+            color: Some(
+                "orange",
+            ),
+            arrange: Some(
+                Monocle,
+            ),
+            main: Some(
+                Left,
+            ),
+            main_share: Some(
+                60,
+            ),
+            mains: Some(
+                2,
+            ),
+            grid_columns: Some(
+                3,
+            ),
+            scroll_columns: Some(
+                2,
+            ),
+            panes: [],
+        },
+        Tab {
+            name: Some(
+                "tab 6",
+            ),
+            under: Some(
+                Name(
+                    "dev",
+                ),
+            ),
+            color: Some(
+                "orange",
+            ),
+            arrange: Some(
+                Manual,
+            ),
+            main: Some(
+                Top,
+            ),
+            main_share: Some(
+                60,
+            ),
+            mains: Some(
+                2,
+            ),
+            grid_columns: Some(
+                3,
+            ),
+            scroll_columns: Some(
+                2,
+            ),
+            panes: [],
+        },
+    ],
+}

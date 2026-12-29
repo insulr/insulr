@@ -1,0 +1,4 @@
+# What a host that reads _redirects files, such as Cloudflare Pages or
+# Netlify, does for insulr.dev: a release's files for other machines, which
+# `insulr host install` fetches, are the GitHub release's assets.
+/download/:version/:file https://github.com/insulr/insulr/releases/download/v:version/:file 302

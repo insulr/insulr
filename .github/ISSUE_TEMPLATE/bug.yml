@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in Insulr doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report a security problem privately instead, from the repository's Security tab.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What you did, what you saw, and what you expected. Steps that make it happen again help most, and so does a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: debug-info
+    attributes:
+      label: Debug info
+      description: Paste what Copy Debug Info in the main menu copies, or what `insulr debug info` prints. It has the versions, the distribution and the desktop, and names no workspace, file or secret.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver
+      description: For a problem with drawing, application panes or a crash.
+      placeholder: NVIDIA RTX 4070, proprietary driver 580
+  - type: input
+    id: installed
+    attributes:
+      label: How you installed Insulr
+      placeholder: from source with make install
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash report
+      description: If Insulr crashed, paste the newest file in `~/.local/state/insulr/crashes`. Read it first, since its message can name your files.
+      render: text

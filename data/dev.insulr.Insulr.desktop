@@ -1,0 +1,19 @@
+[Desktop Entry]
+Name=Insulr
+Comment=Terminals, browsers and apps, side by side
+Exec=@BINDIR@/insulr
+Icon=dev.insulr.Insulr
+Terminal=false
+Type=Application
+Categories=System;TerminalEmulator;
+# Translators: words to find the app by, with a semicolon after each.
+Keywords=terminal;workspace;tmux;tiling;agent;
+StartupWMClass=dev.insulr.Insulr
+Actions=new-window;
+X-TerminalArgExec=--
+X-TerminalArgDir=--directory
+X-TerminalArgTitle=--name
+
+[Desktop Action new-window]
+Name=New Window
+Exec=@BINDIR@/insulr open terminal --window

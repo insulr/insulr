@@ -1,0 +1,6 @@
+[package]
+name = "tinyjson"
+version = "0.6.1"
+edition = "2024"
+description = "A small JSON parser and writer"
+license = "MIT"

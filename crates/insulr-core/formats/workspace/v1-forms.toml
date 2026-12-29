@@ -1,0 +1,19 @@
+# Written by hand: without version, with the keys that have defaults left
+# out, and a connection that gives only what it needs.
+profile = "default"
+
+[[environment]]
+name = "GITHUB_TOKEN"
+
+[[environment]]
+name = "RUST_LOG"
+source = { kind = "value", value = "debug" }
+
+[[environment]]
+name = "AWS_PROFILE"
+source = { kind = "command", command = "aws-vault exec work -- printenv AWS_PROFILE" }
+default = true
+
+[connection]
+name = "devbox"
+command = "ssh devbox"

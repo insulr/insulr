@@ -1,0 +1,40 @@
+Workspace {
+    name: "",
+    profile: "default",
+    directory: None,
+    environment: [
+        EnvVar {
+            name: "GITHUB_TOKEN",
+            source: Secret,
+            default: false,
+        },
+        EnvVar {
+            name: "RUST_LOG",
+            source: Value {
+                value: "debug",
+            },
+            default: false,
+        },
+        EnvVar {
+            name: "AWS_PROFILE",
+            source: Command {
+                command: "aws-vault exec work -- printenv AWS_PROFILE",
+            },
+            default: true,
+        },
+    ],
+    connection: Some(
+        Launch {
+            name: "devbox",
+            command: "ssh devbox",
+            env: "",
+            source: "",
+            remote_sh: "",
+            tunnel: "",
+            forward: "",
+            waypipe: "",
+            sound: false,
+            keep: Here,
+        },
+    ),
+}

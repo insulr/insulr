@@ -1,0 +1,81 @@
+{
+  "steps": [
+    {
+      "frame": "terminal",
+      "label": "One terminal",
+      "title": "One terminal, everything else collapsed",
+      "hint": "<code>npm run dev</code> started recipe-box's dev server. Click the outlined button to split the pane.",
+      "links": [{ "tooltip": "Split this pane", "to": "grid" }]
+    },
+    {
+      "frame": "grid",
+      "label": "Split panes",
+      "title": "Three terminals in one tab",
+      "hint": "Click the outlined Split button for more panes. In the next frame a viewer and two browsers have opened in columns to the right, and the tab has scrolled sideways to the last two.",
+      "links": [{ "tooltip": "Split this pane", "nth": 1, "to": "columns" }]
+    },
+    {
+      "frame": "columns",
+      "label": "Columns",
+      "title": "A tab that scrolls sideways",
+      "hint": "The tab holds five columns and shows two at a time, the last one Firefox, running in an application pane. <kbd>Shift+F9</kbd> or the outlined button shows the tab sidebar.",
+      "links": [{ "tooltip": "Show the tab sidebar*", "to": "tabs" }],
+      "keys": { "shift+f9": "tabs" }
+    },
+    {
+      "frame": "tabs",
+      "label": "Nested tabs",
+      "title": "Tabs in a tree",
+      "hint": "<code>npm run e2e</code> is a tab under <code>npm test</code>. <kbd>Ctrl+Alt+E</kbd> shows every tab, <kbd>Ctrl+Alt+G</kbd> goes to anything by name, and the outlined button shows the workspaces.",
+      "links": [
+        { "rect": [1086, 52, 188, 32], "label": "npm run dev", "to": "columns" },
+        { "tooltip": "Show the sidebar*", "to": "workspaces" }
+      ],
+      "keys": { "ctrl+alt+e": "expo", "ctrl+alt+g": "goto", "f9": "workspaces" }
+    },
+    {
+      "frame": "expo",
+      "label": "Overview",
+      "title": "Every tab, drawn small",
+      "hint": "Click a tab to go to it, or press <kbd>Escape</kbd>.",
+      "links": [
+        { "rect": [35, 194, 297, 203], "label": "npm run dev", "to": "columns" },
+        { "tooltip": "npm test", "to": "tabs" },
+        { "tooltip": "npm run e2e", "to": "tabs" }
+      ],
+      "back": "tabs"
+    },
+    {
+      "frame": "goto",
+      "label": "Go To",
+      "title": "Going to a workspace by name",
+      "hint": "Typing <code>port</code> picked the portfolio workspace. Press <kbd>Enter</kbd> to go there, or <kbd>Escape</kbd> to close.",
+      "keys": { "enter": "workspaces" },
+      "back": "tabs"
+    },
+    {
+      "frame": "workspaces",
+      "label": "Workspaces",
+      "title": "Another project, with its dev server running",
+      "hint": "The sidebar lists the profile's workspaces. Click recipe-box to go back, or the profile button for the next profile.",
+      "links": [
+        { "rect": [6, 143, 248, 47], "label": "recipe-box", "to": "tabs" },
+        { "tooltip": "Profile: *", "to": "second-profile" }
+      ]
+    },
+    {
+      "frame": "second-profile",
+      "label": "Another profile",
+      "title": "Another profile, with workspaces of its own",
+      "hint": "Each profile has its own workspaces and preferences: this one the light theme, an orange accent, Solarized in its terminals and Chromium as its browser. The profile button goes on to the next profile.",
+      "links": [{ "tooltip": "Profile: *", "to": "third-profile" }]
+    },
+    {
+      "frame": "third-profile",
+      "label": "A third profile",
+      "title": "A third profile, with a look of its own",
+      "hint": "Dark again, with a purple accent and Dracula in its terminals. The profile button goes back to the first profile.",
+      "links": [{ "tooltip": "Profile: *", "to": "workspaces" }]
+    }
+  ]
+}

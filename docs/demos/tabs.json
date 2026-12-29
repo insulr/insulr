@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "frame": "columns",
+      "label": "Columns",
+      "title": "A tab that scrolls sideways",
+      "hint": "The tab holds five columns and shows two at a time. <kbd>Shift+F9</kbd> or the outlined button shows the tab sidebar.",
+      "links": [{ "tooltip": "Show the tab sidebar*", "to": "tabs" }],
+      "keys": { "shift+f9": "tabs" }
+    },
+    {
+      "frame": "tabs",
+      "label": "Nested tabs",
+      "title": "Tabs in a tree",
+      "hint": "<code>npm run e2e</code> is a tab under <code>npm test</code>. The outlined tab goes back to <code>npm run dev</code>.",
+      "links": [{ "rect": [1086, 52, 188, 32], "label": "npm run dev", "to": "columns" }]
+    }
+  ]
+}

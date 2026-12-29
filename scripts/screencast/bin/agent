@@ -1,0 +1,3 @@
+#!/bin/bash
+# agent, for the screencast (see agent.py), by the name its pane shows.
+exec -a agent python3 "$(dirname "$(readlink -f "$0")")/agent.py" "$@"

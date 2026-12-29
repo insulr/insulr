@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/insulr/insulr"
+homepage = "https://insulr.dev"
+# Named, so that cargo-about can tell Insulr's crates from others (see
+# packaging/notices/about.toml).
+publish = ["crates-io"]
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+[workspace.dependencies]
+insulr-core = { version = "0.1.0", path = "crates/insulr-core" }
+insulr-compositor = { version = "0.1.0", path = "crates/insulr-compositor" }
+insulr-keeper = { version = "0.1.0", path = "crates/insulr-keeper" }
+
+anyhow = "1"
+async-channel = "2.5"
+clap = { version = "4.6", features = ["derive", "wrap_help"] }
+libc = "0.2"
+rustix = "1.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1.53", features = ["full"] }
+toml = { version = "1", features = ["preserve_order"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+vt100 = "0.18"
+
+gtk = { package = "gtk4", version = "0.11", features = ["v4_18"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_7"] }
+vte = { package = "vte4", version = "0.10" }
+webkit = { package = "webkit6", version = "0.6" }

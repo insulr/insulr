@@ -1,0 +1,76 @@
+version = 1
+profile = "work"
+directory = "/src/app1"
+
+[[environment]]
+name = "VARIABLE_1"
+default = true
+
+[environment.source]
+kind = "value"
+value = "debug"
+
+[[environment]]
+name = "VARIABLE_2"
+default = false
+
+[environment.source]
+kind = "secret"
+
+[[environment]]
+name = "VARIABLE_3"
+default = true
+
+[environment.source]
+kind = "command"
+command = "gh auth token"
+
+[connection]
+name = "devbox"
+command = "ssh -t {env} devbox {login-shell}"
+env = "-o SendEnv={name}"
+source = "SSH hosts"
+remote_sh = "ssh -T devbox sh"
+tunnel = "ssh -N -D 127.0.0.1:{port} devbox"
+forward = "ssh -N -R {remote}:{local} devbox"
+waypipe = "-c zstd"
+sound = true
+# ---
+version = 1
+profile = "work"
+directory = "/src/app1"
+
+[[environment]]
+name = "VARIABLE_1"
+default = true
+
+[environment.source]
+kind = "value"
+value = "debug"
+
+[[environment]]
+name = "VARIABLE_2"
+default = false
+
+[environment.source]
+kind = "secret"
+
+[[environment]]
+name = "VARIABLE_3"
+default = true
+
+[environment.source]
+kind = "command"
+command = "gh auth token"
+
+[connection]
+name = "devbox"
+command = "ssh -t {env} devbox {login-shell}"
+env = "-o SendEnv={name}"
+source = "SSH hosts"
+remote_sh = "ssh -T devbox sh"
+tunnel = "ssh -N -D 127.0.0.1:{port} devbox"
+forward = "ssh -N -R {remote}:{local} devbox"
+waypipe = "-c zstd"
+sound = true
+keep = "there"

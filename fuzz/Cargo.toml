@@ -1,0 +1,92 @@
+[package]
+name = "insulr-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+arbitrary = { version = "1", features = ["derive"] }
+libfuzzer-sys = "0.4"
+insulr-core = { path = "../crates/insulr-core" }
+insulr-keeper = { path = "../crates/insulr-keeper" }
+rustix = { version = "1", features = ["fs"] }
+serde = "1"
+# Reads a number back as the number it was written from, which the default
+# parser can miss by a bit in the last digit of a long one.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+tokio = { version = "1.53", features = ["sync"] }
+toml = { version = "1", features = ["preserve_order"] }
+vt100 = "0.18"
+# Its messages go to `log`, which nothing prints here.
+wayland-backend = { version = "0.3", features = ["log"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+
+# Kept out of the main workspace, which `cargo fuzz` builds with its own
+# flags on nightly.
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "screen"
+path = "fuzz_targets/screen.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "screen_ops"
+path = "fuzz_targets/screen_ops.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "api"
+path = "fuzz_targets/api.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "windows"
+path = "fuzz_targets/windows.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "attach"
+path = "fuzz_targets/attach.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "formats"
+path = "fuzz_targets/formats.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "links"
+path = "fuzz_targets/links.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "wayland"
+path = "fuzz_targets/wayland.rs"
+test = false
+doc = false
+bench = false

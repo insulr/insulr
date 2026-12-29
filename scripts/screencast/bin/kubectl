@@ -1,0 +1,14 @@
+#!/bin/bash
+# kubectl, for the screencast's Work profile: staging's pods.
+if [ "$*" != "get pods" ]; then
+    echo "kubectl: only 'kubectl get pods' is here" >&2
+    exit 1
+fi
+cat <<'PODS'
+NAME                              READY   STATUS    RESTARTS      AGE
+billing-api-7d9f8c6b5-2xkqp       1/1     Running   0             3h12m
+billing-api-7d9f8c6b5-9wz4n       1/1     Running   0             3h12m
+billing-worker-5c8d7f9b8-lq7tm    1/1     Running   1 (2h ago)    3h12m
+admin-portal-6b7c9d4f5-k2mwd      1/1     Running   0             26h
+postgres-0                        1/1     Running   0             6d
+PODS

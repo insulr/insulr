@@ -1,0 +1,5 @@
+profile = "default"
+toured = true
+window_width = 1280
+window_height = 800
+maximized = true

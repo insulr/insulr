@@ -1,0 +1,40 @@
+# Written by hand: without version, a command as a line rather than a list,
+# a dash in arrange, under as a name and as a number, a pane with no kind,
+# and keys with defaults left out.
+[[tab]]
+name = "dev"
+arrange = "main-stack"
+
+[[tab.pane]]
+command = "npm run dev"
+
+[[tab.pane]]
+split = "right"
+kind = "browser"
+url = ":5173"
+
+[[tab.pane]]
+split = "down"
+of = 1
+share = 30
+command = ["npm", "test", "--", "--watch"]
+
+[[tab]]
+name = "agent"
+under = "dev"
+
+[[tab.pane]]
+command = "claude --model 'opus 4'"
+color = "#3584e4"
+
+[[tab]]
+under = 1
+
+[[tab.pane]]
+kind = "viewer"
+file = "README.md"
+
+[[tab.pane]]
+split = "stack"
+type_in = "make check"
+front = true

@@ -1,0 +1,75 @@
+#!/bin/bash
+# npm, for the docs' frames: what each project's scripts print. recipe-box's
+# dev server serves its site as pnpm's does, admin-portal's serves its
+# invoices page, and the others print and wait.
+b=$'\e[1m' d=$'\e[2m' g=$'\e[32m' y=$'\e[33m' c=$'\e[36m' m=$'\e[35m' r=$'\e[0m'
+here=$(dirname "$(readlink -f "$0")")
+project=$(basename "$PWD")
+args="$*"
+script=${args#run }
+version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json 2>/dev/null)
+command=$(sed -n "s/^    \"$script\": \"\\(.*\\)\",\\?$/\\1/p" package.json 2>/dev/null)
+if [ -z "$command" ]; then
+    echo "npm: $project has no script $script here" >&2
+    exit 1
+fi
+printf '\n> %s@%s %s\n> %s\n\n' "$project" "$version" "$script" "$command"
+sleep 0.3
+case "$project $script" in
+    "recipe-box dev")
+        printf '\n  %s%sVITE%s %sv7.1.4%s  %sready in %s%s386%s %sms%s\n\n' "$g" "$b" "$r" "$g" "$r" "$d" "$r" "$b" "$r" "$d" "$r"
+        printf '  %s➜%s  %sLocal%s:   %shttp://localhost:%s5173%s%s/%s\n' "$g" "$r" "$b" "$r" "$c" "$b" "$r" "$c" "$r"
+        printf '  %s➜%s  %sNetwork%s: %suse %s%s--host%s%s to expose%s\n' "$g" "$r" "$d$b" "$r" "$d" "$r" "$b" "$r" "$d" "$r"
+        printf '  %s➜%s  %spress %s%sh + enter%s%s to show help%s\n' "$g" "$r" "$d" "$r" "$b" "$r" "$d" "$r"
+        exec -a node python3 "$here/devserver.py" "$here/../site" "$PWD"
+        ;;
+    "recipe-box test")
+        printf '\n %s%s DEV %s %sv3.2.4%s %s%s%s\n\n' "$b" $'\e[44m' "$r" "$c" "$r" "$d" "$PWD" "$r"
+        for t in "src/lib/scale.test.ts (6 tests) 4ms" "src/api/recipes.test.ts (9 tests) 12ms" \
+            "src/api/ratings.test.ts (5 tests) 7ms" "src/pages/recipe.test.ts (4 tests) 31ms"; do
+            printf ' %s✓%s %s\n' "$g" "$r" "$t"
+        done
+        printf '\n%s Test Files %s %s%s4 passed%s %s(4)%s\n' "$d" "$r" "$b" "$g" "$r" "$d" "$r"
+        printf '%s      Tests %s %s%s24 passed%s %s(24)%s\n' "$d" "$r" "$b" "$g" "$r" "$d" "$r"
+        printf '%s   Start at %s 10:41:07\n' "$d" "$r"
+        printf '%s   Duration %s 612ms %s(transform 88ms, collect 140ms, tests 54ms)%s\n\n' "$d" "$r" "$d" "$r"
+        printf ' %s%s PASS %s %sWaiting for file changes...%s\n' "$b" $'\e[42m' "$r" "$g" "$r"
+        printf '       %spress %s%sh%s%s to show help, press %s%sq%s%s to quit%s\n' "$d" "$r" "$b" "$r" "$d" "$r" "$b" "$r" "$d" "$r"
+        exec sleep infinity
+        ;;
+    "recipe-box e2e")
+        printf 'Running 8 tests using 4 workers\n\n'
+        n=1
+        for t in "recipes.spec.ts:8:3 › opens a recipe (612ms)" "recipes.spec.ts:21:3 › scales servings (540ms)" \
+            "search.spec.ts:6:3 › finds by ingredient (731ms)" "search.spec.ts:19:3 › finds by tag (498ms)" \
+            "ratings.spec.ts:7:3 › rates a recipe (1.1s)" "ratings.spec.ts:30:3 › shows the average (820ms)" \
+            "list.spec.ts:5:3 › builds a shopping list (676ms)" "list.spec.ts:24:3 › exports a list (402ms)"; do
+            sleep 0.05
+            printf '  %s✓%s  %d %s[chromium] ›%s %s %s\n' "$g" "$r" "$n" "$d" "$r" "${t% (*}" "$d(${t##*(}$r"
+            n=$((n + 1))
+        done
+        printf '\n  %s8 passed%s %s(4.1s)%s\n' "$g" "$r" "$d" "$r"
+        ;;
+    "portfolio dev")
+        printf ' %s astro %s %sv5.12.0%s %sready in%s 341 %sms%s\n\n' $'\e[30;42m' "$r" "$g" "$r" "$d" "$r" "$d" "$r"
+        printf '┃ Local    %shttp://localhost:4321/%s\n' "$c" "$r"
+        printf '┃ Network  %suse --host to expose%s\n\n' "$d" "$r"
+        printf '%s12:06:12%s %s[watch]%s watching for file changes...\n' "$d" "$r" "$c" "$r"
+        sleep 0.2
+        printf '%s12:07:30%s %s[watch]%s src/pages/index.astro\n' "$d" "$r" "$c" "$r"
+        printf '%s12:07:30%s %s[200]%s / %s14ms%s\n' "$d" "$r" "$g" "$r" "$d" "$r"
+        exec sleep infinity
+        ;;
+    "admin-portal dev")
+        printf '   %s%s▲ Next.js 15.5.2%s\n' "$b" "$m" "$r"
+        printf '   - Local:        http://localhost:3000\n\n'
+        printf ' %s✓%s Starting...\n' "$g" "$r"
+        sleep 0.3
+        printf ' %s✓%s Ready in 1.8s\n' "$g" "$r"
+        exec python3 -c 'import functools, http.server, sys
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args): pass
+http.server.ThreadingHTTPServer(("127.0.0.1", 3000), functools.partial(Quiet, directory=sys.argv[1])).serve_forever()' \
+            "$here/../site/admin"
+        ;;
+esac

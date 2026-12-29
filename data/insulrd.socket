@@ -1,0 +1,12 @@
+[Unit]
+Description=Insulr's daemon socket
+Documentation=man:insulrd(1)
+
+[Socket]
+ListenStream=%t/insulr/daemon.sock
+SocketMode=0600
+DirectoryMode=0700
+FileDescriptorName=daemon.sock
+
+[Install]
+WantedBy=sockets.target

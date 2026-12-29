@@ -1,0 +1,21 @@
+#!/bin/bash
+# cargo, for the docs' frames: what `cargo watch -x test` prints in tinyjson.
+if [ "$*" != "watch -x test" ]; then
+    echo "cargo: only 'cargo watch -x test' is here" >&2
+    exit 1
+fi
+b=$'\e[1m' g=$'\e[32m' r=$'\e[0m'
+printf "%s[Running 'cargo test']%s\n" "$b" "$r"
+sleep 0.3
+printf '%s%s   Compiling%s tinyjson v0.6.1 (%s)\n' "$b" "$g" "$r" "$PWD"
+printf '%s%s    Finished%s `test` profile [unoptimized + debuginfo] target(s) in 1.92s\n' "$b" "$g" "$r"
+printf '%s%s     Running%s unittests src/lib.rs (target/debug/deps/tinyjson-3f1c2a9e)\n\n' "$b" "$g" "$r"
+printf 'running 9 tests\n'
+for t in lex::tests::numbers lex::tests::strings_with_escapes lex::tests::unicode_surrogates \
+    parse::tests::deep_nesting parse::tests::empty_object parse::tests::nested_arrays \
+    parse::tests::trailing_comma_rejected write::tests::pretty_print write::tests::round_trip; do
+    printf 'test %s ... %sok%s\n' "$t" "$g" "$r"
+done
+printf '\ntest result: %sok%s. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n' "$g" "$r"
+printf '%s%s[Finished running. Exit status: 0]%s\n' "$b" "$g" "$r"
+exec sleep infinity

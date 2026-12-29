@@ -1,0 +1,62 @@
+# Builds the site in docs/ and deploys it to insulr.dev, a Cloudflare Worker
+# that serves its files (docs/wrangler.jsonc). It needs the secrets
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and a repository without
+# them builds the site and leaves it there. So does any but insulr/insulr,
+# as the site has the install script, which may only go out once there are
+# packages for it to install and the AUR's name is ours.
+#
+# The home page's videos and the README's recording, which it embeds from the
+# site, aren't in git. They're the files of the release tagged `recordings`,
+# which docs/development/docs.md says how to replace.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: docs/package.json
+          cache: true
+          cache_dependency_path: docs/pnpm-lock.yaml
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Fetch the recordings
+        if: github.repository == 'insulr/insulr' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download recordings --pattern 'screencast*' --dir public
+          ls public/screencast.svg public/screencast-light.mp4 public/screencast-dark.mp4
+
+      - run: pnpm build
+
+      - name: Deploy
+        if: github.repository == 'insulr/insulr' && env.CLOUDFLARE_API_TOKEN != '' && github.ref == 'refs/heads/main'
+        run: pnpm exec wrangler deploy

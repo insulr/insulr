@@ -1,0 +1,172 @@
+# Saved by Insulr, to edit as you like. Each pane after the first splits a
+# side of an earlier one: `of` counts them from 1, and is the one before
+# when it's missing. Layout files, in Insulr's reference, lists the fields.
+
+version = 1
+
+[[tab]]
+name = "tab 1"
+under = 1
+color = "orange"
+arrange = "scroll"
+main = "left"
+main_share = 60
+mains = 2
+grid_columns = 3
+scroll_columns = 2
+
+[[tab.pane]]
+split = "right"
+of = 0
+share = 25
+front = true
+kind = "terminal"
+type = "lazygit"
+name = "pane 1"
+color = "teal"
+command = ["npm", "run", "dev"]
+type_in = "make"
+directory = "web"
+url = ":5173"
+file = "README.md"
+connection = "devbox"
+
+[[tab.pane]]
+split = "down"
+of = 1
+share = 25
+front = true
+kind = "browser"
+type = "lazygit"
+name = "pane 2"
+color = "teal"
+command = ["npm", "run", "dev"]
+type_in = "make"
+directory = "web"
+url = ":5173"
+file = "README.md"
+connection = "devbox"
+
+[[tab.pane]]
+split = "left"
+of = 2
+share = 25
+front = true
+kind = "viewer"
+type = "lazygit"
+name = "pane 3"
+color = "teal"
+command = ["npm", "run", "dev"]
+type_in = "make"
+directory = "web"
+url = ":5173"
+file = "README.md"
+connection = "devbox"
+
+[[tab.pane]]
+split = "up"
+of = 3
+share = 25
+front = true
+kind = "editor"
+type = "lazygit"
+name = "pane 4"
+color = "teal"
+command = ["npm", "run", "dev"]
+type_in = "make"
+directory = "web"
+url = ":5173"
+file = "README.md"
+connection = "devbox"
+
+[[tab.pane]]
+split = "stack"
+of = 4
+share = 25
+front = true
+kind = "connection"
+type = "lazygit"
+name = "pane 5"
+color = "teal"
+command = ["npm", "run", "dev"]
+type_in = "make"
+directory = "web"
+url = ":5173"
+file = "README.md"
+connection = "devbox"
+
+[[tab.pane]]
+split = "right"
+of = 5
+share = 25
+front = true
+kind = "app"
+type = "lazygit"
+name = "pane 6"
+color = "teal"
+command = ["npm", "run", "dev"]
+type_in = "make"
+directory = "web"
+url = ":5173"
+file = "README.md"
+connection = "devbox"
+
+[[tab]]
+name = "tab 2"
+under = "dev"
+color = "orange"
+arrange = "main_stack"
+main = "top"
+main_share = 60
+mains = 2
+grid_columns = 3
+scroll_columns = 2
+pane = []
+
+[[tab]]
+name = "tab 3"
+under = 1
+color = "orange"
+arrange = "deck"
+main = "right"
+main_share = 60
+mains = 2
+grid_columns = 3
+scroll_columns = 2
+pane = []
+
+[[tab]]
+name = "tab 4"
+under = "dev"
+color = "orange"
+arrange = "grid"
+main = "bottom"
+main_share = 60
+mains = 2
+grid_columns = 3
+scroll_columns = 2
+pane = []
+
+[[tab]]
+name = "tab 5"
+under = 1
+color = "orange"
+arrange = "monocle"
+main = "left"
+main_share = 60
+mains = 2
+grid_columns = 3
+scroll_columns = 2
+pane = []
+
+[[tab]]
+name = "tab 6"
+under = "dev"
+color = "orange"
+arrange = "manual"
+main = "top"
+main_share = 60
+mains = 2
+grid_columns = 3
+scroll_columns = 2
+pane = []

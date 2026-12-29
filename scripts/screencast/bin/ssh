@@ -1,0 +1,36 @@
+#!/bin/bash
+# ssh, for the screencast: every host is devbox, played by a shell here
+# with devbox's prompt, in a home of its own and an environment as sshd
+# gives. Runs the command after the host, as ssh does, or a login shell. A
+# socket forwarded from there is a link to the one here.
+terminal=false wait=false
+while [ $# -gt 0 ]; do
+    case $1 in
+        -R)
+            case $2 in
+                /*:/*) ln -sfn "${2#*:}" "${2%%:*}" ;;
+            esac
+            shift 2
+            ;;
+        -N) wait=true; shift ;;
+        -t | -tt) terminal=true; shift ;;
+        -[46AaCfGgKkMnqsTVvXxYy]*) shift ;;
+        -*) shift 2 ;;
+        *) break ;;
+    esac
+done
+if $wait; then
+    exec sleep infinity
+fi
+shift
+here=$(dirname "$(readlink -f "$0")")
+home=$(cd "$here/../devbox" && pwd)
+cd "$home" || exit 1
+if $terminal || [ $# = 0 ]; then
+    printf 'Last login: Fri Nov 20 17:42:11 2026 from 192.168.1.24\n'
+fi
+remote=(env -i ADW_DEBUG_COLOR_SCHEME=prefer-dark HOME="$home" USER=dev LOGNAME=dev SHELL=/bin/bash XDG_DATA_DIRS=/usr/share TERM="$TERM" LANG="$LANG" PATH="$home/bin:/usr/local/bin:/usr/bin:/bin")
+if [ $# -gt 0 ]; then
+    exec "${remote[@]}" bash -c "$*"
+fi
+exec "${remote[@]}" bash -l

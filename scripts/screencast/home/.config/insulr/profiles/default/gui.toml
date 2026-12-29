@@ -1,0 +1,8 @@
+browser_tabs = "stack"
+workspace_order = ["recipe-box", "data-pipeline", "portfolio"]
+
+[layout]
+sidebar = "hidden"
+tab_sidebar_hidden = true
+sidebar_meter = false
+animation_speed = 25

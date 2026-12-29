@@ -1,0 +1,11 @@
+theme = "light"
+color = "orange"
+icon = "weather-clear-symbolic"
+terminal_scheme = "solarized"
+browser = "chromium"
+workspace_order = ["orange/billing-api", "orange/admin-portal", "orange/infra"]
+
+[layout]
+sidebar = "full"
+tab_sidebar_hidden = false
+sidebar_meter = false

@@ -1,0 +1,49 @@
+Source: insulr
+Section: x11
+Priority: optional
+Maintainer: ScriptSmith <adam@adamsm.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ cargo (>= 1.95) | cargo-1.97,
+# OBS doesn't choose between the two packages of Debian that provide this,
+# which GTK's needs, unless it's named.
+ libjpeg-dev,
+ gettext,
+ pkgconf,
+ libgtk-4-dev (>= 4.18),
+ libadwaita-1-dev (>= 1.7),
+ libvte-2.91-gtk4-dev (>= 0.80),
+ libwebkitgtk-6.0-dev,
+Standards-Version: 4.7.2
+Homepage: https://github.com/insulr/insulr
+Rules-Requires-Root: no
+
+Package: insulr
+Architecture: amd64 arm64
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ default-dbus-session-bus | dbus-session-bus,
+Recommends:
+ gstreamer1.0-libav,
+ gstreamer1.0-plugins-base,
+ gstreamer1.0-plugins-good,
+ librsvg2-common,
+ openssh-client,
+Suggests:
+ alacritty,
+ chromium,
+ firefox-esr | firefox,
+ ghostty,
+ gnome-keyring,
+ kitty,
+ neovim,
+ waypipe,
+Description: Terminals, browsers and apps, side by side
+ Insulr shows terminals, browsers, editors and other apps as panes in one
+ window, arranged as you like. Workspaces keep each project's tabs, directory
+ and secrets together.
+ .
+ Terminals keep running when Insulr closes or crashes, and come back in the
+ tabs and splits they were in. The insulr command opens panes, reads and types
+ into terminals, and prints events as JSON.

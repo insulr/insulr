@@ -1,0 +1,22 @@
+[Unit]
+Description=Insulr's workspaces, secrets and kept terminals
+Documentation=man:insulrd(1)
+Requires=insulrd.socket
+After=insulrd.socket
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=@BINDIR@/insulrd
+Restart=on-failure
+Slice=app-dev.insulr.Insulr.slice
+# What runs in each terminal is in a scope of its own, so stopping this
+# stops insulrd alone. The service manager keeps the terminals' file
+# descriptors for the insulrd started next, which can't start with more of
+# them than its limit on open files.
+FileDescriptorStoreMax=16000
+FileDescriptorStorePreserve=yes
+LimitNOFILE=16384:524288
+
+[Install]
+Also=insulrd.socket

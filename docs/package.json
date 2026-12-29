@@ -1,0 +1,21 @@
+{
+  "name": "insulr-docs",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.20.0",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "deploy": "vitepress build && wrangler deploy",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "oxlint": "1.94.0",
+    "vitepress": "1.6.4",
+    "vue": "3.5.45",
+    "wrangler": "4.177.0"
+  }
+}

@@ -1,0 +1,19 @@
+:root {
+  --bg: #fbf7f1;
+  --card: #ffffff;
+  --ink: #2b2420;
+  --muted: #7a6d63;
+  --line: #eadfd3;
+  --accent: #c2410c;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 system-ui, sans-serif;
+}
+
+a {
+  color: var(--accent);
+}

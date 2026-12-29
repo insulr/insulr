@@ -1,0 +1,220 @@
+# Checks every push and pull request: formatting, clippy, the tests, the
+# generated manual pages and completions, the static programs for other
+# machines, the docs, the install script, the fixtures of released formats,
+# the shell integration on each distribution, the license policy in
+# deny.toml, that THIRD-PARTY-NOTICES and the template of the translations
+# are current, and that what Insulr shows can be translated.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Without debug info the build and its cache take a fraction of the space.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Clippy, the tests and the generated files, in a container of each image
+  # below, since Ubuntu's runners have too old a GTK, libadwaita, VTE and
+  # WebKitGTK to build Insulr. Arch has the newest of each and Debian 13 the
+  # oldest Insulr supports, since a build against newer ones doesn't show
+  # what behaves differently on older ones. Another image is another line
+  # here: the first step names the packages for Arch, Fedora and Debian.
+  rust:
+    name: Rust on ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - archlinux:latest
+          - debian:13
+    steps:
+      - name: Install the build and test dependencies
+        run: |
+          . /etc/os-release
+          case $ID in
+          arch)
+            pacman -Syu --noconfirm --needed \
+              git tar zstd gcc pkgconf \
+              gtk4 libadwaita vte4 webkitgtk-6.0 xorg-server-xvfb \
+              bash zsh fish gawk groff diffutils gettext make python
+            ;;
+          fedora)
+            dnf -y -q --setopt=install_weak_deps=False install \
+              git tar zstd gcc pkgconf-pkg-config \
+              gtk4-devel libadwaita-devel vte291-gtk4-devel webkitgtk6.0-devel \
+              xorg-x11-server-Xvfb \
+              bash zsh fish gawk groff-base
+            ;;
+          debian)
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends \
+              git ca-certificates curl tar zstd gcc libc6-dev pkg-config \
+              libgtk-4-dev libadwaita-1-dev libvte-2.91-gtk4-dev libwebkitgtk-6.0-dev \
+              xvfb xauth \
+              bash zsh fish gawk groff-base
+            ;;
+          *)
+            echo "No packages are listed for $ID" >&2
+            exit 1
+            ;;
+          esac
+
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.image }}
+
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      # The tests that start shells skip those that aren't installed, so the
+      # first step installs bash, zsh and fish, and VTE brings vte.sh. The
+      # keeper's tests make sockets in XDG_RUNTIME_DIR, as a desktop session
+      # would have it. Those that need a display skip themselves without
+      # one, so they get Xvfb's, and fail if they can't use it. WebKit's own
+      # sandbox can't start in a container, and they only open a blank page.
+      - name: Test
+        env:
+          INSULR_TEST_DISPLAY: 1
+          WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: 1
+        run: |
+          export XDG_RUNTIME_DIR=/tmp/runtime
+          mkdir -m 700 "$XDG_RUNTIME_DIR"
+          xvfb-run -a cargo test --locked --workspace --no-fail-fast
+
+      - name: Check the generated manual pages and completions
+        run: scripts/check-generated.sh
+
+      # Here, since listing the syntax definitions' licenses takes a build
+      # of the app's dependencies, which the tests have just made. The file
+      # is the same whatever the image.
+      - uses: taiki-e/install-action@v2
+        if: matrix.image == 'archlinux:latest'
+        with:
+          tool: cargo-about@0.9.3
+      - name: Check THIRD-PARTY-NOTICES is current
+        if: matrix.image == 'archlinux:latest'
+        run: scripts/notices.sh --check
+
+      # Debian 13's gettext can't read Rust.
+      - name: Check the translations and their template
+        if: matrix.image == 'archlinux:latest'
+        run: |
+          scripts/translations.sh --check
+          scripts/check-marked.py
+
+      # What the app is built from is built already, for the tests, and WebKit
+      # runs as it does in them.
+      - name: Check the widgets and the commands in a made-up language
+        if: matrix.image == 'archlinux:latest'
+        env:
+          WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: 1
+        run: |
+          export XDG_RUNTIME_DIR=/tmp/runtime
+          xvfb-run -a scripts/check-translated.sh
+          xvfb-run -a scripts/check-translated.sh --commands
+
+  # The programs a release publishes for other machines, built as release.yml
+  # builds them, so that a dependency that needs a C compiler or doesn't
+  # build for aarch64 shows before a release is tagged. They link no GTK, so
+  # Ubuntu's runner builds them.
+  hosts:
+    name: Static programs for other machines
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl,aarch64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/check-static.sh
+
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  deny:
+    name: Licenses, advisories and sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.18.9
+      - run: cargo deny --locked check
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: docs/package.json
+          cache: true
+          cache_dependency_path: docs/pnpm-lock.yaml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      # The theme turns an error in a page or component into a failed build
+      # (docs/.vitepress/theme/index.ts).
+      - run: pnpm build
+      - run: pnpm lint
+
+  install:
+    name: Install script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck busybox
+      - run: scripts/check-install.sh
+
+  scripts:
+    name: Fixtures and shell integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # check-fixtures.sh compares with the latest release's tag.
+          fetch-depth: 0
+      - name: Check the released fixtures
+        run: scripts/check-fixtures.sh
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # Builds insulr, which needs no GTK, and tries its shell integration
+      # in a container of each distribution with podman or docker.
+      - name: Check the shell integration with each distribution's vte.sh
+        run: scripts/check-vte-sh.sh

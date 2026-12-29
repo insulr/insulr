@@ -1,0 +1,19 @@
+color = "teal"
+icon = "accessories-dictionary-symbolic"
+terminal_scheme = "gruvbox-dark"
+workspace_order = ["writing/blog", "writing/talks", "writing/newsletter"]
+
+[workspace_looks."writing/blog"]
+color = "yellow"
+icon = "text-x-generic-symbolic"
+
+[workspace_looks."writing/talks"]
+color = "pink"
+icon = "x-office-document-symbolic"
+
+[workspace_looks."writing/newsletter"]
+color = "blue"
+icon = "mail-unread-symbolic"
+
+[layout]
+sidebar_meter = false

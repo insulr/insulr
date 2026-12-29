@@ -1,0 +1,15 @@
+[[source]]
+builtin = "docker"
+enabled = false
+
+[[source]]
+builtin = "podman"
+enabled = false
+
+[[source]]
+builtin = "sbx"
+enabled = false
+
+[[source]]
+builtin = "kubernetes"
+enabled = false

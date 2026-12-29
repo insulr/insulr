@@ -1,0 +1,15 @@
+[[disallowed-methods]]
+path = "libadwaita::TimedAnimation::new"
+reason = "it leaves each animation behind; use look::animation"
+
+[[disallowed-methods]]
+path = "libadwaita::prelude::AlertDialogExtManual::choose"
+reason = "it leaves each dialog behind; use dialogs::choose"
+
+[[disallowed-methods]]
+path = "libadwaita::TabPage::title"
+reason = "it's in the user's language alone; use tabtitle::of, which has the English for `insulr` too"
+
+[[disallowed-methods]]
+path = "libadwaita::TabPage::set_title"
+reason = "`insulr` prints a tab's title in English; use tabtitle::set"
