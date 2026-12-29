@@ -3,7 +3,8 @@
 # src: recipe-box from PROJECT_DIR, with a history and changes for `git
 # status` to show, billing-api with a history, the blog from PROJECT_DIR
 # with its posts' history, the rest of PROJECT_DIR's projects as they are,
-# and the other workspaces' directories.
+# and the other workspaces' directories. Their package.json files are kept as
+# package.json.in, as GitHub would warn about dependencies nothing installs.
 #
 #   projects.sh PROJECT_DIR HOME
 
@@ -22,6 +23,7 @@ dir=$home/src/recipe-box
 mkdir -p "$dir"
 cp -r "$projects/recipe-box/." "$dir/"
 cd "$dir"
+mv package.json.in package.json
 git init -q -b main
 git add package.json index.html vite.config.ts .gitignore src/main.ts src/style.css
 commit "2026-11-02T10:12:00+10:00" "Start recipe-box with Vite"
@@ -90,6 +92,9 @@ for project in "$projects"/*/; do
     name=$(basename "$project")
     if [ ! -e "$home/src/$name" ]; then
         cp -r "$project" "$home/src/$name"
+        if [ -e "$home/src/$name/package.json.in" ]; then
+            mv "$home/src/$name/package.json.in" "$home/src/$name/package.json"
+        fi
     fi
 done
 for name in infra talks newsletter chess-engine shelf; do
