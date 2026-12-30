@@ -12,7 +12,7 @@ const platforms = () => (slots.default?.() ?? []).filter((node) => node.type ===
     <template v-for="(platform, index) in platforms()" :key="index">
       <!-- An attribute, as setting the property would undo a pick made before this script ran. -->
       <label>
-        <input type="radio" :name="group" :checked.attr="index === 0 ? '' : null" />
+        <input type="radio" :name="group" :checked.attr="index === 0 || undefined" />
         <span>{{ platform.props?.name }}</span>
       </label>
       <div class="platform">

@@ -1,6 +1,6 @@
 import { defineConfig, type DefaultTheme } from "vitepress";
-import { checkDemos } from "./check-demos";
-import { writeLlms } from "./llms";
+import { checkDemos } from "./check-demos.ts";
+import { writeLlms } from "./llms.ts";
 
 const repo = "https://github.com/insulr/insulr";
 

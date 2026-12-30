@@ -9,13 +9,16 @@
     "preview": "vitepress preview",
     "deploy": "vitepress build && wrangler deploy",
     "lint": "oxlint",
-    "lint:fix": "oxlint --fix"
+    "lint:fix": "oxlint --fix",
+    "typecheck": "vue-tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
     "oxlint": "1.94.0",
-    "vitepress": "1.6.4",
+    "typescript": "6.0.3",
+    "vitepress": "2.0.0-alpha.21",
     "vue": "3.5.45",
+    "vue-tsc": "3.4.5",
     "wrangler": "4.177.0"
   }
 }

@@ -378,6 +378,7 @@ onBeforeUnmount(() => clearTimeout(tipTimer));
   width: 100%;
   max-width: none;
   height: 100%;
+  margin: 0;
   user-select: none;
 }
 .swap-leave-active {

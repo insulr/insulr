@@ -194,6 +194,7 @@ jobs:
       # (docs/.vitepress/theme/index.ts).
       - run: pnpm build
       - run: pnpm lint
+      - run: pnpm typecheck
 
   install:
     name: Install script

@@ -4,11 +4,12 @@ This site is built with [VitePress](https://vitepress.dev) from the `docs` direc
 
 | Command | What it does |
 |---|---|
-| `pnpm install` | installs VitePress, oxlint and the types editors need |
+| `pnpm install` | installs VitePress, oxlint, and what checks the types |
 | `pnpm dev` | serves the site and reloads it as files change |
 | `pnpm build` | builds the site into `.vitepress/dist` |
 | `pnpm preview` | serves the built site |
 | `pnpm lint` | runs oxlint over the theme and config |
+| `pnpm typecheck` | checks the types in the theme and config |
 | `pnpm run deploy` | builds the site and deploys it to insulr.dev |
 
 ## Where things are
