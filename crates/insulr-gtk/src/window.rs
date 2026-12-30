@@ -5255,7 +5255,7 @@ impl App {
             .application_name("Insulr")
             .application_icon("dev.insulr.Insulr")
             .version(env!("CARGO_PKG_VERSION"))
-            .comments(gettext("Terminals, browsers and apps, side by side"))
+            .comments(gettext("Terminals, browsers, and apps, side by side"))
             .developer_name("ScriptSmith")
             .website(REPO)
             .issue_url(format!("{REPO}/issues"))

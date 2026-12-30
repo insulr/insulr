@@ -10685,7 +10685,7 @@ msgstr "Redémarrer"
 
 #: crates/insulr-gtk/src/window.rs data/dev.insulr.Insulr.desktop
 #: data/dev.insulr.Insulr.metainfo.xml
-msgid "Terminals, browsers and apps, side by side"
+msgid "Terminals, browsers, and apps, side by side"
 msgstr "Terminaux, navigateurs et applications, côte à côte"
 
 #: crates/insulr-gtk/src/window.rs
@@ -13345,8 +13345,8 @@ msgstr "terminal;espace de travail;workspace;tmux;mosaïque;pavage;agent;"
 
 #: data/dev.insulr.Insulr.metainfo.xml
 msgid ""
-"Insulr shows terminals, browsers, editors and other apps as panes in one "
-"window, arranged as you like. Workspaces keep each project's tabs, directory "
+"Insulr shows terminals, browsers, editors, and other apps as panes in one "
+"window, arranged as you like. Workspaces keep each project's tabs, directory, "
 "and secrets together."
 msgstr "Insulr affiche terminaux, navigateurs, éditeurs et autres applications sous forme de volets dans une seule fenêtre, disposés comme vous le souhaitez. Les espaces de travail regroupent les onglets, le répertoire et les secrets de chaque projet."
 
@@ -13378,7 +13378,7 @@ msgstr ""
 #: data/dev.insulr.Insulr.metainfo.xml
 msgid ""
 "Profiles keep sets of workspaces and preferences apart, each with its own "
-"color, fonts and browser profiles."
+"color, fonts, and browser profiles."
 msgstr ""
 "Les profils séparent des ensembles d’espaces de travail et de préférences, "
 "chacun avec sa couleur, ses polices et ses profils de navigateur."
@@ -13393,7 +13393,7 @@ msgstr ""
 
 #: data/dev.insulr.Insulr.metainfo.xml
 msgid ""
-"Connection panes open terminals on other machines over ssh, in containers "
+"Connection panes open terminals on other machines over ssh, in containers, "
 "and in Kubernetes pods."
 msgstr ""
 "Les volets de connexion ouvrent des terminaux sur d’autres machines par ssh, "

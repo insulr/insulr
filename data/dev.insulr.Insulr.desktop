@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Insulr
-Comment=Terminals, browsers and apps, side by side
+Comment=Terminals, browsers, and apps, side by side
 Exec=@BINDIR@/insulr
 Icon=dev.insulr.Insulr
 Terminal=false

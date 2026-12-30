@@ -95,7 +95,7 @@ const development: DefaultTheme.SidebarItem[] = [
 
 export default defineConfig({
   title: "Insulr",
-  description: "A desktop app for Linux that shows terminals, browsers, editors and other apps side by side in one window.",
+  description: "A desktop app for Linux that shows terminals, browsers, editors, and other apps side by side in one window.",
   head: [["link", { rel: "icon", type: "image/svg+xml", href: "/logo.svg" }]],
   appearance: "dark",
   cleanUrls: true,

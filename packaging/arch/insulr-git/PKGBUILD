@@ -5,7 +5,7 @@
 pkgname=insulr-git
 pkgver=0.1.0.r0.g0000000
 pkgrel=1
-pkgdesc='Terminals, browsers and apps, side by side'
+pkgdesc='Terminals, browsers, and apps, side by side'
 arch=('x86_64' 'aarch64')
 url='https://github.com/insulr/insulr'
 license=('MIT OR Apache-2.0')

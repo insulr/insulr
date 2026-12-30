@@ -4,23 +4,23 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
   <name>Insulr</name>
-  <summary>Terminals, browsers and apps, side by side</summary>
+  <summary>Terminals, browsers, and apps, side by side</summary>
   <developer id="io.github.scriptsmith">
     <name translate="no">ScriptSmith</name>
   </developer>
   <description>
     <p>
-      Insulr shows terminals, browsers, editors and other apps as panes in
+      Insulr shows terminals, browsers, editors, and other apps as panes in
       one window, arranged as you like. Workspaces keep each project's tabs,
-      directory and secrets together.
+      directory, and secrets together.
     </p>
     <ul>
       <li>Terminals keep running when Insulr closes or crashes, and come back in the tabs and splits they were in, with their scrollback.</li>
       <li>An application pane runs Firefox or any other Wayland program and shows its windows in the pane.</li>
       <li>Each workspace's tabs are a tree in the sidebar, and new tabs scroll sideways in columns.</li>
-      <li>Profiles keep sets of workspaces and preferences apart, each with its own color, fonts and browser profiles.</li>
+      <li>Profiles keep sets of workspaces and preferences apart, each with its own color, fonts, and browser profiles.</li>
       <li>AI coding agents in a terminal say what they're doing, and the panes whose agents wait for you join a queue.</li>
-      <li>Connection panes open terminals on other machines over ssh, in containers and in Kubernetes pods.</li>
+      <li>Connection panes open terminals on other machines over ssh, in containers, and in Kubernetes pods.</li>
       <li>The insulr command opens panes, reads and types into terminals, and prints events as JSON.</li>
     </ul>
   </description>

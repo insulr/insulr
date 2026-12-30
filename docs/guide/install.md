@@ -1,6 +1,6 @@
 # Install
 
-Insulr has packages for Debian, Ubuntu, Fedora, openSUSE and Arch Linux, and for systems built on them. This installs them:
+Insulr has packages for Debian, Ubuntu, Fedora, openSUSE, Arch Linux, and systems built on them, and a flake for [NixOS](#nixos-and-home-manager). This installs the packages:
 
 ```sh
 curl -fsSL https://insulr.dev/install.sh | sh

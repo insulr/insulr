@@ -18,7 +18,7 @@ use crate::{complete, help};
 
 #[derive(Parser, Debug)]
 #[command(name = "insulr", override_help = help::top(), disable_help_subcommand = true, max_term_width = 80)]
-#[command(about = "Terminals, browsers and apps, side by side", long_about = help::TOP_DESCRIPTION)]
+#[command(about = "Terminals, browsers, and apps, side by side", long_about = help::TOP_DESCRIPTION)]
 #[command(disable_version_flag = true, args_conflicts_with_subcommands = true)]
 pub struct Cli {
     /// Print the versions of insulr and the insulrd running

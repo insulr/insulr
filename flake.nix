@@ -1,5 +1,5 @@
 {
-  description = "Terminals, browsers and apps, side by side";
+  description = "Terminals, browsers, and apps, side by side";
 
   # The unstable branch has the current stable Rust, as CI does, and a C
   # library no older than the one a system's graphics drivers, which GTK

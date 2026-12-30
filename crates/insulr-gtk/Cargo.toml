@@ -6,7 +6,7 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 publish.workspace = true
-description = "Insulr's app, with terminals, browsers and apps side by side, in GTK 4 and libadwaita"
+description = "Insulr's app, with terminals, browsers, and apps side by side, in GTK 4 and libadwaita"
 
 [[bin]]
 name = "insulr-app"

@@ -1,18 +1,18 @@
 # What is Insulr
 
-Insulr is a desktop app for Linux that shows terminals, browsers, editors and other apps as panes in one window, arranged as you like. Workspaces keep each project's tabs, directory and environment variables together.
+Insulr is a desktop app for Linux that shows terminals, browsers, editors, and other apps as panes in one window, arranged as you like. Workspaces keep each project's tabs, directory, and environment variables together.
 
-It suits you if your work is spread over a few shells, a dev server, a browser and perhaps an [AI agent](/automation/agents) or two, and more so if you have several projects at once.
+It suits you if your work is spread over a few shells, a dev server, a browser, and perhaps an [AI agent](/automation/agents) or two, and more so if you have several projects at once.
 
 ---
 
-Install it on Debian, Ubuntu, Fedora, openSUSE and Arch Linux with:
+Install it on Debian, Ubuntu, Fedora, openSUSE, and Arch Linux with:
 
 ```sh
 curl -fsSL https://insulr.dev/install.sh | sh
 ```
 
-See the [Install page](/guide/install) for more information.
+For NixOS there's a flake. The [Install page](/guide/install) has it, and the other ways to install Insulr.
 
 ## Tabs and panes
 

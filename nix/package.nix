@@ -134,7 +134,7 @@ stdenv.mkDerivation {
   '';
 
   meta = {
-    description = "Terminals, browsers and apps, side by side";
+    description = "Terminals, browsers, and apps, side by side";
     homepage = "https://insulr.dev";
     license = with lib.licenses; [
       mit
