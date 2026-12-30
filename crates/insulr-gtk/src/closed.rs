@@ -98,14 +98,16 @@ pub fn alone(name: &str, part: fn()) {
     eprint!("{said}");
 }
 
-/// Starts GTK as Insulr's storybook has it, apart from insulrd, unless
-/// there's no display, and so no widgets to look at. That fails the test
-/// where `INSULR_TEST_DISPLAY` says there is one, as in CI.
+/// Starts GTK as Insulr's storybook has it, apart from insulrd, where
+/// `INSULR_TEST_DISPLAY` is set, as in CI. Without it the test is skipped,
+/// as its windows would open on the desktop of whoever runs it.
 pub fn started() -> bool {
-    if let Err(e) = adw::init() {
-        assert!(std::env::var_os("INSULR_TEST_DISPLAY").is_none(), "no display: {e}");
-        eprintln!("skipped, as there's no display");
+    if std::env::var_os("INSULR_TEST_DISPLAY").is_none() {
+        eprintln!("skipped, as INSULR_TEST_DISPLAY isn't set");
         return false;
+    }
+    if let Err(e) = adw::init() {
+        panic!("no display: {e}");
     }
     // IBus's module for GTK keeps the text of every entry, closed or not.
     if let Some(gtk) = gtk::Settings::default() {

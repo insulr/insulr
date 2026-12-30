@@ -1595,10 +1595,13 @@ mod tests {
             assert!(own.status().unwrap().success());
             return;
         }
-        if let Err(e) = gtk::init() {
-            assert!(std::env::var_os("INSULR_TEST_DISPLAY").is_none(), "no display: {e}");
-            eprintln!("skipped, as there's no display");
+        // Its windows would open on the desktop of whoever runs it.
+        if std::env::var_os("INSULR_TEST_DISPLAY").is_none() {
+            eprintln!("skipped, as INSULR_TEST_DISPLAY isn't set");
             return;
+        }
+        if let Err(e) = gtk::init() {
+            panic!("no display: {e}");
         }
         a_program_started_after_a_close_stays();
         a_view_shown_again_is_the_same_to_its_menus_and_drops();

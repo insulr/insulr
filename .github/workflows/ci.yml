@@ -93,9 +93,10 @@ jobs:
       # The tests that start shells skip those that aren't installed, so the
       # first step installs bash, zsh and fish, and VTE brings vte.sh. The
       # keeper's tests make sockets in XDG_RUNTIME_DIR, as a desktop session
-      # would have it. Those that need a display skip themselves without
-      # one, so they get Xvfb's, and fail if they can't use it. WebKit's own
-      # sandbox can't start in a container, and they only open a blank page.
+      # would have it. Those that open windows skip themselves without
+      # INSULR_TEST_DISPLAY, and with it fail if there's no display, so they
+      # get Xvfb's. WebKit's own sandbox can't start in a container, and they
+      # only open a blank page.
       - name: Test
         env:
           INSULR_TEST_DISPLAY: 1

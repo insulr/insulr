@@ -134,7 +134,7 @@ CI runs these on every push (`.github/workflows/ci.yml`), and each runs from the
 |---|---|
 | `cargo fmt --all --check` | the formatting |
 | `cargo clippy --workspace --all-targets -- -D warnings` | clippy's lints, failing on any warning |
-| `cargo test --workspace` | the tests. Those that start bash, zsh or fish skip a shell that isn't installed, and those that need a display are skipped without one, or fail if `INSULR_TEST_DISPLAY` is set, as it is in CI |
+| `cargo test --workspace` | the tests. Those that start bash, zsh or fish skip a shell that isn't installed, and those that open windows are skipped unless `INSULR_TEST_DISPLAY` is set, as it is in CI. `INSULR_TEST_DISPLAY=1 GDK_BACKEND=x11 xvfb-run -a cargo test --workspace` runs them too, away from your desktop |
 | `scripts/check-generated.sh` | that groff reads each manual page `insulr generate` writes without a warning, and that bash, zsh and fish parse its completions |
 | `scripts/translations.sh --check` | that `po/insulr.pot` has the texts the source has now, and that no translation has a mistake (see [Translations](./translations)) |
 | `scripts/check-marked.py` | that the texts the windows show are marked for translation, and in `po/insulr.pot` (see [Translations](./translations#marking-a-text)) |
@@ -221,7 +221,7 @@ Keep the secret half and its password somewhere safe outside GitHub too. Each re
 
 ## The Arch packages
 
-`packaging/arch/insulr` builds a release from its tarball, and `packaging/arch/insulr-git` the main branch. Each directory holds what its AUR repository does, except `.SRCINFO`, which makepkg writes. They share `insulr.install`, through a link that `cp -L` copies as a file.
+`packaging/arch/insulr` builds a release from its tarball, and `packaging/arch/insulr-git` the main branch. Each directory holds what its AUR repository does, except `.SRCINFO`, which makepkg writes. They share `insulr.install`, through a link that `cp -L` copies as a file. Neither runs the tests, which would take everyone who installs it as long again as the build, so run `make check` in the release's checkout before publishing.
 
 A tarball can't hold its own checksum, so `insulr/PKGBUILD` has words in its place, and makepkg refuses to build until they're replaced. Once a release's tag is pushed, copy the directory into a clone of the AUR repository, set `pkgver` to the release's version there if it isn't, and have `updpkgsums`, which is in `pacman-contrib`, fetch the tarball and write its checksum:
 
