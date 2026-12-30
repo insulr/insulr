@@ -96,7 +96,11 @@ const development: DefaultTheme.SidebarItem[] = [
 export default defineConfig({
   title: "Insulr",
   description: "A desktop app for Linux that shows terminals, browsers, editors, and other apps side by side in one window.",
-  head: [["link", { rel: "icon", type: "image/svg+xml", href: "/logo.svg" }]],
+  head: [
+    ["link", { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" }],
+    ["link", { rel: "icon", type: "image/png", href: "/favicon.png", sizes: "192x192" }],
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/logo.svg", sizes: "any" }],
+  ],
   appearance: "dark",
   cleanUrls: true,
   sitemap: { hostname: "https://insulr.dev" },
