@@ -823,6 +823,10 @@ fn profiles_and_variables_change_one_at_a_time() {
     assert!(parsed("env add GH_TOKEN").is_err() && parsed("env remove GH_TOKEN").is_err());
     assert!(parsed("workspace shell app1 --env A --env B").is_ok());
     assert!(parsed("workspace shell app1 --no-env").is_ok());
+    assert!(parsed("workspace connection app1 --keep there").is_ok());
+    assert!(parsed("workspace create app1 --connection ssh --keep there").is_ok());
+    assert!(parsed("workspace create app1 --keep there").is_err());
+    assert!(parsed("workspace connection app1 --clear --keep here").is_err());
     let Some(Cmd::Workspace(workspace)) = parsed("workspace move app1 work").unwrap().subcommand else { panic!() };
     assert!(matches!(workspace.command, Some(WorkspaceCmd::Move { .. })));
 }

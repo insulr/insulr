@@ -297,6 +297,12 @@ impl App {
                 }
                 if let Some(launch) = &w.connection {
                     card.append(&label(&gettext!("Terminals run {command}", command = launch.shown()), &["dim-label"]));
+                    let there = launch.keep == insulr_core::connections::Keep::There;
+                    if let Some(host) = there.then(|| crate::connection::host(&w.profile, launch)).flatten() {
+                        // Translators: They are a workspace's terminals.
+                        let kept = gettext!("They keep running on {host} when the connection drops", host);
+                        card.append(&label(&kept, &["dim-label"]));
+                    }
                 }
             }
             None if is_host(view) => {

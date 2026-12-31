@@ -8,7 +8,7 @@ use std::process::Command;
 
 use anyhow::{Context, Result, bail};
 use insulr_core::api::{Client, Refused, Reply, Request, Status, code};
-use insulr_core::connections::{self, Launch, Listing, Place};
+use insulr_core::connections::{self, Item, Keep, Launch, Listing, Place};
 use insulr_core::printed::{Stdout, Table};
 use insulr_core::{DEFAULT_PROFILE, EnvSource, EnvVar, Workspace, formats, integration, paths};
 use serde_json::{Value, json};
@@ -20,14 +20,15 @@ pub fn workspace(command: Option<WorkspaceCmd>, list: WorkspaceList) -> Result<(
     match command {
         None => list_workspaces(&list),
         Some(WorkspaceCmd::List(list)) => list_workspaces(&list),
-        Some(WorkspaceCmd::Create { name, directory, profile, connection }) => {
+        Some(WorkspaceCmd::Create { name, directory, profile, connection, keep }) => {
             let mut client = Client::connect()?;
             let profile = match profile {
                 Some(wanted) => Some(find_profile(&client.status()?, &wanted)?),
                 None => None,
             };
-            let connection = connection.map(typed_connection);
-            let key = Workspace::key(profile.as_deref().unwrap_or(DEFAULT_PROFILE), &name);
+            let in_profile = profile.as_deref().unwrap_or(DEFAULT_PROFILE);
+            let connection = connection.map(|command| kept(Launch::typed(&command), keep, in_profile)).transpose()?;
+            let key = Workspace::key(in_profile, &name);
             client.call(&Request::Create { name, directory, profile, environment: Vec::new(), connection })?;
             // A script takes the key alone.
             match Stdout::here().is_piped() {
@@ -49,14 +50,27 @@ pub fn workspace(command: Option<WorkspaceCmd>, list: WorkspaceList) -> Result<(
             }
             Ok(())
         }
-        Some(WorkspaceCmd::Connection { name, command, clear }) => {
+        Some(WorkspaceCmd::Connection { name, command, keep, clear }) => {
             let name = resolve(&name)?;
             let mut client = Client::connect()?;
-            if command.is_some() || clear {
-                client.call(&Request::SetConnection { name, connection: command.map(typed_connection) })?;
+            if clear {
+                client.call(&Request::SetConnection { name, connection: None })?;
                 return Ok(());
             }
-            match &found(&client.status()?, &name)?.connection {
+            let status = client.status()?;
+            let workspace = found(&status, &name)?;
+            if command.is_some() || keep.is_some() {
+                let launch = match command {
+                    Some(command) => Launch::typed(&command),
+                    None => workspace.connection.clone().with_context(|| {
+                        format!("{name}'s terminals run on this computer; give the command that connects them, too")
+                    })?,
+                };
+                let connection = Some(kept(launch, keep, &workspace.profile)?);
+                client.call(&Request::SetConnection { name, connection })?;
+                return Ok(());
+            }
+            match &workspace.connection {
                 Some(launch) => println!("{}", launch.shown()),
                 None => println!("a shell on this computer"),
             }
@@ -137,6 +151,7 @@ fn list_workspaces(list: &WorkspaceList) -> Result<()> {
                     "directory": w.directory,
                     "environment": w.environment.iter().map(|s| s.def.name.as_str()).collect::<Vec<_>>(),
                     "connection": w.connection.as_ref().map(|c| c.command.as_str()),
+                    "keep": w.connection.as_ref().map(|c| c.keep.name()),
                     "archived": archived.contains(&w.name),
                 })
             })
@@ -169,7 +184,8 @@ fn list_workspaces(list: &WorkspaceList) -> Result<()> {
             println!("  env        {}", names.join(", "));
         }
         if let Some(launch) = &w.connection {
-            println!("  connects   {}", launch.shown());
+            let there = if launch.keep == Keep::There { ", and terminals are kept there" } else { "" };
+            println!("  connects   {}{there}", launch.shown());
         }
     }
     Ok(())
@@ -414,11 +430,12 @@ fn list_connections(list: ConnectionList) -> Result<()> {
     // Commands as a pane there runs them, passing on its default variables.
     let names: Vec<String> =
         found.iter().flat_map(|w| w.environment.iter().filter(|s| s.default).map(|s| s.name.clone())).collect();
+    let start = connections::ShellStart::default();
     let file = connections::File::load(&profile)?;
     let mut listed: Vec<(String, String, String)> = file
         .connections
         .iter()
-        .map(|c| ("Saved".to_string(), c.name.clone(), connections::with_env(&c.command, &c.env, &names)))
+        .map(|c| ("Saved".to_string(), c.name.clone(), Item::saved(c).launch().command_with(&names, start)))
         .collect();
     let place = Place { workspace, dir: directory };
     let insulr = std::env::current_exe()?.display().to_string();
@@ -428,8 +445,9 @@ fn list_connections(list: ConnectionList) -> Result<()> {
                 for why in left_out {
                     eprintln!("{}: {why}", source.title);
                 }
-                for item in items {
-                    let command = item.launch().command_with(&names, Default::default());
+                // One that's saved is listed once, as in a connection pane.
+                for item in items.into_iter().filter(|item| file.saved_running(&item.command).is_none()) {
+                    let command = item.launch().command_with(&names, start);
                     listed.push((source.title.clone(), item.name.clone(), command));
                 }
             }
@@ -448,7 +466,7 @@ fn list_connections(list: ConnectionList) -> Result<()> {
     }
     let mut table = Table::new(&["SOURCE", "NAME", "COMMAND"]);
     for (source, name, command) in listed {
-        table.row([source, name, command]);
+        table.row([source, name, connections::shown(&command)]);
     }
     print!("{}", stdout.table(&table));
     Ok(())
@@ -580,9 +598,14 @@ pub fn layout_names() -> Vec<String> {
     names
 }
 
-/// A command typed out, as a connection: named after itself.
-fn typed_connection(command: String) -> Launch {
-    Launch { name: command.clone(), command, ..Launch::default() }
+/// `launch`, for a workspace of `profile`, with its shells kept where `keep`
+/// says, when it does. Only a machine that a source names can keep them.
+fn kept(launch: Launch, keep: Option<String>, profile: &str) -> Result<Launch> {
+    let Some(keep) = keep.as_deref().and_then(Keep::named) else { return Ok(launch) };
+    if keep == Keep::There && connections::host_of(&launch, &connections::File::load(profile)?.sources()).is_none() {
+        bail!("{} doesn't reach a machine over ssh, which is what can keep terminals", launch.shown());
+    }
+    Ok(Launch { keep, ..launch })
 }
 
 /// `insulr workspace shell`: the program its command names, with its

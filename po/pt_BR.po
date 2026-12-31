@@ -1225,6 +1225,12 @@ msgid ""
 msgstr ""
 "Para salvar conexões e mudar as origens delas, use um painel de conexão."
 
+#. Translators: Beside a connection whose shell carries on
+#. when the connection drops.
+#: crates/insulr-gtk/src/connection.rs
+msgid "Keeps running"
+msgstr "Continua em execução"
+
 #. Translators: Its is the connection's.
 #: crates/insulr-gtk/src/connection.rs
 #, rust-format
@@ -1251,8 +1257,8 @@ msgstr "Deixar de manter o shell em {host}"
 
 #: crates/insulr-gtk/src/connection.rs
 #, rust-format
-msgid "Keep Its Shell on {host}"
-msgstr "Manter o shell em {host}"
+msgid "Keep Its Shell Running on {host}"
+msgstr "Manter o shell em execução em {host}"
 
 #: crates/insulr-gtk/src/connection.rs
 msgid "Mark, to Open With Others"
@@ -2058,17 +2064,31 @@ msgstr "Diretório do projeto"
 msgid "Show the connected machine's usage"
 msgstr "Mostrar o uso da máquina conectada"
 
-#. Translators: Host is the name of the entry for this
-#. computer, which stays as it is, and Resource Usage a window.
-#. Its is this computer's.
+#. Translators: Host is the name of the entry for this computer, which
+#. stays as it is, and Resource Usage a window. Its is the connected
+#. machine's.
+#: crates/insulr-gtk/src/dialogs.rs
+msgid ""
+"Its CPU, memory and disk under Host, at the bottom of the sidebar, and in "
+"Resource Usage"
+msgstr ""
+"A CPU, a memória e o disco dela sob o Host, no fim da barra lateral, e em "
+"“Uso de recursos”"
+
+#: crates/insulr-gtk/src/dialogs.rs
+#, rust-format
+msgid "Keep terminals running on {host}"
+msgstr "Manter os terminais em execução em {host}"
+
+#. Translators: {host} is another computer.
 #: crates/insulr-gtk/src/dialogs.rs
 #, rust-format
 msgid ""
-"Its CPU, memory and disk under Host, at the bottom of the sidebar, and in "
-"Resource Usage, read with {command}"
+"New ones carry on there when the connection drops or this computer restarts. "
+"{host} needs Insulr too, which the first one offers to install"
 msgstr ""
-"A CPU, a memória e o disco dela sob o Host, no fim da barra lateral, e em "
-"“Uso de recursos”, lidos com {command}"
+"Os novos continuam lá quando a conexão cai ou este computador reinicia. "
+"{host} também precisa do Insulr, e o primeiro se oferece para instalá-lo"
 
 #: crates/insulr-gtk/src/dialogs.rs crates/insulr-gtk/src/panes.rs
 #: crates/insulr-gtk/src/picker.rs
@@ -12399,6 +12419,12 @@ msgstr "Painel {number}"
 msgid "Terminals run {command}"
 msgstr "Os terminais executam {command}"
 
+#. Translators: They are a workspace's terminals.
+#: crates/insulr-gtk/src/window/hover.rs
+#, rust-format
+msgid "They keep running on {host} when the connection drops"
+msgstr "Eles continuam em execução em {host} quando a conexão cai"
+
 #: crates/insulr-gtk/src/window/hover.rs
 msgid "This computer, outside any workspace"
 msgstr "Este computador, fora de qualquer espaço de trabalho"
@@ -13240,9 +13266,12 @@ msgstr "terminal;espaço de trabalho;workspace;tmux;tiling;mosaico;agente;"
 #: data/dev.insulr.Insulr.metainfo.xml
 msgid ""
 "Insulr shows terminals, browsers, editors, and other apps as panes in one "
-"window, arranged as you like. Workspaces keep each project's tabs, directory, "
-"and secrets together."
-msgstr "O Insulr mostra terminais, navegadores, editores e outros aplicativos como painéis em uma só janela, organizados como você quiser. Os espaços de trabalho mantêm juntos as abas, o diretório e os segredos de cada projeto."
+"window, arranged as you like. Workspaces keep each project's tabs, "
+"directory, and secrets together."
+msgstr ""
+"O Insulr mostra terminais, navegadores, editores e outros aplicativos como "
+"painéis em uma só janela, organizados como você quiser. Os espaços de "
+"trabalho mantêm juntos as abas, o diretório e os segredos de cada projeto."
 
 #: data/dev.insulr.Insulr.metainfo.xml
 msgid ""

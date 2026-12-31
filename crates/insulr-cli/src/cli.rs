@@ -1154,6 +1154,11 @@ pub enum WorkspaceCmd {
         /// computer, such as "ssh devbox"
         #[arg(long, value_name = "COMMAND")]
         connection: Option<String>,
+        /// Where its terminals are kept: here (the default), or there, by
+        /// the insulrd of the machine they connect to, where they run on when
+        /// the connection drops
+        #[arg(long, value_name = "WHERE", value_parser = ["here", "there"], requires = "connection")]
+        keep: Option<String>,
     },
     /// Show a workspace in the window
     Show {
@@ -1205,8 +1210,13 @@ pub enum WorkspaceCmd {
         /// The command its terminal panes run, such as "ssh devbox"
         #[arg(value_name = "COMMAND")]
         command: Option<String>,
+        /// Where its terminals are kept: here (the default), or there, by
+        /// the insulrd of the machine they connect to, where they run on when
+        /// the connection drops. Without COMMAND, changes only that
+        #[arg(long, value_name = "WHERE", value_parser = ["here", "there"])]
+        keep: Option<String>,
         /// Go back to a shell on this computer
-        #[arg(long, conflicts_with = "command")]
+        #[arg(long, conflicts_with_all = ["command", "keep"])]
         clear: bool,
     },
     /// Take a workspace out of the sidebar, with its terminals still

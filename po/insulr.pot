@@ -1188,6 +1188,12 @@ msgid ""
 "Saving connections and changing their sources happen in a connection pane."
 msgstr ""
 
+#. Translators: Beside a connection whose shell carries on
+#. when the connection drops.
+#: crates/insulr-gtk/src/connection.rs
+msgid "Keeps running"
+msgstr ""
+
 #. Translators: Its is the connection's.
 #: crates/insulr-gtk/src/connection.rs
 #, rust-format
@@ -1213,7 +1219,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/connection.rs
 #, rust-format
-msgid "Keep Its Shell on {host}"
+msgid "Keep Its Shell Running on {host}"
 msgstr ""
 
 #: crates/insulr-gtk/src/connection.rs
@@ -1982,14 +1988,26 @@ msgstr ""
 msgid "Show the connected machine's usage"
 msgstr ""
 
-#. Translators: Host is the name of the entry for this
-#. computer, which stays as it is, and Resource Usage a window.
-#. Its is this computer's.
+#. Translators: Host is the name of the entry for this computer, which
+#. stays as it is, and Resource Usage a window. Its is the connected
+#. machine's.
+#: crates/insulr-gtk/src/dialogs.rs
+msgid ""
+"Its CPU, memory and disk under Host, at the bottom of the sidebar, and in "
+"Resource Usage"
+msgstr ""
+
+#: crates/insulr-gtk/src/dialogs.rs
+#, rust-format
+msgid "Keep terminals running on {host}"
+msgstr ""
+
+#. Translators: {host} is another computer.
 #: crates/insulr-gtk/src/dialogs.rs
 #, rust-format
 msgid ""
-"Its CPU, memory and disk under Host, at the bottom of the sidebar, and in "
-"Resource Usage, read with {command}"
+"New ones carry on there when the connection drops or this computer restarts. "
+"{host} needs Insulr too, which the first one offers to install"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs crates/insulr-gtk/src/panes.rs
@@ -11627,6 +11645,12 @@ msgstr ""
 #: crates/insulr-gtk/src/window/hover.rs
 #, rust-format
 msgid "Terminals run {command}"
+msgstr ""
+
+#. Translators: They are a workspace's terminals.
+#: crates/insulr-gtk/src/window/hover.rs
+#, rust-format
+msgid "They keep running on {host} when the connection drops"
 msgstr ""
 
 #: crates/insulr-gtk/src/window/hover.rs

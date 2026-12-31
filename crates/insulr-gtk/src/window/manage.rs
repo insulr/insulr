@@ -621,7 +621,10 @@ pub(super) async fn connection_named(
         sources.iter().filter(|source| source.enabled).find_map(|source| {
             match insulr_core::connections::list(source, &place, &ctl, source.list_timeout()) {
                 insulr_core::connections::Listing::Items(items, _) => {
-                    items.into_iter().find(|item| item.name == wanted).map(|item| item.launch())
+                    let mut launches: Vec<_> = items.iter().map(|item| item.launch()).collect();
+                    let at = launches.iter().position(|l| l.name == wanted);
+                    let at = at.or_else(|| launches.iter().position(|l| l.shown() == wanted));
+                    at.map(|at| launches.swap_remove(at))
                 }
                 _ => None,
             }

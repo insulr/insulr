@@ -74,7 +74,9 @@ To have all of them wait, turn off Reconnect dropped connections, on a profile's
 
 A machine you reach over ssh can keep your shell running, so that nothing in it is lost when the connection drops, your computer restarts or Insulr closes. The pane shows the same shell again once it's connected.
 
-Pick Keep Its Shell on the machine, in the connection's menu in the list. It needs Insulr on that machine, and the pane offers to install it, without root. A pin in the pane's header shows that the shell is kept there.
+Right-click the connection in the list and pick Keep Its Shell Running on the machine. The list then says Keeps running beside it. For all of a workspace's terminals, turn on Keep terminals running, in [the workspace's settings](/guide/workspaces#terminals-that-connect-elsewhere).
+
+It needs Insulr on that machine, and the pane offers to install it, without root. A pin in the pane's header shows that the shell is kept there. Shells you had open before stay as they were.
 
 Closing the pane ends the shell. Quitting Insulr doesn't.
 

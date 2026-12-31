@@ -735,7 +735,7 @@ These read and use a built-in browser pane that [lets agents in](/automation/age
 | `insulr workspace rename NAME NEW_NAME` | renames it, with its secrets and browser data |
 | `insulr workspace move NAME PROFILE` | moves it to another profile, with its secrets, browser data and startup layout. Its key changes |
 | `insulr workspace directory NAME [DIR]` | sets the directory its panes start in, or prints it. `--clear` has them start in the home directory |
-| `insulr workspace connection NAME [COMMAND]` | sets the command its terminals run in place of a shell on this computer, such as `"ssh devbox"`, or prints it. `--clear` goes back to a shell here |
+| `insulr workspace connection NAME [COMMAND]` | sets the command its terminals run in place of a shell on this computer, such as `"ssh devbox"`, or prints it. `--keep there` keeps them running on the machine it reaches, as for [`insulr connection save`](#insulr-connection-save), and `--keep here` stops that. Without `COMMAND`, it changes only that. `--clear` goes back to a shell here |
 | `insulr workspace archive NAME` | takes it out of the sidebar, its terminals still running |
 | `insulr workspace unarchive NAME` | puts it back in the sidebar |
 | `insulr workspace delete NAME` | deletes the workspace's definition, and not its directory. `--everything` also deletes its browser data, stored secrets and startup layout |
@@ -749,12 +749,12 @@ These read and use a built-in browser pane that [lets agents in](/automation/age
 insulr workspace list [--json] [--archived]
 ```
 
-Prints a line for each workspace: its key, its profile's id, its directory (empty for the home directory), and `archived` when it is. In a terminal, it prints the names of its variables and its connection too. With `--json`, each has `name`, `key`, `profile`, `directory`, `environment`, `connection` and `archived`. `--archived` lists only archived ones.
+Prints a line for each workspace: its key, its profile's id, its directory (empty for the home directory), and `archived` when it is. In a terminal, it prints the names of its variables and its connection too. With `--json`, each has `name`, `key`, `profile`, `directory`, `environment`, `connection`, `keep` and `archived`. `--archived` lists only archived ones.
 
 ### `insulr workspace create`
 
 ```sh
-insulr workspace create NAME [--directory DIR] [--profile PROFILE] [--connection COMMAND]
+insulr workspace create NAME [--directory DIR] [--profile PROFILE] [--connection COMMAND] [--keep here|there]
 ```
 
 | Argument or option | What it is |
@@ -763,6 +763,7 @@ insulr workspace create NAME [--directory DIR] [--profile PROFILE] [--connection
 | `--directory DIR` | the directory its panes start in |
 | `--profile PROFILE` | the profile it belongs to, the default one when left out |
 | `--connection COMMAND` | what its terminals run in place of a shell on this computer |
+| `--keep here`, `--keep there` | with `--connection`, keeps its terminals on this machine, the default, or on the machine they connect to, as for [`insulr connection save`](#insulr-connection-save) |
 
 Piped, it prints the workspace's key.
 
@@ -849,7 +850,7 @@ printf %s "$KEY" | insulr env set API_KEY --workspace app1
 insulr connection list [--workspace WORKSPACE] [--profile PROFILE] [-w DIR] [--json]
 ```
 
-Prints a line for each connection: its source's title, or `Saved`, its name and its command. A source that fails says why on standard error. With `--json`, each has `source`, `name` and `command`.
+Prints a line for each connection: its source's title, or `Saved`, its name and its command as you'd type it. A source that fails says why on standard error. With `--json`, each has `source`, `name` and `command`, which is all that runs, with what Insulr adds to find a shell and [report its usage](/guide/resources).
 
 | Option | What it does |
 |---|---|

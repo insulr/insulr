@@ -183,6 +183,14 @@ pub fn start_before_exec() -> String {
     format!("(set -- $$; {}) & ", script(Report::Terminal))
 }
 
+/// Whether `text` is `start_before_exec`'s, of this Insulr or of an earlier
+/// one, whose script differed: what runs awk in the background, and nothing
+/// after it.
+pub fn is_start_before_exec(text: &str) -> bool {
+    let script = text.strip_prefix("(set -- $$; command -v awk ").and_then(|t| t.strip_suffix(" 2>/dev/null) & "));
+    script.is_some_and(|script| !script.contains(") & "))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

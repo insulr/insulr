@@ -5,6 +5,7 @@ use std::rc::{Rc, Weak};
 use adw::prelude::*;
 use gtk::{gio, glib};
 use insulr_core::api::{Reply, Request, WorkspaceStatus};
+use insulr_core::connections::Keep;
 use insulr_core::terminals::Info;
 use insulr_core::{DEFAULT_PROFILE, Workspace, paths};
 use vte::prelude::*;
@@ -78,6 +79,12 @@ pub fn plain_toast(message: &str) -> adw::builders::ToastBuilder {
     adw::Toast::builder().title(message).use_markup(false)
 }
 
+/// Whether a command says `name` itself, as `ssh devbox` does devbox, or is
+/// what it's named after.
+fn says(command: &str, name: &str) -> bool {
+    command == name || command.split(' ').any(|word| word == name)
+}
+
 /// A row for what a workspace's terminal panes run in place of a shell on
 /// this computer, kept in `chosen`: a button chooses a connection, as a
 /// connection pane's picker does, from `profile`'s and those its sources
@@ -114,7 +121,7 @@ fn connection_row(
                          container",
                 )
                 .to_string(),
-                Some(launch) if launch.name == launch.command => launch.shown(),
+                Some(launch) if says(&launch.shown(), &launch.name) => launch.shown(),
                 // Translators: {launch} is a connection, and {shown} the
                 // command it runs.
                 Some(launch) => gettext!("{launch}, with {shown}", launch = launch.name, shown = launch.shown()),
@@ -266,24 +273,44 @@ fn workspace_dialog(app: &Rc<App>, editing: Option<WorkspaceStatus>) {
         .title(gettext("Show the connected machine's usage"))
         .active(named.as_ref().is_some_and(|n| owner.settings.borrow().workspace_hosts.contains(n)))
         .build();
+    machine.set_subtitle(&gettext(
+        // Translators: Host is the name of the entry for this computer, which
+        // stays as it is, and Resource Usage a window. Its is the connected
+        // machine's.
+        "Its CPU, memory and disk under Host, at the bottom of the sidebar, and in Resource Usage",
+    ));
+    // Whether its terminals run on that machine by themselves, kept by the
+    // insulrd there, rather than for as long as they're connected.
+    let keeps = adw::SwitchRow::builder().use_markup(false).build();
     let show_machine = {
-        let (machine, chosen, profile) = (machine.downgrade(), chosen_connection.clone(), profile_id.clone());
+        let (machine, keeps) = (machine.downgrade(), keeps.downgrade());
+        let (chosen, profile) = (chosen_connection.clone(), profile_id.clone());
         move || {
-            let Some(machine) = machine.upgrade() else { return };
-            let sh = chosen.borrow().as_ref().and_then(|l| connection::remote_sh(&profile, l));
-            machine.set_visible(sh.is_some());
-            machine.set_subtitle(&gettext!(
-                // Translators: Host is the name of the entry for this
-                // computer, which stays as it is, and Resource Usage a window.
-                // Its is this computer's.
-                "Its CPU, memory and disk under Host, at the bottom of the sidebar, and in Resource Usage, read \
-                 with {command}",
-                command = sh.unwrap_or_default()
+            let (Some(machine), Some(keeps)) = (machine.upgrade(), keeps.upgrade()) else { return };
+            let launch = chosen.borrow().clone();
+            machine.set_visible(launch.as_ref().is_some_and(|l| connection::remote_sh(&profile, l).is_some()));
+            let host = launch.as_ref().and_then(|l| connection::host(&profile, l));
+            keeps.set_visible(host.is_some());
+            keeps.set_active(launch.is_some_and(|l| l.keep == Keep::There));
+            let Some(host) = host else { return };
+            keeps.set_title(&gettext!("Keep terminals running on {host}", host = host));
+            keeps.set_subtitle(&gettext!(
+                // Translators: {host} is another computer.
+                "New ones carry on there when the connection drops or this computer restarts. {host} needs Insulr \
+                 too, which the first one offers to install",
+                host
             ));
         }
     };
     workspace_group.add(&connection_row(&profile_id, place, &chosen_connection, show_machine));
+    workspace_group.add(&keeps);
     workspace_group.add(&machine);
+    let chosen = chosen_connection.clone();
+    keeps.connect_active_notify(move |keeps| {
+        if let Some(launch) = chosen.borrow_mut().as_mut() {
+            launch.keep = if keeps.is_active() { Keep::There } else { Keep::Here };
+        }
+    });
 
     // How its sidebar rows look.
     let was = named.as_ref().and_then(|n| owner.settings.borrow().workspace_looks.get(n).cloned()).unwrap_or_default();

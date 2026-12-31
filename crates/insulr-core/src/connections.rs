@@ -18,6 +18,7 @@
 
 use std::fmt;
 use std::fs;
+use std::ops::Range;
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -108,6 +109,21 @@ pub struct Connection {
     /// as its source says, else the profile, when it doesn't say.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_links: Option<FileLinks>,
+}
+
+impl Connection {
+    /// With the shell in its command as `{shell}` or `{login-shell}` again,
+    /// when an Insulr filled it in: a file keeps the short form, and the
+    /// person who edits it sees that. One that doesn't report its usage is
+    /// left, as those of saved connections do.
+    pub fn folded(mut self) -> Connection {
+        let filled = Filled::find(&self.command).filter(|filled| filled.report && self.shells.is_empty());
+        if let Some(filled) = filled {
+            self.command = filled.replaced(&self.command, if filled.login { "{login-shell}" } else { "{shell}" });
+            self.shells = if filled.shells == DEFAULT_SHELLS { String::new() } else { filled.shells };
+        }
+        self
+    }
 }
 
 /// A command whose output lists connections, a line for each. Its `name`,
@@ -392,17 +408,21 @@ pub fn is_shell(words: &str) -> bool {
 }
 
 fn shell_script(shells: &str, report: bool, login: bool) -> String {
+    let report = if report { crate::report::start_before_exec() } else { String::new() };
+    format!("sh -c '{CD}{report}{}'", shell_loop(shells, login))
+}
+
+/// The part of `shell_script` that runs the first of `shells` there is.
+/// Files have it as it was when they were written, and `Filled::find` goes by
+/// it, so one that changes has to be found as it was too.
+fn shell_loop(shells: &str, login: bool) -> String {
     let words: Vec<&str> = shells
         .split_whitespace()
         .filter(|w| w.bytes().all(|b| b.is_ascii_alphanumeric() || b"_./+-".contains(&b)))
         .collect();
     let words = if words.is_empty() { DEFAULT_SHELLS.split_whitespace().collect() } else { words };
-    let script = [
-        format!(
-            "{CD}{}for s in {}; do",
-            if report { crate::report::start_before_exec() } else { String::new() },
-            words.join(" ")
-        ),
+    [
+        format!("for s in {}; do", words.join(" ")),
         r#"if [ "$s" = login ]; then s=$(grep "^$(id -un 2>/dev/null):" /etc/passwd 2>/dev/null | cut -d: -f7); fi;"#
             .into(),
         r#"case "${s##*/}" in ""|sh|ash|dash|nologin|false) continue;; esac;"#.into(),
@@ -412,8 +432,99 @@ fn shell_script(shells: &str, report: bool, login: bool) -> String {
             r#"command -v "$s" >/dev/null 2>&1 && exec "$s"; done; exec sh"#.into()
         },
     ]
-    .join(" ");
-    format!("sh -c '{script}'")
+    .join(" ")
+}
+
+/// A shell that `{shell}` or `{login-shell}` became in a command.
+struct Filled {
+    at: Range<usize>,
+    /// Those it tries.
+    shells: String,
+    report: bool,
+    /// It was `{login-shell}`.
+    login: bool,
+}
+
+impl Filled {
+    /// The one in `command`, filled in by this Insulr or by an earlier one,
+    /// whose usage report was another script.
+    fn find(command: &str) -> Option<Filled> {
+        let quoted = [(true, r"'sh -c '\''", r"'\'''"), (false, "sh -c '", "'")];
+        quoted.into_iter().find_map(|(login, open, close)| {
+            command.match_indices(open).find_map(|(start, _)| {
+                let from = start + open.len();
+                let to = from + command[from..].find(close)?;
+                let script = &command[from..to];
+                let (report, tries) = script.strip_prefix(CD).unwrap_or(script).rsplit_once("for s in ")?;
+                let (shells, _) = tries.split_once("; do ")?;
+                let ours = report.is_empty() || crate::report::is_start_before_exec(report);
+                (ours && shell_loop(shells, login) == format!("for s in {tries}")).then(|| Filled {
+                    at: start..to + close.len(),
+                    shells: shells.to_string(),
+                    report: !report.is_empty(),
+                    login,
+                })
+            })
+        })
+    }
+
+    /// `command`, which it's in, with `with` in its place.
+    fn replaced(&self, command: &str, with: &str) -> String {
+        format!("{}{with}{}", &command[..self.at.start], &command[self.at.end..])
+    }
+
+    /// It as this Insulr fills it in, and with `report`, reporting usage.
+    fn script(&self, report: bool) -> String {
+        match self.login {
+            true => login_shell_command(&self.shells, report),
+            false => shell_command(&self.shells, report),
+        }
+    }
+
+    /// `command`, which it's in, as ssh alone: ssh starts a login shell when
+    /// it's given nothing to run, and has a terminal for it without `-t`.
+    /// `None` for other commands, and for shells other than the account's.
+    fn over_ssh(&self, command: &str) -> Option<String> {
+        let to = command[..self.at.start].strip_prefix("ssh ")?;
+        let whole = self.login && self.shells.starts_with("login") && command[self.at.end..].trim().is_empty();
+        whole.then(|| format!("ssh {}", to.strip_prefix("-t ").unwrap_or(to).trim_end()))
+    }
+}
+
+/// `command` with the shell filled in in it as this Insulr does it, when an
+/// earlier one did: a connection kept in a file is then still the one its
+/// source lists, and its shell gets what's been mended since.
+fn renewed(command: String) -> String {
+    match Filled::find(&command) {
+        Some(filled) => filled.replaced(&command, &filled.script(filled.report)),
+        None => command,
+    }
+}
+
+/// Reads a command as `renewed` has it.
+fn read_renewed<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    String::deserialize(deserializer).map(renewed)
+}
+
+/// `command` as a person would type it, to show: without what Insulr fills
+/// in as it starts, and with the shell it finds there as `sh`, or for ssh,
+/// which starts one by itself, left out.
+pub fn shown(command: &str) -> String {
+    let command = with_start(&with_env(&with_directory(command, None), "", &[]), ShellStart::default());
+    let command = with_shells(&command, "", false);
+    let Some(filled) = Filled::find(&command) else { return command };
+    filled.over_ssh(&command).unwrap_or_else(|| {
+        let first = filled.shells.split(' ').next().filter(|shell| *shell != "login");
+        filled.replaced(&command, first.unwrap_or("sh"))
+    })
+}
+
+/// `command` to run by hand: ssh alone where that's the same, and else
+/// without the report, which only a pane reads.
+pub fn by_hand(command: &str) -> String {
+    let Some(filled) = Filled::find(command) else { return command.to_string() };
+    let plain = || with_directory(&filled.replaced(command, &filled.script(false)), None);
+    filled.over_ssh(command).unwrap_or_else(plain)
 }
 
 impl Source {
@@ -516,7 +627,11 @@ impl File {
     pub fn load(profile: &str) -> Result<File> {
         let path = File::path(profile);
         match fs::read_to_string(&path) {
-            Ok(text) => formats::read(&formats::CONNECTIONS, &path, &text),
+            Ok(text) => {
+                let mut file: File = formats::read(&formats::CONNECTIONS, &path, &text)?;
+                file.connections = file.connections.into_iter().map(Connection::folded).collect();
+                Ok(file)
+            }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(File::default()),
             Err(e) => Err(e).with_context(|| format!("reading {}", path.display())),
         }
@@ -694,7 +809,7 @@ pub struct Item {
 impl Item {
     pub fn saved(connection: &Connection) -> Item {
         let detail = match connection.detail.is_empty() {
-            true => with_directory(&with_env(&connection.command, "", &[]), None),
+            true => shown(&connection.command),
             false => connection.detail.clone(),
         };
         Item {
@@ -734,6 +849,7 @@ impl Item {
             keep: self.keep,
             ..Default::default()
         }
+        .folded()
     }
 
     pub fn launch(&self) -> Launch {
@@ -839,6 +955,7 @@ pub struct Launch {
     /// What the pane is called until the program sets a title.
     pub name: String,
     /// A command line, which `sh -c` runs where the pane is.
+    #[serde(deserialize_with = "read_renewed")]
     pub command: String,
     /// What `{env}` in the command gives for each variable.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -872,10 +989,15 @@ pub struct Launch {
 }
 
 impl Launch {
-    /// Its command as a person reads it, without what's filled in as it
-    /// starts.
+    /// Its command as a person reads it (see `shown`).
     pub fn shown(&self) -> String {
-        with_directory(&self.command, None)
+        shown(&self.command)
+    }
+
+    /// `command` as a connection called after it, as one typed out is, or
+    /// one named by its command in a file.
+    pub fn typed(command: &str) -> Launch {
+        Launch { name: command.to_string(), command: renewed(command.to_string()), ..Launch::default() }
     }
 
     /// The program and its arguments, passing on the variables called
@@ -1091,6 +1213,23 @@ pub fn host_of(launch: &Launch, sources: &[Source]) -> Option<String> {
     })?;
     let host = host.trim().to_string();
     crate::hosts::check_destination(&host).is_ok().then_some(host)
+}
+
+/// Whether `connection` says how to pass variables on, find a shell or reach
+/// its machine otherwise than the first of `sources` its command could have
+/// come from does.
+pub fn has_its_own(connection: &Connection, sources: &[Source]) -> bool {
+    let launch = Launch { name: String::new(), command: connection.command.clone(), ..Launch::default() };
+    let env = sources.iter().filter(|s| s.enabled).find_map(|source| came_from(source, &launch));
+    let theirs = [
+        (&connection.shells, None),
+        (&connection.env, env.map(|source| source.env.clone())),
+        (&connection.remote_sh, remote_sh_of(&launch, sources)),
+        (&connection.tunnel, tunnel_of(&launch, sources)),
+        (&connection.forward, forward_of(&launch, sources)),
+        (&connection.waypipe, waypipe_of(&launch, sources)),
+    ];
+    theirs.into_iter().any(|(own, theirs)| !own.is_empty() && theirs.as_ref() != Some(own))
 }
 
 /// `forward`, a source's forward for a connection, keeping the socket
@@ -1662,7 +1801,16 @@ impl Recents {
 
     /// Missing or unreadable, there are none.
     pub fn load(profile: &str) -> Recents {
-        fs::read_to_string(Recents::path(profile)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+        let text = fs::read_to_string(Recents::path(profile)).ok();
+        text.and_then(|t| serde_json::from_str(&t).ok()).map(Recents::each_once).unwrap_or_default()
+    }
+
+    /// Each connection once where it was used, the newest: two of the same
+    /// can have been kept by Insulrs that filled in its shell differently.
+    fn each_once(mut self) -> Recents {
+        let mut seen = std::collections::HashSet::new();
+        self.0.retain(|r| seen.insert((r.workspace.clone(), r.launch.command.clone())));
+        self
     }
 
     pub fn save(&self, profile: &str) -> Result<()> {
@@ -2133,6 +2281,118 @@ pub(crate) mod tests {
         let recent = Item { name: "lately".into(), ..Item::saved(&file.connections[0]) };
         assert_eq!(file.saved_as(&recent), Some(&file.connections[0]));
         assert_eq!(file.saved_as(&Item::saved(&saved("db", "docker exec -it web {shell}"))), None);
+    }
+
+    /// `command` as an earlier Insulr wrote it in a file, whose usage report
+    /// was another script.
+    fn as_before(command: &str) -> String {
+        let before = command.replace("LC_ALL=C exec awk", "exec awk").replace("lastidle = idle;", "");
+        assert_ne!(before, command);
+        before
+    }
+
+    #[test]
+    fn a_shell_an_earlier_insulr_filled_in_is_still_that_shell() {
+        // The loop is as 0.1.0 has it in files. One that changes has to be
+        // found as it is here as well.
+        let tries = r#"for s in login zsh bash; do if [ "$s" = login ]; then s=$(grep "^$(id -un 2>/dev/null):" /etc/passwd 2>/dev/null | cut -d: -f7); fi; case "${s##*/}" in ""|sh|ash|dash|nologin|false) continue;; esac; command -v "$s" >/dev/null 2>&1 && exec "$s""#;
+        assert_eq!(shell_command("", false), format!("sh -c '{CD}{tries}; done; exec sh'"));
+        assert_eq!(login_shell_command("", false), shell_quote(&format!("sh -c '{CD}{tries} -l; done; exec sh -l'")));
+
+        let read = |command: &str| {
+            let said = serde_json::json!({ "name": "x", "command": command });
+            serde_json::from_value::<Launch>(said).unwrap().command
+        };
+        let saved = |command: &str| Connection { command: command.into(), ..Connection::default() }.folded();
+        for command in ["ssh -t {env} devbox {login-shell}", "docker exec -it {env} web {shell}", "a {shell} b"] {
+            for shells in ["", "fish login"] {
+                let now = with_shells(command, shells, true);
+                assert_eq!(read(&as_before(&now)), now);
+                let quiet = with_shells(command, shells, false);
+                let own = format!("ssh devbox {}", shell_quote("sh -c 'for s in a; do b; done'"));
+                for as_is in [now.as_str(), &quiet, "ssh devbox", &own] {
+                    assert_eq!(read(as_is), as_is);
+                }
+                // A saved one keeps the short form.
+                let short = Connection { command: command.into(), shells: shells.into(), ..Connection::default() };
+                assert_eq!((&saved(&as_before(&now)), &saved(&now)), (&short, &short));
+                assert_eq!((short.clone().folded(), saved(&quiet).command), (short, quiet));
+                // One changed by hand is a command like any other.
+                for (was, is) in
+                    [("for s in ", "reboot; for s in "), ("exec sh", "reboot; exec sh"), ("$$;", "$$; id;")]
+                {
+                    let changed = as_before(&now).replace(was, is);
+                    assert_eq!((read(&changed), saved(&changed).command), (changed.clone(), changed));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_connection_saved_before_is_the_one_its_source_lists() {
+        let sources = built_in();
+        let listed = items(sources.iter().find(|s| s.builtin == SSH).unwrap(), "devbox").0.remove(0);
+        // As a file has it from when saving one wrote the whole script.
+        let saved = Connection { detail: String::new(), ..listed.clone().to_saved() };
+        let written = Connection { command: as_before(&listed.command), ..saved.clone() };
+        assert_eq!(written.folded(), saved);
+        assert_eq!((saved.command.as_str(), saved.shells.as_str()), ("ssh -t {env} devbox {login-shell}", ""));
+
+        // It has all that its source gave it, and nothing else.
+        assert!(!saved.remote_sh.is_empty() && !has_its_own(&saved, &sources));
+        for own in [
+            Connection { waypipe: "-c zstd".into(), ..saved.clone() },
+            Connection { shells: "fish".into(), ..saved.clone() },
+            Connection { env: "-o SetEnv={name}".into(), ..saved.clone() },
+            Connection { command: "mosh devbox".into(), ..saved.clone() },
+        ] {
+            assert!(has_its_own(&own, &sources), "{own:?}");
+        }
+        assert!(!has_its_own(&Connection { command: "mosh devbox".into(), ..Connection::default() }, &sources));
+
+        let item = Item::saved(&saved);
+        assert_eq!((item.command.as_str(), item.detail.as_str()), (listed.command.as_str(), "ssh devbox"));
+        let file = File { connections: vec![saved.clone()], ..File::default() };
+        assert_eq!(file.saved_as(&listed), Some(&saved));
+        // so it's connected again when it drops, as the one listed is
+        let command = item.launch().command_anywhere(&[], ShellStart::default());
+        assert_eq!(crate::reconnect::reaches(&command).as_deref(), Some("devbox"));
+
+        // Used before and since, it was used once.
+        let launch = |command: String| Launch { command, ..listed.launch() };
+        let used = [launch(listed.command.clone()), launch(as_before(&listed.command)), launch("ssh other".into())];
+        let used = used.map(|launch| Recent { workspace: None, launch });
+        let recents: Recents = serde_json::from_str(&serde_json::to_string(&used).unwrap()).unwrap();
+        let commands: Vec<_> = recents.each_once().0.into_iter().map(|r| r.launch.command).collect();
+        assert_eq!(commands, [listed.command, "ssh other".into()]);
+    }
+
+    #[test]
+    fn commands_are_shown_as_they_would_be_typed() {
+        let sources = built_in();
+        let listed = |id: &str, line: &str| {
+            let source = sources.iter().find(|s| s.builtin == id).unwrap();
+            items(source, line).0.remove(0).command
+        };
+        for (command, short) in [
+            (listed(SSH, "devbox"), "ssh devbox"),
+            (as_before(&listed(SSH, "devbox")), "ssh devbox"),
+            (listed("docker", "web\tnginx\tUp"), "docker exec -it web sh"),
+            (listed("kubernetes", "api-1\tweb"), "kubectl exec -it -n web api-1 -- sh"),
+            (listed(SHELLS, "zsh\t/bin/zsh\t"), "SHELL=/bin/zsh exec /bin/zsh"),
+            ("ssh -t {env} -p 22 devbox {login-shell}".into(), "ssh -p 22 devbox"),
+            ("ssh -t devbox htop".into(), "ssh -t devbox htop"),
+            ("mosh devbox -- {shell}".into(), "mosh devbox -- sh"),
+            // a shell of its own is part of what it does
+            (with_shells("ssh -t devbox {login-shell}", "fish", true), "ssh -t devbox fish"),
+        ] {
+            assert_eq!(shown(&command), short);
+        }
+        // to run by hand, a container's still finds the shell there is
+        assert_eq!(by_hand(&listed(SSH, "devbox").replace("{env}", "-o SendEnv=A")), "ssh -o SendEnv=A devbox");
+        let web = "docker exec -it web {shell}";
+        assert_eq!(by_hand(&with_shells(web, "", true)), with_directory(&with_shells(web, "", false), None));
+        assert_eq!(by_hand("ssh -t devbox htop"), "ssh -t devbox htop");
     }
 
     #[test]

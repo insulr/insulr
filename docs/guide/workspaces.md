@@ -74,6 +74,7 @@ A workspace's terminals can open somewhere else, such as on a machine over ssh o
 
 - A terminal split from another starts in the same directory there.
 - Local Terminal, in the menus of the new tab and split buttons, opens a shell on this computer. While you hold the keys of a split or a new tab, that's <kbd>L</kbd>.
+- Keep terminals running, in the settings, is for a machine you reach over ssh. What runs in its terminals carries on when the connection drops or your computer restarts (see [Keeping the shell there](/panes/connections#keeping-the-shell-there)).
 - Show the connected machine's usage, in the settings, adds the machine under Host in the sidebar, for connections whose usage Insulr can read (see [Resource usage](/guide/resources)).
 - Its browser panes can [go through the connection](/panes/browsers) too, to reach that machine's servers.
 
@@ -87,6 +88,7 @@ insulr workspace create billing --profile work                # in another profi
 insulr workspace show app1                                    # go to it
 insulr workspace directory app1 ~/src/app1-next               # change its directory
 insulr workspace connection app1 "docker exec -it app1 bash"  # --clear for a shell here again
+insulr workspace connection box --keep there                  # keep its terminals running on devbox
 insulr workspace rename app1 shop
 insulr workspace archive shop                                 # unarchive puts it back
 insulr workspace delete shop                                  # --everything for its browser data and secrets too

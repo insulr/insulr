@@ -450,6 +450,14 @@ pub fn remote_sh(profile: &str, launch: &Launch) -> Option<String> {
     model::remote_sh_of(launch, &sources).filter(|u| !u.trim().is_empty())
 }
 
+/// The machine `launch` reaches that can keep the shells of a workspace of
+/// `profile` connecting there, when the profile's sources say which it is
+/// (see `insulr_core::connections::host_of`).
+pub fn host(profile: &str, launch: &Launch) -> Option<String> {
+    let sources = model::File::load(profile).unwrap_or_default().sources();
+    model::host_of(launch, &sources)
+}
+
 /// What keeps a SOCKS proxy through the machine `launch` reaches, for the
 /// browser of a workspace of `profile` connecting there, with `{port}`
 /// still to fill in: its own, or what the profile's sources say for its
@@ -531,7 +539,9 @@ pub fn named(profile: &str, workspace: Option<&str>, name: &str) -> Option<Launc
 }
 
 fn find_named(mut known: Vec<Launch>, name: &str) -> Option<Launch> {
-    let at = known.iter().position(|l| l.name == name).or_else(|| known.iter().position(|l| l.command == name))?;
+    let command = Launch::typed(name).command;
+    let runs = |l: &Launch| l.command == command || l.shown() == name;
+    let at = known.iter().position(|l| l.name == name).or_else(|| known.iter().position(runs))?;
     Some(known.swap_remove(at))
 }
 
@@ -672,13 +682,13 @@ impl Offered {
                     Some(Listing::Items(items, _)) => items.iter().find(|i| i.command == launch.command),
                     _ => None,
                 });
-                let saved = file.connections.iter().find(|c| c.command == launch.command);
+                let saved = file.saved_running(&launch.command);
                 // Where its shell is kept, as it's saved, else as it was used.
                 let keep = saved.map_or(launch.keep, |saved| saved.keep);
                 let mut item = listed.cloned().or(saved.map(Item::saved)).unwrap_or_else(|| Item {
                     name: launch.name.clone(),
                     detail: match launch.source.is_empty() {
-                        true => launch.command_with(&[], Default::default()),
+                        true => launch.shown(),
                         false => launch.source.clone(),
                     },
                     status: String::new(),
@@ -867,7 +877,7 @@ impl Pane {
     fn launch_at(&self, index: Option<usize>) -> Option<Launch> {
         match index.and_then(|i| self.list.row(i))? {
             picker::Row::Item(offer) => Some(offer.item.launch()),
-            picker::Row::Typed(command) => Some(typed(&command)),
+            picker::Row::Typed(command) => Some(Launch::typed(&command)),
             _ => None,
         }
     }
@@ -946,7 +956,7 @@ impl Pane {
         };
         let start = ShellStart { login: self.env.app.settings.borrow().login_shells, integration: false };
         let command = launch.command_with(&self.env.terminal.default_env(), start);
-        self.stack.clipboard().set_text(&command);
+        self.stack.clipboard().set_text(&model::by_hand(&command));
     }
 
     /// Runs `launch` in the pane's terminal, or with `kept`, shows it
@@ -1047,7 +1057,7 @@ impl Pane {
     /// Saves `launch` with its shell kept on the machine it reaches, and
     /// connects to it again so.
     fn keep_there_and_connect(self: &Rc<Self>, launch: Launch) {
-        let saved = self.offered.file.borrow().connections.iter().find(|c| c.command == launch.command).cloned();
+        let saved = self.offered.file.borrow().saved_running(&launch.command).cloned();
         let keep = model::Keep::There;
         let edited = match &saved {
             Some(saved) => model::Connection { keep, ..saved.clone() },
@@ -1063,7 +1073,8 @@ impl Pane {
                 sound: launch.sound,
                 keep,
                 ..Default::default()
-            },
+            }
+            .folded(),
         };
         self.save_connection(saved.as_ref(), &self.listed(), Some(edited));
         self.connect_to(Launch { keep, ..launch }, None);
@@ -1345,6 +1356,7 @@ impl Pane {
             switches.push((keep_there, start.keep == model::Keep::There));
         }
         let kept = start.keep;
+        let own = model::has_its_own(&start, &sources);
         let links = file_links_offered(&gettext("As its source or Preferences say"));
         let ask = Ask {
             heading: if original.is_some() { gettext("Edit Connection") } else { gettext("Save a Connection") },
@@ -1374,7 +1386,7 @@ impl Pane {
                 (gettext("Options for waypipe, for programs run there, such as -c zstd"), start.waypipe),
             ],
             // Translators: sh and waypipe are programs.
-            folded: Some((6, gettext("Variables, shells, remote sh, browsing, forwarding and waypipe"))),
+            folded: Some((6, gettext("Variables, shells, remote sh, browsing, forwarding and waypipe"), own)),
             switches,
             choices: vec![(FILE_LINKS_TITLE.get(), links, file_links_index(start.file_links))],
             color: Some((gettext("Color of its panes' headers while they run it"), start.color)),
@@ -1434,7 +1446,7 @@ impl Pane {
             Ok(file) => file,
             Err(e) => return (self.env.toast)(&unchangeable(&e)),
         };
-        let pick = edited.as_ref().map(|e| e.command.clone());
+        let pick = edited.as_ref().map(|e| Item::saved(e).command);
         put(&mut file.connections, original, listed, edited);
         if let Err(e) = file.save(&self.env.profile) {
             return (self.env.toast)(&gettext!("Couldn't save the connections: {error}", error = format!("{e:#}")));
@@ -1617,11 +1629,6 @@ fn file_links_at(index: usize) -> Option<model::FileLinks> {
     index.checked_sub(1).and_then(|at| model::FileLinks::ALL.get(at).copied())
 }
 
-/// What's typed, run as a connection.
-fn typed(command: &str) -> Launch {
-    Launch { name: command.to_string(), command: command.to_string(), ..Launch::default() }
-}
-
 /// A dialog's list of connections to choose one from (see `choose`).
 struct Chooser {
     /// `None` for this computer.
@@ -1723,7 +1730,7 @@ impl Chooser {
     fn choose(&self, index: Option<usize>) {
         let launch = match index.and_then(|i| self.list.row(i)) {
             Some(picker::Row::Item(offer)) => offer.item.launch(),
-            Some(picker::Row::Typed(command)) => typed(&command),
+            Some(picker::Row::Typed(command)) => Launch::typed(&command),
             _ => return,
         };
         if let Some(dialog) = self.dialog.upgrade() {
@@ -1749,7 +1756,12 @@ fn item_icon(item: &Item, origin: Origin) -> &str {
 fn line(row: &Row, searching: bool, does: impl Fn(&str) -> String, typed: &str) -> Line {
     match row {
         picker::Row::Item(offer) => Line {
-            status: shown_name(&offer.item.status),
+            status: match offer.kept_on() {
+                // Translators: Beside a connection whose shell carries on
+                // when the connection drops.
+                Some(_) if offer.item.status.is_empty() => gettext("Keeps running"),
+                _ => shown_name(&offer.item.status),
+            },
             group: if searching { offer.group.clone() } else { String::new() },
             mark: offer.kept_on().map(|host| (KEPT_ICON.to_string(), kept_on(host))),
             ..Line::new(item_icon(&offer.item, offer.origin), &offer.item.name, &shown_name(&offer.item.detail))
@@ -1787,7 +1799,7 @@ fn row_menu(row: &Row, index: usize) -> Option<gio::Menu> {
         let host = host.replace('_', "__");
         let label = match offer.kept_on() {
             Some(_) => gettext!("Stop Keeping Its Shell on {host}", host),
-            None => gettext!("Keep Its Shell on {host}", host),
+            None => gettext!("Keep Its Shell Running on {host}", host),
         };
         kept.insert(1, picker::menu_item(&label, "keep-there", index, None));
     }

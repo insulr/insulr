@@ -790,9 +790,9 @@ pub struct Ask {
     /// Each field's title and what it starts as: its name, then its
     /// command, which it can't be kept without, then any others.
     pub fields: Vec<(String, String)>,
-    /// How many of the last fields fold away under More, which opens when
-    /// any has something in it, and what More says they're for.
-    pub folded: Option<(usize, String)>,
+    /// How many of the last fields fold away under More, what More says
+    /// they're for, and whether it starts open.
+    pub folded: Option<(usize, String, bool)>,
     /// Each switch's title and whether it starts on, under the fields.
     pub switches: Vec<(String, bool)>,
     /// Each choice's title, what it offers and which it starts on, under
@@ -827,7 +827,7 @@ pub fn ask(parent: &impl IsA<gtk::Widget>, ask: Ask, answer: impl Fn(Answer) + '
         })
         .collect();
     let group = adw::PreferencesGroup::builder().description(ask.body).build();
-    let (folded, about) = ask.folded.unwrap_or_default();
+    let (folded, about, shown) = ask.folded.unwrap_or_default();
     let open = fields.len().saturating_sub(folded);
     for field in &fields[..open] {
         group.add(field);
@@ -838,7 +838,7 @@ pub fn ask(parent: &impl IsA<gtk::Widget>, ask: Ask, answer: impl Fn(Answer) + '
         for field in &fields[open..] {
             more.add_row(field);
         }
-        more.set_expanded(fields[open..].iter().any(|f| !f.text().is_empty()));
+        more.set_expanded(shown);
         group.add(&more);
     }
     let switches: Vec<adw::SwitchRow> = ask

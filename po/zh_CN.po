@@ -1202,6 +1202,12 @@ msgid ""
 "Saving connections and changing their sources happen in a connection pane."
 msgstr "要保存连接或更改连接来源，请使用连接窗格。"
 
+#. Translators: Beside a connection whose shell carries on
+#. when the connection drops.
+#: crates/insulr-gtk/src/connection.rs
+msgid "Keeps running"
+msgstr "保持运行"
+
 #. Translators: Its is the connection's.
 #: crates/insulr-gtk/src/connection.rs
 #, rust-format
@@ -1227,8 +1233,8 @@ msgstr "不再在 {host} 上保持 shell 运行"
 
 #: crates/insulr-gtk/src/connection.rs
 #, rust-format
-msgid "Keep Its Shell on {host}"
-msgstr "在 {host} 上保持 shell 运行"
+msgid "Keep Its Shell Running on {host}"
+msgstr "让 shell 在 {host} 上继续运行"
 
 #: crates/insulr-gtk/src/connection.rs
 msgid "Mark, to Open With Others"
@@ -1988,17 +1994,29 @@ msgstr "工作区源码目录"
 msgid "Show the connected machine's usage"
 msgstr "显示所连机器的资源占用"
 
-#. Translators: Host is the name of the entry for this
-#. computer, which stays as it is, and Resource Usage a window.
-#. Its is this computer's.
+#. Translators: Host is the name of the entry for this computer, which
+#. stays as it is, and Resource Usage a window. Its is the connected
+#. machine's.
+#: crates/insulr-gtk/src/dialogs.rs
+msgid ""
+"Its CPU, memory and disk under Host, at the bottom of the sidebar, and in "
+"Resource Usage"
+msgstr "在侧边栏底部的 Host 下方和“资源占用”中显示其 CPU、内存和磁盘"
+
+#: crates/insulr-gtk/src/dialogs.rs
+#, rust-format
+msgid "Keep terminals running on {host}"
+msgstr "让终端在 {host} 上继续运行"
+
+#. Translators: {host} is another computer.
 #: crates/insulr-gtk/src/dialogs.rs
 #, rust-format
 msgid ""
-"Its CPU, memory and disk under Host, at the bottom of the sidebar, and in "
-"Resource Usage, read with {command}"
+"New ones carry on there when the connection drops or this computer restarts. "
+"{host} needs Insulr too, which the first one offers to install"
 msgstr ""
-"在侧边栏底部的 Host 下方和“资源占用”中显示其 CPU、内存和磁盘，用 {command} 读"
-"取"
+"连接断开或本机重启时，新终端会在那里继续运行。{host} 也需要 Insulr，第一个终"
+"端会提示安装"
 
 #: crates/insulr-gtk/src/dialogs.rs crates/insulr-gtk/src/panes.rs
 #: crates/insulr-gtk/src/picker.rs
@@ -11864,6 +11882,12 @@ msgstr "窗格 {number}"
 msgid "Terminals run {command}"
 msgstr "终端运行 {command}"
 
+#. Translators: They are a workspace's terminals.
+#: crates/insulr-gtk/src/window/hover.rs
+#, rust-format
+msgid "They keep running on {host} when the connection drops"
+msgstr "连接断开时，它们会在 {host} 上继续运行"
+
 #: crates/insulr-gtk/src/window/hover.rs
 msgid "This computer, outside any workspace"
 msgstr "本机，不属于任何工作区"
@@ -12671,9 +12695,11 @@ msgstr "terminal;workspace;tmux;tiling;agent;终端;工作区;平铺;拆分;智�
 #: data/dev.insulr.Insulr.metainfo.xml
 msgid ""
 "Insulr shows terminals, browsers, editors, and other apps as panes in one "
-"window, arranged as you like. Workspaces keep each project's tabs, directory, "
-"and secrets together."
-msgstr "Insulr 在一个窗口中以窗格显示终端、浏览器、编辑器和其他应用，可按您的喜好排列。工作区将每个项目的标签页、目录和机密集中在一起。"
+"window, arranged as you like. Workspaces keep each project's tabs, "
+"directory, and secrets together."
+msgstr ""
+"Insulr 在一个窗口中以窗格显示终端、浏览器、编辑器和其他应用，可按您的喜好排"
+"列。工作区将每个项目的标签页、目录和机密集中在一起。"
 
 #: data/dev.insulr.Insulr.metainfo.xml
 msgid ""

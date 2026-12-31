@@ -258,11 +258,7 @@ impl App {
     fn layout_connection(&self, view: &str, asked: &str) -> connection::Launch {
         let profile = self.view_profile_of(view).id.clone();
         let workspace = (!is_host(view)).then_some(view);
-        connection::named(&profile, workspace, asked).unwrap_or_else(|| connection::Launch {
-            name: asked.to_string(),
-            command: asked.to_string(),
-            ..connection::Launch::default()
-        })
+        connection::named(&profile, workspace, asked).unwrap_or_else(|| connection::Launch::typed(asked))
     }
 
     /// Types `text` into the shell of the terminal pane at `leaf` once it's
