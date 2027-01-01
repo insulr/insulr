@@ -21,6 +21,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use insulr_core::child::Starts;
+use insulr_core::fds::AGAIN;
 use insulr_core::signals::{self, Signal};
 use tracing::{debug, info, warn};
 
@@ -48,6 +49,8 @@ pub struct XDisplay {
     /// connects.
     watches: RefCell<Vec<(usize, Token)>>,
     running: Cell<Option<(u32, Instant)>>,
+    /// The last try at starting satellite failed, which the log has said.
+    failing: Cell<bool>,
 }
 
 thread_local! {
@@ -151,6 +154,7 @@ impl XDisplay {
                         wayland: wayland.to_string(),
                         watches: RefCell::default(),
                         running: Cell::new(None),
+                        failing: Cell::new(false),
                     });
                     info!("X display :{number} for X11 programs, served by {} once one connects", satellite.display());
                     display.arm();
@@ -195,6 +199,7 @@ impl XDisplay {
         match self.spawn() {
             Ok(pid) => {
                 info!("xwayland-satellite serves :{} as pid {pid}", self.number);
+                self.failing.set(false);
                 self.running.set(Some((pid, Instant::now())));
                 let weak = Rc::downgrade(self);
                 reactor::current().child(pid, move |status| {
@@ -208,9 +213,19 @@ impl XDisplay {
                 });
             }
             Err(e) => {
-                warn!("starting xwayland-satellite failed: {e}");
+                if !self.failing.replace(true) {
+                    warn!("starting xwayland-satellite failed: {e}");
+                }
                 self.let_go();
-                self.arm();
+                // Not at once: a program that couldn't be let go, as no
+                // more files can be opened, still waits, and the watch that
+                // called this hasn't gone yet.
+                let weak = Rc::downgrade(self);
+                reactor::current().after(AGAIN, move || {
+                    if let Some(display) = weak.upgrade() {
+                        display.arm();
+                    }
+                });
             }
         }
     }
@@ -264,5 +279,51 @@ impl Drop for XDisplay {
         }
         let _ = std::fs::remove_file(&self.path);
         let _ = std::fs::remove_file(&self.lock);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::os::unix::net::UnixStream;
+
+    use super::*;
+
+    // The satellite ends at once, so what connects is let go whether it's
+    // there or not, as long as the display still looks.
+    #[test]
+    fn a_display_outlasts_a_satellite_that_doesnt_start() {
+        let dir = std::env::temp_dir().join(format!("insulr-satellite-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let (satellite, away) = (dir.join("satellite"), dir.join("away"));
+        // Another process writes it: one that another test starts meanwhile
+        // holds what this one has open for writing, which can't be run.
+        let write = "echo '#!/bin/sh' > \"$0\" && chmod +x \"$0\"";
+        assert!(Command::new("sh").args(["-c", write]).arg(&satellite).status().unwrap().success());
+        let display = XDisplay::open(&satellite, "none").unwrap();
+        let let_go = |mut program: UnixStream| {
+            program.set_nonblocking(true).unwrap();
+            let until = Instant::now() + Duration::from_secs(10);
+            while program.read(&mut [0]).is_err() {
+                assert!(Instant::now() < until, "nothing came of the connection");
+                reactor::current().turn(Some(Duration::from_millis(20)));
+            }
+        };
+        let name = SocketAddr::from_abstract_name(display.path.as_os_str().as_encoded_bytes()).unwrap();
+        let by_path = || UnixStream::connect(&display.path).unwrap();
+        let by_name = || UnixStream::connect_addr(&name).unwrap();
+        std::fs::rename(&satellite, &away).unwrap();
+        // Each twice in a row, as the one that connected is the one whose
+        // watch has to be made again.
+        for _ in 0..2 {
+            let_go(by_path());
+        }
+        for _ in 0..2 {
+            let_go(by_name());
+        }
+        std::fs::rename(&away, &satellite).unwrap();
+        let_go(by_path());
+        let_go(by_name());
+        drop(display);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
