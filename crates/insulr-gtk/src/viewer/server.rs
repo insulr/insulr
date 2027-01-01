@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use gtk::glib;
+use insulr_core::fds;
 
 /// The longest request head the server reads.
 const HEAD_LIMIT: u64 = 16 << 10;
@@ -64,7 +65,7 @@ fn start() -> Result<Arc<Server>, String> {
         .spawn(move || {
             // Cloned for each connection whose request is waited for.
             let waiting = Arc::new(());
-            for stream in listener.incoming().flatten() {
+            for stream in fds::connections(listener.incoming()) {
                 if Arc::strong_count(&waiting) > MOST_WAITING {
                     continue;
                 }

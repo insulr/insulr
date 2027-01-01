@@ -150,18 +150,9 @@ impl Server {
         });
 
         let weak = Rc::downgrade(&server);
-        let accept = reactor.watch(listener, move |listener| {
+        let accept = reactor.listen(listener, "a client", move |stream| {
             let Some(server) = weak.upgrade() else { return false };
-            loop {
-                match listener.accept() {
-                    Ok(Some(stream)) => server.insert_client(stream, None),
-                    Ok(None) => break,
-                    Err(e) => {
-                        warn!("accepting a client failed: {e}");
-                        break;
-                    }
-                }
-            }
+            server.insert_client(stream, None);
             true
         });
 
@@ -291,18 +282,9 @@ impl Server {
         let weak = Rc::downgrade(self);
         let joined = adopted.clone();
         let reactor = reactor::current();
-        let accept = reactor.watch(socket, move |socket| {
+        let accept = reactor.listen(socket, "a sandboxed client", move |stream| {
             let Some(server) = weak.upgrade() else { return false };
-            loop {
-                match socket.accept() {
-                    Ok((stream, _)) => server.insert_sandboxed(stream, &sandbox, view, joined.clone()),
-                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => break,
-                    Err(e) => {
-                        warn!("accepting a sandboxed client failed: {e}");
-                        break;
-                    }
-                }
-            }
+            server.insert_sandboxed(stream, &sandbox, view, joined.clone());
             server.after();
             true
         });

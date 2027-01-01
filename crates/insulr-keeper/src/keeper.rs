@@ -125,18 +125,9 @@ pub fn run(viewer: OwnedFd) -> std::io::Result<()> {
     });
     let reactor = reactor::current();
     let weak = Rc::downgrade(&keeper);
-    reactor.watch(listener, move |listener| {
+    reactor.listen(listener, "a viewer", move |stream| {
         let Some(keeper) = weak.upgrade() else { return false };
-        loop {
-            match listener.accept() {
-                Ok((stream, _)) => keeper.accept(stream.into()),
-                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => break,
-                Err(e) => {
-                    warn!("accepting a viewer failed: {e}");
-                    break;
-                }
-            }
-        }
+        keeper.accept(stream.into());
         true
     });
     let weak = Rc::downgrade(&keeper);

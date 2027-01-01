@@ -146,16 +146,14 @@ fn listen() -> io::Result<PathBuf> {
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
     listener.set_nonblocking(true)?;
     let you = rustix::process::geteuid().as_raw();
-    unix_fd_add_local(listener.as_raw_fd(), IOCondition::IN, move |_, _| {
-        while let Ok((socket, _)) = listener.accept() {
-            if fds::peer(&socket).is_ok_and(|peer| peer.uid == you)
-                && let Err(e) = admit(socket)
-            {
-                eprintln!("insulr: can't share what's typed in a terminal: {e}");
-            }
+    insulr_compositor::listen(listener, "a terminal's attach", move |socket| {
+        if fds::peer(&socket).is_ok_and(|peer| peer.uid == you)
+            && let Err(e) = admit(socket)
+        {
+            eprintln!("insulr: can't share what's typed in a terminal: {e}");
         }
-        ControlFlow::Continue
-    });
+        true
+    })?;
     Ok(path)
 }
 

@@ -63,6 +63,6 @@ pub use files::{FileMap, Mapped};
 pub use host::blurs;
 pub use insulr_keeper::{LOG_FILTER, Sandbox};
 pub use link::Unattached;
-pub use listener::Listener;
+pub use listener::{Listener, listen};
 pub use scope::{Namer, start_in_scopes};
 pub use view::{AppView, WindowInfo};

@@ -18,8 +18,9 @@ use gtk::glib;
 use insulr_core::child::Starts;
 use insulr_core::{apps, fds, wrapped};
 use insulr_keeper::proto::{Call, Event, Reply, Request, ViewId};
+use insulr_keeper::reactor::{self, Reactor};
 use insulr_keeper::wire::{self, Create, Hello, Inbox, Outbox, ToKeeper, ToViewer};
-use insulr_keeper::{Options, Server, reactor};
+use insulr_keeper::{Options, Server};
 use rustix::event::PollFlags;
 use rustix::io::ioctl_fionbio;
 use rustix::net::{Shutdown, shutdown};
@@ -91,15 +92,16 @@ thread_local! {
 
 /// Has GLib's main loop run the thread's reactor when something waits
 /// there, from now on.
-fn drive() {
-    if DRIVEN.replace(true) {
-        return;
+pub fn drive() -> std::io::Result<Rc<Reactor>> {
+    let reactor = reactor::start()?;
+    if !DRIVEN.replace(true) {
+        let driven = reactor.clone();
+        glib_unix::unix_fd_add_local(reactor.fd(), glib::IOCondition::IN, move |_, _| {
+            driven.turn(Some(Duration::ZERO));
+            glib::ControlFlow::Continue
+        });
     }
-    let reactor = reactor::current();
-    glib_unix::unix_fd_add_local(reactor.fd(), glib::IOCondition::IN, move |_, _| {
-        reactor.turn(Some(Duration::ZERO));
-        glib::ControlFlow::Continue
-    });
+    Ok(reactor)
 }
 
 /// The link `weak` holds, while it's there and its compositor hasn't
@@ -114,8 +116,7 @@ impl Link {
     pub fn local(mut options: Options) -> std::io::Result<Rc<Link>> {
         options.output.get_or_insert_with(|| apps::output(&insulr_core::terminals::new_id()));
         let server = Server::new(options)?;
-        // It has made the reactor, which it couldn't with no files left.
-        drive();
+        drive()?;
         Ok(Rc::new(Link { backend: Backend::Local(server), store: RefCell::default(), file_map: RefCell::new(None) }))
     }
 

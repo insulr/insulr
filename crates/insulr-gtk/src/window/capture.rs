@@ -39,6 +39,7 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use gtk::{graphene, gsk};
+use insulr_core::fds;
 use vte::prelude::TerminalExt;
 use webkit::prelude::WebViewExt;
 
@@ -109,7 +110,7 @@ pub fn start() {
     }
     let (commands, received) = async_channel::unbounded::<Command>();
     std::thread::spawn(move || {
-        for stream in listener.incoming().flatten() {
+        for stream in fds::connections(listener.incoming()) {
             let commands = commands.clone();
             std::thread::spawn(move || {
                 let Ok(mut out) = stream.try_clone() else { return };

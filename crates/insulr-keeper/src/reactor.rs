@@ -12,12 +12,15 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::io;
 use std::os::fd::{AsFd, AsRawFd, OwnedFd, RawFd};
+use std::os::unix::net::{UnixListener, UnixStream};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+use insulr_core::fds::AGAIN;
 use rustix::event::{Timespec, epoll};
 use rustix::process::{Pid, PidfdFlags, WaitOptions, pidfd_open, waitpid};
 use rustix::time::{Itimerspec, TimerfdClockId, TimerfdFlags, TimerfdTimerFlags, timerfd_create, timerfd_settime};
+use smithay::reexports::wayland_server::ListeningSocket;
 use tracing::warn;
 
 /// Names what was added, to take it away again.
@@ -37,6 +40,24 @@ struct Timer {
     /// How long after that it's due again.
     every: Option<Duration>,
     callback: Callback,
+}
+
+/// A socket that programs connect to, which doesn't block.
+pub trait Listens: AsFd + 'static {
+    /// The next connection, or `WouldBlock` when none waits.
+    fn connection(&self) -> io::Result<UnixStream>;
+}
+
+impl Listens for UnixListener {
+    fn connection(&self) -> io::Result<UnixStream> {
+        self.accept().map(|(stream, _)| stream)
+    }
+}
+
+impl Listens for ListeningSocket {
+    fn connection(&self) -> io::Result<UnixStream> {
+        self.accept()?.ok_or_else(|| io::ErrorKind::WouldBlock.into())
+    }
 }
 
 /// What the timers' descriptor is known by, which is no source's.
@@ -109,6 +130,63 @@ impl Reactor {
     /// until the watch is removed.
     pub fn watch<T: AsFd + 'static>(&self, watched: T, f: impl FnMut(&T) -> bool + 'static) -> Token {
         self.insert(watched, epoll::EventFlags::IN, f)
+    }
+
+    /// Calls `f` with each connection to `listener`, until it returns false.
+    /// `who` connects, for the log. While one can't be accepted, which the
+    /// log says once, it's tried again every [`AGAIN`].
+    pub fn listen(
+        self: &Rc<Self>,
+        listener: impl Listens,
+        who: &'static str,
+        mut f: impl FnMut(UnixStream) -> bool + 'static,
+    ) -> Token {
+        let reactor = Rc::downgrade(self);
+        // The one `watch` gives it.
+        let token = self.next.get();
+        let mut failing = false;
+        self.watch(listener, move |listener| {
+            loop {
+                match listener.connection() {
+                    Ok(stream) => {
+                        failing = false;
+                        if !f(stream) {
+                            return false;
+                        }
+                    }
+                    Err(e) if e.kind() == io::ErrorKind::WouldBlock => return true,
+                    Err(e) => {
+                        if !std::mem::replace(&mut failing, true) {
+                            warn!("accepting {who} failed: {e}");
+                        }
+                        if let Some(reactor) = reactor.upgrade() {
+                            reactor.rest(token);
+                        }
+                        return true;
+                    }
+                }
+            }
+        })
+    }
+
+    /// Leaves what `token` watches alone for [`AGAIN`].
+    fn rest(self: &Rc<Self>, token: Token) {
+        self.wait_for(token, epoll::EventFlags::empty());
+        let reactor = Rc::downgrade(self);
+        self.after(AGAIN, move || {
+            if let Some(reactor) = reactor.upgrade() {
+                reactor.wait_for(token, epoll::EventFlags::IN);
+            }
+        });
+    }
+
+    /// Changes what of `token` is waited for, if it's still watched.
+    fn wait_for(&self, token: Token, events: epoll::EventFlags) {
+        if let Some(source) = self.sources.borrow().get(&token)
+            && let Err(e) = epoll::modify(&self.epoll, &source.watched, epoll::EventData::new_u64(token), events)
+        {
+            warn!("can't wait on descriptor {}: {e}", source.watched.as_fd().as_raw_fd());
+        }
     }
 
     /// Calls `f` each time `fd` can be written, has hung up or failed,
@@ -284,6 +362,63 @@ mod tests {
             reactor.turn(Some(Duration::ZERO));
         }
         assert_eq!(seen.get(), 2);
+    }
+
+    // In a process of its own, whose limit on open files it changes.
+    #[test]
+    fn a_connection_waits_while_no_more_files_can_be_opened() {
+        use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
+        if std::env::var_os("INSULR_TEST_FILES").is_none() {
+            let mut own = std::process::Command::new(std::env::current_exe().unwrap());
+            own.args(["reactor::tests::a_connection_waits_while_no_more_files_can_be_opened", "--exact"]);
+            assert!(own.env("INSULR_TEST_FILES", "1").status().unwrap().success());
+            return;
+        }
+        let path = std::env::temp_dir().join(format!("insulr-accept-{}", std::process::id()));
+        let listener = UnixListener::bind(&path).unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let reactor = Rc::new(Reactor::new().unwrap());
+        let taken = Rc::new(RefCell::new(Vec::new()));
+        let takes = taken.clone();
+        let token = reactor.listen(listener, "a test", move |stream| {
+            takes.borrow_mut().push(stream);
+            true
+        });
+        let turns = |reactor: &Rc<Reactor>| {
+            let until = Instant::now() + AGAIN * 7 / 2;
+            let mut ran = 0;
+            while let Some(left) = until.checked_duration_since(Instant::now()) {
+                ran += reactor.turn(Some(left));
+            }
+            ran
+        };
+        let was = getrlimit(Resource::Nofile);
+        let full = || {
+            let next = std::fs::File::open("/dev/null").unwrap().as_raw_fd() as u64;
+            setrlimit(Resource::Nofile, Rlimit { current: Some(next), ..was }).unwrap();
+        };
+        let waits = UnixStream::connect(&path).unwrap();
+        full();
+        // At once, and then after each of three rests.
+        let ran = turns(&reactor);
+        assert!((2..=7).contains(&ran), "{ran}");
+        assert!(taken.borrow().is_empty());
+        setrlimit(Resource::Nofile, was).unwrap();
+        turns(&reactor);
+        assert_eq!(taken.borrow().len(), 1);
+        let next = UnixStream::connect(&path).unwrap();
+        reactor.turn(Some(Duration::from_secs(5)));
+        assert_eq!(taken.borrow().len(), 2);
+        // Removed while it rests, it stays so.
+        let late = UnixStream::connect(&path).unwrap();
+        full();
+        reactor.turn(Some(Duration::from_secs(5)));
+        reactor.remove(token);
+        setrlimit(Resource::Nofile, was).unwrap();
+        assert_eq!(turns(&reactor), 1);
+        assert_eq!(taken.borrow().len(), 2);
+        drop((waits, next, late));
+        std::fs::remove_file(&path).unwrap();
     }
 
     #[test]

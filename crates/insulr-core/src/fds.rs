@@ -6,6 +6,26 @@ use std::time::Duration;
 
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 
+/// How long a connection that couldn't be accepted waits before that's
+/// tried again. The process can open no more files, most likely, and as the
+/// connection stays in the listener's queue, trying at once would never end.
+pub const AGAIN: Duration = Duration::from_millis(100);
+
+/// The connections of `incoming`, a listener's, for a thread that waits for
+/// them, until the listener is shut down. One that can't be accepted is
+/// tried again after a while.
+pub fn connections<S>(incoming: impl Iterator<Item = io::Result<S>>) -> impl Iterator<Item = S> {
+    let taken = incoming.map_while(|stream| match stream {
+        Ok(stream) => Some(Some(stream)),
+        Err(e) if e.kind() == io::ErrorKind::InvalidInput => None,
+        Err(_) => {
+            std::thread::sleep(AGAIN);
+            Some(None)
+        }
+    });
+    taken.flatten()
+}
+
 /// Waits until one of `flags` is so of `fd`, or it has failed or been hung
 /// up on, for no longer than `within`. False when none was in time.
 pub fn wait_for(fd: &impl AsFd, flags: PollFlags, within: Option<Duration>) -> io::Result<bool> {
@@ -108,5 +128,15 @@ mod tests {
         let uid = rustix::process::geteuid().as_raw();
         assert_eq!(peer(&ours).unwrap(), Peer { pid: Some(std::process::id()), uid });
         assert!(peer(&std::fs::File::open("/dev/null").unwrap()).is_err());
+    }
+
+    // It ends when the listener is shut down, and at nothing else.
+    #[test]
+    fn connections_outlast_an_error() {
+        let failed = |errno| Err(io::Error::from_raw_os_error(errno));
+        let incoming = [Ok(1), failed(libc::EMFILE), Ok(2), failed(libc::EINVAL), Ok(3)];
+        let from = std::time::Instant::now();
+        assert_eq!(connections(incoming.into_iter()).collect::<Vec<_>>(), [1, 2]);
+        assert!(from.elapsed() >= AGAIN);
     }
 }
