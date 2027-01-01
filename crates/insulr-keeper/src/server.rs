@@ -407,9 +407,12 @@ impl Server {
         let Some(reads) = crate::scene::reads_of(&buffer) else { return };
         tracing::trace!("a buffer goes back once the GPU has read it");
         let weak = Rc::downgrade(self);
-        let mut held = Some(buffer);
+        // The compositor can go first, and the buffer needs the GPU to go
+        // back (see `State::gpu`).
+        let gpu = self.state.borrow().gpu.clone();
+        let mut held = Some((buffer, gpu));
         reactor::current().watch(reads, move |_| {
-            if let (Some(server), Some(buffer)) = (weak.upgrade(), held.take()) {
+            if let (Some(server), Some((buffer, _gpu))) = (weak.upgrade(), held.take()) {
                 // Another of its planes may still be read.
                 server.retire(buffer);
                 if let Ok(mut display) = server.display.try_borrow_mut() {

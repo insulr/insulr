@@ -448,6 +448,10 @@ pub struct State {
     /// `viewer_gone`).
     suspended: bool,
     start: Instant,
+    /// The GPU whose timelines clients sync with. A buffer going back to
+    /// its client signals its release point there, and keeps no hold on it,
+    /// so it's the last field: it closes after all that has buffers.
+    pub(crate) gpu: Option<DrmDeviceFd>,
 }
 
 /// Gives `seat` a keyboard with the layout `config` names, or with a US one
@@ -595,6 +599,7 @@ impl State {
             carried: HashMap::new(),
             suspended: false,
             start: Instant::now(),
+            gpu: None,
         };
         if let Some(map) = keymap {
             state.set_keymap(map);
@@ -692,7 +697,8 @@ impl State {
         let node = node.map(|fd| DrmDeviceFd::new(fd.into()));
         match node.filter(supports_syncobj_eventfd) {
             Some(node) if self.dmabuf_global.is_some() => {
-                self.syncobj_state = Some(DrmSyncobjState::new::<State>(&self.dh, node));
+                self.syncobj_state = Some(DrmSyncobjState::new::<State>(&self.dh, node.clone()));
+                self.gpu = Some(node);
                 info!("linux-drm-syncobj on device {device:#x}");
             }
             _ => debug!("no linux-drm-syncobj: the device has no timeline syncobjs"),
