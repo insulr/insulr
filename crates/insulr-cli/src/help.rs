@@ -160,16 +160,20 @@ Where, for every kind:
   --workspace NAME   In workspace NAME, in a new tab there when it isn't
                      this pane's
 
-With none of them, it opens beside this pane, to its right. insulr open
-KIND --help says what else each kind takes.
+With none of them, it opens beside this pane, to its right. In a tab that
+scrolls sideways, as new ones do, a split to the right or left is a column
+of its own beside the pane's, which may be out of sight or push others
+there, and one down or up takes half of the pane. In a tab whose arrangement
+places its panes (insulr tab arrange), that picks the place, whatever SIDE
+says. insulr open KIND --help says what else each kind takes.
 
 The new pane takes the focus when a person types the command at a
 terminal's prompt. Run by a program, such as an agent, or while an agent in
 that terminal is working, it leaves the focus where it is: a tab it opens
 isn't shown, and a pane it stacks goes behind. A page opened beside a pane
 leaves the focus either way, and insulr open editor --wait takes it either
-way. --focus and --no-focus say which, whatever runs it. A new window takes
-the focus regardless.
+way. --focus and --no-focus say which, whatever runs it. A new window and a
+peek take the focus regardless.
 
 --label KEY=VALUE gives the pane a label, for programs to find it by in
 insulr pane list --json (see insulr pane label --help).
@@ -177,7 +181,8 @@ insulr pane list --json (see insulr pane label --help).
 Each prints the new pane's number, which --pane takes, and a terminal its
 id, which --pane takes too. With --json each prints {\"pane\": N,
 \"terminal\": ID}, the terminal's id or null, and so does --reuse, for the
-pane it shows the page or the file in.
+pane it shows the page or the file in. Without --json, --reuse prints
+nothing, even when it opens a pane.
 
 Examples:
   insulr open terminal --split down -- npm run dev
@@ -188,6 +193,13 @@ Examples:
 pub const OPEN_TERMINAL: &str = "\
 Prints the new terminal's id, which --pane takes. The pane closes when
 COMMAND ends well. One that fails stays open and says how it ended.
+
+COMMAND gets the workspace's environment and not this shell's, so what was
+exported or activated here isn't there. With --wait too, what it prints
+shows in its pane alone, and once it has ended insulr terminal read can't
+read it. insulr pane screenshot shows it while a failed one's pane is open.
+To have the output, open a shell and run the command in it with insulr
+terminal send --wait. That shell has the workspace's environment too.
 
 Given to insulr with no command name, these options and a command open one
 in a new tab, as insulr -t NAME -- COMMAND does.
@@ -220,6 +232,11 @@ Examples:
   insulr open browser --reuse=4 --replace :5173/login";
 
 pub const OPEN_VIEWER: &str = "\
+Markdown shows as GitHub renders it, with Mermaid diagrams and math, CSV and
+TSV files as tables, and code with its colors. Images, video, audio, and
+PDFs show too, and a directory as its files with its README. A file that
+changes is shown again by itself.
+
 With --reuse, it shows in a viewer of this tab that can show it, and else in
 a new one beside this pane. Run outside a pane, that's a new tab of the
 window used last.
@@ -244,10 +261,15 @@ pub const OPEN_APP: &str = "\
 Without a command, the pane opens on its launcher. It prints the pane's
 number.
 
+A program started in one of Insulr's terminals as any other is, with no
+insulr open app, shows its windows in panes too, unless the profile's
+preferences turn that off. One that only uses X11 opens on the desktop then.
+insulr open app shows it in a pane, where xwayland-satellite is installed.
+
 With --here, insulr turns into COMMAND in this terminal: it gets this
 environment, prints here and stops at Ctrl+C, and each window it opens shows
 in a pane. It exits with 127 when COMMAND can't be run, and otherwise as
-COMMAND does.
+COMMAND does. A program that only uses X11 fails to start with it.
 
 With --connection, COMMAND runs on the machine that connection reaches, as
 insulr connection list names it, and its windows show in the pane here.
@@ -264,7 +286,11 @@ Examples:
 pub const PANES: &str = "\
 A line each: its number, terminal, kind, workspace, tab, agent's state and
 title. insulr terminal list lists the terminals kept running, which includes
-those no window shows.";
+those no window shows.
+
+With --json, visible is true for every pane of the tab shown that no other
+covers, also for one in a column scrolled out of sight. x, y, width, and
+height are shares of the whole tab, with the columns out of sight.";
 
 pub const TERMINALS: &str = "\
 A line each: its id, its process, attached (N) with how
@@ -282,7 +308,8 @@ is on the alternate screen, as full-screen ones are.
 Exit status:
   0  It printed it
   1  An error
-  3  The terminal isn't there
+  3  The terminal isn't there, or has ended, though its pane may still show
+     what it printed
   With --follow, the program's own once it ends, or 128 and the signal's
   number, as with wait --exit
 
@@ -303,17 +330,20 @@ pub const SEND: &str = "\
 A line break in the text, or \\n, is Enter.
 
 With --wait, the text is a command line for the shell at its prompt, which
-it waits for, and then prints what the command printed. A \\n written out
-stays as it is there, but at the end. The shell has to mark its prompt, as
-Insulr's shell integration does. With --when-idle too,
-it's for the agent there, and it waits for the agent to end the turn it
-starts, then prints the agent's state as JSON.
+it waits for, and then prints what the command printed. That's no more than
+the last 10,000 lines or so, and it doesn't say that it left some out. A \\n
+written out stays as it is there, but at the end. The shell has to mark its
+prompt, as Insulr's shell integration does. With --when-idle too, it's for
+the agent there, and it waits for the agent to end the turn it starts, then
+prints the agent's state as JSON.
 
 Exit status:
     0  It was sent
     1  An error
     3  The terminal isn't there, or has ended
-    4  With --when-idle, the agent waits on a person
+    4  With --when-idle, the agent waited on a person until the time ran
+       out, and nothing was typed. With --wait too, it may instead have
+       stopped to ask one in the turn this started
     5  With --when-idle, no agent runs there: its shell is at its prompt
     6  With --when-idle, the agent didn't say it was working on it
     8  With --wait, there's no shell at its prompt to run it: an agent runs
@@ -427,10 +457,19 @@ insulr terminal kill ends a terminal no window shows.
 --opened-by PANE closes every pane opened from PANE's terminal, by insulr
 open or by a program started there, and asks once for them all. Without
 PANE, it's this pane's terminal. It leaves open the panes the person has
-typed or clicked in since they opened, or since that terminal last named
-them with --pane, and says which; --all closes those too. With none of them
-open, it says so and exits with 0. insulr pane list --json gives the
-terminal that opened each pane as opened_by.
+typed or clicked in since they opened, and says which; --all closes those
+too. With none of them open, it says so and exits with 0. insulr pane list
+--json gives the terminal that opened each pane as opened_by.
+
+It no longer leaves such a pane open once PANE's terminal has named it in an
+insulr pane or insulr tab command, even one that only prints, that failed, or
+that the person said no to, or in insulr terminal paste. With --yes, it then
+closes the pane without asking. Lists, screenshots, and the other insulr
+terminal commands don't count.
+
+Without --opened-by, a pane closes whether or not the person has used it, and
+asks only while a command or a program, such as an editor, runs there. A
+shell at its prompt, a viewer, and a browser close at once.
 
 Examples:
   insulr pane close --pane 4
@@ -451,7 +490,12 @@ pub const REQUEST_ACCESS: &str = "\
 It works from a terminal of Insulr's, on its workspace's panes. Insulr asks
 the person in the pane's window, and only they can answer. Once they allow
 it, every agent in the workspace's terminals can use the pane, until they
-turn off Let Agents Use This Pane in its menu.
+turn off Let Agents Use This Pane in its menu. insulr pane list --json has
+\"agents\": true for a pane they can use, and no agents for one they can't.
+
+Asked again while the question is up, it waits for the answer to that one.
+Once the person has said no, it asks anew, with --timeout 0 too. Closing the
+pane takes the question down.
 
 Exit codes:
   0  allowed, now or before
@@ -462,7 +506,8 @@ pub const PANE_SCREENSHOT: &str = "\
 Panes show as the window draws them. It works from a terminal of Insulr's,
 on its workspace's panes. A browser or application pane needs the person's
 leave first (insulr pane request-access). A pane that isn't drawn, as one
-behind another in a stack or in a tab not shown, is an error without --show.
+behind another in a stack or in a tab not shown, is an error without --show,
+which gives the pane the focus.
 
 Examples:
   insulr pane screenshot
@@ -471,7 +516,8 @@ Examples:
 pub const TAB_SCREENSHOT: &str = "\
 The tab shows as the window draws it. Browser and application panes that
 don't let agents in are blank, with their titles. It works from a terminal
-of Insulr's, on its workspace's tabs.";
+of Insulr's, on its workspace's tabs. With --show, the tab takes the focus,
+whatever runs this.";
 
 pub const LABEL: &str = "\
 Labels are for programs that open panes to mark them, and find them again in
@@ -504,10 +550,16 @@ Where:
   stack PANE                In front of PANE, in its stack
   swap PANE                 Where PANE is, and PANE where it was
 
+The pane that moves takes the focus, whatever runs this.
+
 In a tab whose arrangement places its panes, right, down, left and up turn
 the tab manual, unless they take the pane out of a stack you made.
 
 insulr tab move moves a pane's whole tab to another window.";
+
+pub const CHANGE: &str = "The new pane takes the focus, whatever runs this.";
+
+pub const TAB_MOVE: &str = "The tab takes the focus with it, whatever runs this.";
 
 pub const ARRANGE: &str = "\
 The arrangements:
@@ -580,7 +632,23 @@ shells, or any source's title.";
 
 pub const LAYOUT: &str = "\
 A layout is a file in ~/.config/insulr/layouts/, NAME.toml, which describes
-tabs and the panes in them.";
+tabs and the panes in them. insulr layout save writes one from a tab. This
+one is a dev server with its page beside it:
+
+  [[tab]]
+  name = \"dev\"
+
+  [[tab.pane]]
+  command = [\"npm\", \"run\", \"dev\"]
+
+  [[tab.pane]]
+  split = \"right\"
+  kind = \"browser\"
+  url = \":5173\"
+
+A pane splits the one before it, or with of = 1, the tab's first. With
+type_in in place of command, the command is typed into a shell, which stays
+once it ends.";
 
 pub const ACTION: &str = "\
 insulr action run does an action in the window used last, or with --pane in
@@ -611,6 +679,15 @@ Only the workspace's own browser panes are looked at, and only those the
 person has let agents use, from the pane's menu or in Preferences. insulr
 pane request-access asks them to.
 
+snapshot prints a line for each thing, such as - button \"Save\" [ref=e3], and
+click and fill take its ref. Refs are those of the last snapshot, so take
+another once the page has changed. eval prints what the script gives back as
+JSON, and console what the page logged since agents were let in.
+
+fill also picks an option of a dropdown, by its text. It doesn't press Enter
+or send a form, so click the form's button. read leaves out what's in the
+fields, which snapshot shows.
+
 Experimental: this may change or go in any release, and the release notes
 say when.
 
@@ -622,7 +699,29 @@ Examples:
 
 pub const AGENT_STATE: &str = "\
 It always exits with 0 at once, and does nothing away from Insulr's
-terminals, so a hook can run it every time.
+terminals, so a hook can run it every time. It does so for a STATE or KIND
+it doesn't know too: agent in insulr pane list --json has what arrived.
+working never sends the person a notification, blocked does, and done and
+error do while the pane is out of sight. In the pane the person is in, done
+shows as idle at once, with its message. So this tests --message-field, and
+agent has the message a second later:
+
+  echo '{\"answer\": \"Test\"}' | insulr agent state done --message-field answer
+
+Have hooks run it with:
+
+  working        When a prompt arrives, and before a tool runs
+  blocked        When the agent waits for permission or an answer
+  done           When a turn ends
+  error          When a turn fails
+  clear          When the session ends
+
+Insulr keeps the name --app gave until clear, so only working needs it.
+
+Where insulr isn't installed, as on another machine, a hook can write what
+Insulr reads to its terminal instead:
+
+  printf '\\033]7501;state=done:app=NAME\\033\\\\' > /dev/tty
 
 Examples:
   insulr agent state working --app codex
@@ -748,6 +847,7 @@ pub fn events() -> StyledStr {
         line.push_str(&format!(" {kind},"));
     }
     lines.push(line.trim_end_matches(',').to_string());
+    lines.push("\nAn event's tab is the tab's id in insulr tab list --json.".into());
     styled(&format!(
         "{}\n\nExamples:\n  insulr event list --follow --json\n  insulr event list --kind terminal.exited\n  insulr event list --follow --workspace app1 --where status!=0",
         lines.join("\n")

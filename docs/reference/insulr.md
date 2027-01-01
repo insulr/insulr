@@ -24,7 +24,7 @@ A long option takes its value after a space or `=`. `--reuse=PANE` and `--xdg-op
 | `--pane PANE` | acts on that pane. Without it, a command acts on the pane it's run in |
 | `--json` | prints JSON, for scripts |
 | `-y`, `--yes` | answers yes to what Insulr would ask, even when that ends what's running |
-| `--timeout DURATION` | how long to wait |
+| `--timeout DURATION` | how long to wait. `insulr terminal wait` and `insulr event wait` have no limit without it |
 | `--host NAME` | asks [another machine's insulrd](#on-another-machine) |
 | `-h`, `--help` | prints the command's help |
 
@@ -120,7 +120,7 @@ One of these says where, for every kind. Without one, the pane opens to the righ
 
 | Where | What it does |
 |---|---|
-| `--split SIDE` | on that side of the pane: `right`, `down`, `left`, `up`, or `auto` for its longer side. In a tab that [arranges its panes](/guide/tabs), the arrangement picks the place |
+| `--split SIDE` | on that side of the pane: `right`, `down`, `left`, `up`, or `auto` for its longer side. In a tab that [scrolls sideways](/guide/tabs#tabs-that-scroll-sideways), `right` and `left` make a column beside the pane's, which may be out of sight or push others there, and `down` and `up` take half of the pane. In a tab that [arranges its panes](/guide/tabs), the arrangement picks the place |
 | `--stack` | in front of the pane, in a stack |
 | `--tab` | in a new tab |
 | `--child-tab` | in a new tab under the pane's tab |
@@ -152,6 +152,8 @@ A new pane takes the focus when you run `insulr open` at a prompt, in a script o
 | `open editor --wait` | takes it, unless `--no-focus` is given |
 | `--window`, `--peek` | take it |
 
+`insulr pane move`, `pane change-to`, `tab move`, `pane screenshot --show`, and `tab screenshot --show` move the focus there too, whatever runs them.
+
 ### `insulr open terminal`
 
 ```sh
@@ -166,6 +168,8 @@ insulr [OPTIONS] [-- COMMAND...]
 | `--wait` | returns once `COMMAND` ends, and exits as it did, or with 1 when you close the pane. The id is printed first. It needs the built-in terminal |
 
 The pane closes when the command ends well. One that fails stays open and says how it ended.
+
+`COMMAND` gets the workspace's environment, and not that of the shell you run this in. What it prints shows only in its pane, and [`insulr terminal read`](#insulr-terminal-read) can't read it once the command has ended. [`insulr pane screenshot`](#insulr-pane-screenshot) shows it while the pane of one that failed is open. To have the output, open a shell and run the command there with [`insulr terminal send --wait`](#insulr-terminal-send). That shell has the workspace's environment too.
 
 `insulr` with `--pane`, `--workspace`, `-w`, `-t`, `-e`, `--wait` or `--` and no command name opens a terminal in a new tab. Insulr's desktop entry tells `xdg-terminal-exec` and other programs that open a terminal to use it like this.
 
@@ -218,7 +222,7 @@ insulr open viewer [FILE] [OPTIONS]
 insulr open viewer --reuse[=PANE] FILE
 ```
 
-Opens `FILE`, a file or a directory, or the directory you're in. `--reuse` shows it in a viewer of this tab that can show it, and `--reuse=PANE` in that viewer.
+Opens `FILE`, a file or a directory, or the directory you're in. [Viewers](/panes/viewers#what-it-shows) lists the files it renders. `--reuse` shows it in a viewer of this tab that can show it, and `--reuse=PANE` in that viewer.
 
 ### `insulr open editor`
 
@@ -250,6 +254,8 @@ Runs `COMMAND` in an [application pane](/panes/applications). Without one, the p
 | `--here` | runs `COMMAND` in this terminal, with each window it opens in a pane beside it. It takes `--tab`, `--window` or `--split SIDE`, and no other place, `--workspace` or `--connection` |
 | `--connection NAME` | runs `COMMAND` on the machine that connection reaches, and `-w` is a directory there. Both machines need waypipe |
 | `--env` | prints `export` lines that show every program this shell starts in panes: `eval "$(insulr open app --env)"` |
+
+A program you [start in a terminal](/panes/applications#programs-you-start-in-a-terminal) without this shows its windows in panes too, unless a preference turns that off. One that only uses X11 opens on the desktop then. `insulr open app` shows it in a pane, where [xwayland-satellite](/panes/applications#x11-programs) is installed.
 
 `--here` gives programs Wayland alone, so an X11-only one fails to start.
 
@@ -325,12 +331,12 @@ Prints a line for each pane: its number, its terminal's id, its kind, its worksp
 | `tab`, `tab_title` | its tab's number, counting from 1, and title |
 | `directory` | the directory a viewer shows or a terminal is in, or else the one the pane started in |
 | `focused` | whether it's the active pane of the window in use |
-| `visible` | whether it shows |
+| `visible` | whether its tab shows and no other pane covers it. A column scrolled out of sight counts |
 | `maximized` | whether it's maximized in its tab |
 | `color` | its color's name or `#rrggbb`, or `null` |
 | `labels` | its labels, as an object |
 | `opened_by` | the id of the terminal that opened it, or `null` |
-| `x`, `y`, `width`, `height` | where it is in its tab, as shares of the tab from 0 to 1 |
+| `x`, `y`, `width`, `height` | where it is in its tab, as shares of the whole tab from 0 to 1, with the columns scrolled out of sight |
 | `neighbors` | the number of the pane to its `left`, `right`, `up` and `down`, or `null` |
 
 These are there only when they apply:
@@ -364,10 +370,14 @@ Closes a pane, and [asks you first](#when-insulr-asks-a-person) while it runs so
 |---|---|
 | `--whole` | closes the whole stack the pane is in |
 | `--opened-by [PANE]` | closes every pane that this pane's terminal opened, or `PANE`'s. It takes the id of a terminal that has ended too |
-| `--all` | with `--opened-by`, also closes the panes you've typed or clicked in since. Without it they stay, and a line is printed for each |
+| `--all` | with `--opened-by`, also closes the panes you've typed or clicked in since. Without it they stay, and a line is printed for each. The text below says when they don't |
 | `--yes` | closes without asking, and ends what runs there. What isn't saved in a program is lost |
 
 A script or an agent closes what it opened with `insulr pane close --opened-by --yes`.
+
+`--opened-by` no longer leaves a pane you've used open once the terminal that opened it has named it in an `insulr pane` or `insulr tab` command, even one that only prints, that failed, or that you said no to, or in `insulr terminal paste`. With `--yes`, it then closes the pane without asking. Lists, screenshots, and the other `insulr terminal` commands don't count.
+
+Without `--opened-by`, a pane closes whether or not you've used it, and asks only while a command or a program, such as an editor, runs there. A shell at its prompt, a viewer, and a browser close at once.
 
 ### `insulr pane label`
 
@@ -426,6 +436,8 @@ insulr pane request-access [--pane PANE] [--timeout DURATION]
 Asks you, in the pane's window, to let agents use a browser or application pane. Only you can answer. It works only in one of Insulr's terminals, for panes of the same workspace. Without `--pane`, it asks for the pane in its tab that agents can't use yet, or else the only one in the workspace.
 
 It exits with 0 once agents may use the pane, 1 when you deny it or the pane closes, and 7 when nobody has answered in 20 seconds or the `--timeout`. `--timeout 0` doesn't wait.
+
+Run again while the question is up, it waits for the same answer. Once you've denied it, it asks anew. `insulr pane list --json` has `agents` as `true` for a pane that agents can use, and leaves it out for one they can't.
 
 ### `insulr pane screenshot`
 
@@ -566,6 +578,8 @@ insulr terminal read [--pane PANE] --follow [--json]
 | `--follow` | prints each line as the program writes it, until the program ends, and exits as it did |
 | `--json` | prints an object with `terminal`, `text` and `revision`, which counts the terminal's output, and `command` with `--last-command`. With `--follow`, one object a line with `terminal`, `line` and `text`, and a last one with `terminal`, `status` and, when a signal stopped it, `signal` |
 
+It exits with 3 when the terminal isn't there or its program has ended, though a pane may still show what that printed.
+
 `--follow` prints a line once the program has gone on to the next one, without colors. It prints nothing while a full-screen program such as an editor runs. When lines come faster than they're read, some are left out, and it says how many on standard error.
 
 ```sh
@@ -587,7 +601,7 @@ insulr terminal send [--pane PANE] --secret VAR
 |---|---|
 | `TEXT...` | types the text, up to 256 KiB. `\n` and `\r` are Enter. A lone `-` reads it from standard input, and text that starts with a dash goes after `--` |
 | `--paste` | pastes the text in place of typing it. `\n` stays as it is |
-| `--wait` | runs the text as one command line at the shell's prompt, prints its output and exits as it did. It waits for the prompt first |
+| `--wait` | runs the text as one command line at the shell's prompt, prints its output and exits as it did. It waits for the prompt first. It prints no more than the last 10,000 lines or so, and doesn't say that it left some out |
 | `--when-idle` | waits until the agent there isn't working and nothing is typed at its prompt, then pastes the text and presses Enter |
 | `--when-idle --wait` | also waits for the agent to end its turn, and prints its state as JSON |
 | `--timeout DURATION` | how long to wait. By default 10 minutes with `--when-idle`, and no limit with `--wait` |
@@ -602,7 +616,7 @@ insulr terminal send [--pane PANE] --secret VAR
 | the command's own | with `--wait`, once the command has ended |
 | 1 | with `--when-idle --wait`, the agent failed or its turn was canceled |
 | 3 | the terminal isn't there, or has ended |
-| 4 | the agent needs you |
+| 4 | with `--when-idle`, the agent needed you until the time ran out, and nothing was typed. With `--wait` too, it may instead have stopped to ask you something in the turn this started |
 | 5 | with `--when-idle`, the shell is at its prompt, as no agent runs there, and nothing was typed. With `--wait` too, the agent may have ended before its turn did |
 | 6 | with `--when-idle`, the text was sent, and the agent didn't say it was working on it |
 | 8 | with `--wait`, an agent runs there or the shell doesn't mark its prompt, and nothing was typed |
@@ -715,10 +729,10 @@ These read and use a built-in browser pane that [lets agents in](/automation/age
 
 | Command | What it does |
 |---|---|
-| `insulr browser read` | prints the page's address, title, selected text and text, up to 200,000 bytes of it |
+| `insulr browser read` | prints the page's address, title, selected text and text, up to 200,000 bytes of it, without what's in the fields |
 | `insulr browser snapshot` | prints the links, buttons, fields, headings and landmarks on the page, a line each, such as `- button "Save" [ref=e3]`. A password field's value is left out. The refs last until the next snapshot |
 | `insulr browser click REF` | clicks what `REF` names |
-| `insulr browser fill REF [TEXT...]` | puts `TEXT` in the field, in place of what's there, or picks the option with that label. Without `TEXT` it empties the field |
+| `insulr browser fill REF [TEXT...]` | puts `TEXT` in the field, in place of what's there, or picks the option with that label. Without `TEXT` it empties the field. It doesn't press Enter or send a form |
 | `insulr browser eval SCRIPT...` | runs JavaScript in the page and prints the result as JSON. It awaits a promise. Statements give what they `return` |
 | `insulr browser screenshot [--full] [FILE]` | saves a PNG of what shows, or with `--full` of the whole page, and prints its path. Without `FILE` it goes in `$XDG_RUNTIME_DIR/insulr/screenshots/` |
 | `insulr browser console [--clear]` | prints what pages logged, their errors and what failed to load, up to 500 lines, since agents were let in. `--clear` forgets them once printed |
@@ -1045,13 +1059,19 @@ insulr agent guide [--skill | --install [--yes]]
 insulr agent state STATE [OPTIONS]
 ```
 
-An [agent's hooks](/automation/agents) run it. Outside Insulr's terminals it does nothing, and it always exits with 0 unless it's written wrong.
+An [agent's hooks](/automation/agents) run it. Outside Insulr's terminals it does nothing, and it exits with 0 unless it's written wrong. It does so for a `STATE` or `KIND` it doesn't know too, so look at `agent` in [`insulr pane list --json`](#insulr-pane-list) for what arrived.
+
+`working` never notifies you, `blocked` does, and `done` and `error` do while the pane is out of sight. In the pane you're in, `done` shows as `idle` at once, with its message. So this tests `--message-field`, and `agent` has the message a second later:
+
+```sh
+echo '{"answer": "Test"}' | insulr agent state done --message-field answer
+```
 
 | Argument or option | What it is |
 |---|---|
 | `STATE` | `working`, `blocked`, `done`, `idle` or `error`, or `clear` to stop saying |
 | `--waiting-for KIND` | with `blocked`: `permission`, `question` or `auth` |
-| `--app NAME` | the agent's name, 1 to 32 letters, digits and `-_.+` |
+| `--app NAME` | the agent's name, 1 to 32 letters, digits and `-_.+`. Insulr keeps it until `clear` |
 | `--title TEXT` | what it's working on, cut to 192 bytes |
 | `--message TEXT` | what it said, cut to 2,048 bytes |
 | `--message-field FIELD` | takes the message from this field of the JSON on standard input, and from `--message` when there's none |

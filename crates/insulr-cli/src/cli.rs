@@ -572,6 +572,7 @@ pub enum PaneCmd {
     #[command(after_help = help::styled(help::RESIZE))]
     Resize(Resize),
     /// Change a pane to another kind, as Change To does
+    #[command(after_help = help::styled(help::CHANGE))]
     ChangeTo(Change),
     /// Connect a connection pane again now, or stop it from trying
     #[command(after_help = help::styled(help::RECONNECT))]
@@ -773,7 +774,7 @@ pub enum TabCmd {
         clear: bool,
     },
     /// Move a tab to another window
-    #[command(override_usage = "insulr tab move [--pane PANE] window [N]")]
+    #[command(override_usage = "insulr tab move [--pane PANE] window [N]", after_help = help::styled(help::TAB_MOVE))]
     Move {
         #[command(flatten)]
         target: TabOf,
@@ -990,7 +991,7 @@ pub struct Wait {
     /// The terminal, by its pane's number or its own id
     #[arg(long, value_name = "PANE", required = true, add = panes())]
     pub pane: String,
-    /// Give up after DURATION
+    /// Give up after DURATION; no limit when left out
     #[arg(long, value_name = "DURATION", value_parser = duration)]
     pub timeout: Option<f64>,
 }
@@ -1514,6 +1515,7 @@ pub enum LayoutCmd {
     /// Build a layout as new tabs, and print the ids of the terminals it
     /// opens
     Apply {
+        /// The layout, as insulr layout list names it
         #[arg(value_name = "NAME", add = layouts())]
         name: String,
         /// Build it in workspace NAME, not this pane's
@@ -1522,6 +1524,7 @@ pub enum LayoutCmd {
     },
     /// Save a tab as a layout
     Save {
+        /// What to call it; a layout that has the name already is replaced
         #[arg(value_name = "NAME")]
         name: String,
         /// Save PANE's tab, not this pane's
@@ -1648,7 +1651,7 @@ pub struct EventWait {
     /// it, so that one that came meanwhile counts
     #[arg(long, value_name = "BOOT:SEQ")]
     pub after: Option<Cursor>,
-    /// Give up after DURATION
+    /// Give up after DURATION; no limit when left out
     #[arg(long, value_name = "DURATION", value_parser = duration)]
     pub timeout: Option<f64>,
 }
