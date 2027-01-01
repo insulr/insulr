@@ -228,7 +228,7 @@ Keep the secret half and its password somewhere safe outside GitHub too. Each re
 | `packaging/arch/insulr-bin` | a release, as [its workflow](#making-a-release) built it |
 | `packaging/arch/insulr-git` | the main branch, built from its source |
 
-Only one of them can be installed at a time. Each directory holds what its AUR repository does, except `.SRCINFO`, which makepkg writes. They share `insulr.install`, through links that `cp -L` copies as a file. None runs the tests, which would take everyone who builds one as long again as the build, so run `make check` in the release's checkout before publishing.
+Only one of them can be installed at a time. Each directory holds what its AUR repository does, except `.SRCINFO`, which makepkg writes. They share `insulr.install` and `LICENSE`, through links that `cp -L` copies as files. `LICENSE` is 0BSD, as Arch asks of a package's own files, and isn't Insulr's license. None runs the tests, which would take everyone who builds one as long again as the build, so run `make check` in the release's checkout before publishing.
 
 A release can't hold its own checksums, so `insulr/PKGBUILD` and `insulr-bin/PKGBUILD` have words in their place, and makepkg refuses to build until they're replaced. Once the workflow has published the release, copy the directory into a clone of the AUR repository, set `pkgver` to the release's version there if it isn't, and have `updpkgsums`, which is in `pacman-contrib`, fetch the tarballs and write their checksums:
 
@@ -241,7 +241,7 @@ namcap PKGBUILD insulr-*.pkg.tar.zst
 makepkg --printsrcinfo > .SRCINFO
 ```
 
-Then commit `PKGBUILD`, `insulr.install`, and `.SRCINFO` there and push, and do the same for `insulr-bin`. `insulr-git` works its version out as it's built and has no checksum to fill in, so it only needs publishing again when its PKGBUILD changes.
+Then commit `PKGBUILD`, `insulr.install`, `LICENSE`, and `.SRCINFO` there and push, and do the same for `insulr-bin`. `insulr-git` works its version out as it's built and has no checksum to fill in, so it only needs publishing again when its PKGBUILD changes.
 
 To try a package without a release, use a directory of its own. makepkg takes a tarball beside the PKGBUILD in place of the one it would download. So does `updpkgsums`, which in the clone you publish from would write your tarball's checksum as the release's. This tries `insulr`, from the checkout's last commit:
 
