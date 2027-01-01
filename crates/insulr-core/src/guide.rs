@@ -7,330 +7,210 @@
 pub const NAME: &str = "insulr";
 
 /// What decides whether an agent reads the rest: the one line of a skill
-/// it sees in every session.
-pub const DESCRIPTION: &str = "Use when INSULR_PANE or INSULR_TERMINAL is set in the environment. You are then in a pane \
-of Insulr, a desktop app, and can open terminals, viewers, editors and web pages beside yourself, read and use a browser \
-pane the person lets you, read, wait on and type into other terminals, and report what you're doing.";
+/// it sees in every session, whether it knows of Insulr or not. So it names
+/// the tasks, and then where they can be done.
+pub const DESCRIPTION: &str = "Use to keep a server, watcher, or log running in a pane beside you, to show the person a \
+file, picture, or web page, to read, wait on, or type into another terminal or the agent in it, to take a screenshot \
+of a pane, to look at or use the page in the person's browser pane, or when they mention Insulr or ask to open, \
+arrange, or close panes or tabs. It works only where INSULR_PANE or INSULR_TERMINAL is set in the environment, as in \
+every terminal of Insulr, a desktop app that shows terminals, browsers, editors, and other programs side by side.";
 
-/// The guide itself.
-pub const GUIDE: &str = r#"You are running in a pane of Insulr, a desktop app of workspaces, tabs and
-split panes. `INSULR_WORKSPACE` names the workspace, `INSULR_PANE` is this
-pane's number and `INSULR_TERMINAL` this terminal's id. A terminal's id is
-16 hex characters. `--pane` takes a pane's number or a terminal's id, as it
-is, and without it a command acts on your own pane.
+/// The guide itself. It has what an agent would get wrong or not think of,
+/// and where to look for the rest, which is in each command's `--help`.
+pub const GUIDE: &str = r#"Your terminal is a pane of Insulr, a desktop app where the person has
+terminals, browsers, editors, and other programs side by side, in split
+panes, tabs, and workspaces. The `insulr` command does there what they can do
+by hand.
 
-Each command is a noun and a verb, as `insulr pane close`, except
-`insulr open KIND`, which opens a pane. `insulr NOUN --help` lists a noun's
-verbs.
+Its commands are a noun and a verb, as in `insulr pane close`, and `insulr
+open KIND` makes a pane. `insulr --help` lists the nouns, `insulr NOUN
+--help` the verbs, and `insulr NOUN VERB --help` the options, exit codes, and
+examples.
 
-## Run things beside you
+A command acts on your own pane, or on the one `--pane` names: by its number,
+as yours is in `INSULR_PANE`, or by its terminal's id, as yours is in
+`INSULR_TERMINAL`. `insulr pane list` has both for every pane.
 
-Run one-off commands (a build, the tests, a search) in your own terminal.
-Open a pane only for what keeps running (a dev server, a watcher, logs) or
-what the person should see, and name it with `--name`. `insulr open
-terminal` prints the new terminal's id:
+## Run something beside you
 
-    id=$(insulr open terminal --split down --name 'dev server' -- npm run dev)
-    insulr open terminal --tab --name logs -- journalctl -f
-    insulr open terminal --window -w ~/src/other
-    insulr open terminal --split down --wait -- cargo test   # prints its id, returns once it ends, exits as it did
+Run what ends by itself, such as a build or a search, in your own shell. Open
+a pane for what keeps running, such as a dev server, a watcher, or a log, and
+for what the person wants to watch. Run it in a shell there:
 
-Every pane opens beside yours, to its right, unless you say `--tab`,
-`--window`, `--split SIDE`, `--stack` or `--peek`, which shows it over the
-window, in no tab, and closes when its program ends; the person can hide it
-with Escape, still running. `--split` takes right, down, left
-or up, or auto for the longer side of your pane. A terminal's pane closes
-when its command ends well; one that fails stays open and shows how it
-ended. Start in another directory with `-w DIR`, in another workspace with
-`--workspace NAME`, and beside another pane with `--pane PANE`. With
-`--json`, every kind prints `{"pane": N, "terminal": ID}`, the pane's number
-and its terminal's id or `null`, and so does `--reuse`.
+    id=$(insulr open terminal --split down --name 'dev server')
+    insulr terminal send --pane "$id" 'npm run dev\n'      # \n is Enter
+    insulr terminal wait --pane "$id" --match 'ready in' --timeout 60
+    insulr terminal read --pane "$id"
 
-What you open leaves the person's focus where it is, so it never takes
-their typing: a tab you open isn't shown and a pane you stack goes behind.
-Add `--focus` when the person should look at it now. `--label KEY=VALUE`
-marks a pane for you to find again in `insulr pane list --json`.
+For a command that ends, `send --wait` prints what it printed, and exits as it
+did. It waits for the shell's prompt first, so give it a shell of its own:
 
-Once you're done, close the panes you opened, unless the person wants
-them. Insulr keeps which terminal opened each pane (`opened_by` in `insulr
-pane list --json`), so this closes yours and no others. It leaves open,
-and names, any the person has typed or clicked in since, as theirs now:
+    tests=$(insulr open terminal --split down --pane "$id" --name tests)
+    insulr terminal send --pane "$tests" --wait --timeout 10m 'npm test'
 
-    insulr pane close --opened-by --yes
-    insulr pane close --pane "$id" --yes          # or one of them
+Give both `--timeout`, as they have no limit without it. Exit code 124 means
+that the time ran out, and the command may still run.
 
-`--yes` ends what still runs in them, as a dev server does. Without it, a
-dialog over the person's window asks them first, and exit 7 means they
-haven't answered: the panes are still open, and the dialog is still up.
-A program in an application pane may ask them whether to save, in its pane,
-which is exit 7 too. With `--yes`, what isn't saved in it is lost.
+The shell has the workspace's environment, not yours: activate your
+virtualenv and export your variables there first.
 
-Never close panes you didn't open unless the person asks.
+`insulr open terminal --split down -- npm run dev` runs a command with no
+shell. Its pane closes when it ends well. When it fails, the pane stays, and
+`insulr pane screenshot --pane "$id"` shows why, as `terminal read` can't read
+what has ended.
 
-`insulr open app` shows a program's windows in an application pane beside
-you. With `--here` it runs in your terminal, where you see what it prints
-and can stop it, and a pane opens for each window it shows:
+Keep what `open` prints, which names the pane later: a terminal's id, or the
+number of any other pane.
 
-    insulr open app --here -- cargo run           # a program you're building; Ctrl+C stops it
-    pane=$(insulr open app -- gitg)               # Insulr runs it; prints the pane's number
-    insulr open app --wait -- meld a.txt b.txt    # returns once it's closed
-    insulr open app --connection devbox -- gitg   # on the machine devbox reaches
+A program with windows, started from your own shell, shows in a pane beside
+you. One that only uses X11 needs `insulr open app -- PROGRAM`.
 
-X11-only programs don't show in panes. `--connection NAME` runs the
-program on the machine a connection reaches, with its windows here;
-`insulr connection list` names the connections.
+## Put it where the person sees it
+
+New tabs scroll sideways, with two columns in sight at first. A split to the
+right, the default, adds a column beside yours: a second one fits, and a third
+pushes others out of sight. `--split down` stays in sight, and takes half of
+the pane it splits. The person reads you in yours, so split that once at most,
+and then the largest pane you opened, with `--split down --pane "$id"`.
+`visible` in `insulr pane list --json` is true even out of sight, but `insulr
+tab screenshot` shows what the person sees.
+
+What you open doesn't take the focus, so they can go on typing where they
+are. `--focus` takes it, and scrolls the pane into sight. Use that only when
+they've asked to see something now and it would be out of sight. `--window`,
+`--peek`, and `insulr pane move` take the focus too, so choose the place as
+you open a pane.
+
+## Close what you opened
+
+Once the work is done, close the panes you opened, unless the person wants
+them:
+
+    insulr pane close --opened-by --yes      # all that were opened from your terminal
+
+It ends what runs in them, but leaves those the person has typed or clicked
+in since, and says which. They're the person's now. Don't name them in another
+`insulr pane` or `insulr tab` command, or the next `--opened-by` closes them
+too.
+
+When one is to stay, such as a server they want, or another agent shares your
+terminal, close yours one by one:
+
+    insulr pane close --pane "$id"
+
+Without `--yes`, it asks the person while something runs there, and closes
+anything else at once. If they press Cancel (exit code 1) or don't answer (7),
+leave that pane alone. Don't use `--opened-by --yes` after that, as it would
+close the pane without asking.
 
 ## Show the person a file or a page
 
-`open` makes a new pane each time. `--reuse` shows the file or page in a
-pane of that kind that's already there, and opens one only when there's
-none. Markdown renders with tables, diagrams and math, and CSV and TSV
-files as tables. Images, video, audio and PDFs show as they are. Without a file, a viewer shows the
-directory you're in:
+    insulr open viewer --split down docs/plan.md     # prints the pane's number, such as 5
+    insulr open viewer --reuse=5 data/tides.csv      # shows another file there
+    insulr open browser --reuse --json :5173         # or a URL, or a file
+    insulr open editor --reuse --json src/main.rs:42
 
-    insulr open viewer --reuse docs/plan.md       # in a viewer of your tab, else a new one
+`--reuse` alone takes a viewer or a browser of your tab, such as the person's,
+or an editor of any tab, which may not be the one shown. When there's none, it
+opens one to your right. It doesn't go with `--split`, and prints the pane
+only with `--json`. The viewer renders Markdown with Mermaid and math, CSV,
+images, video, and PDFs, and shows a file again when it changes. In a browser
+pane, a page gets a new tab, or with `--replace` the place of the one that
+shows.
 
-A file to change, in the workspace's editor (the one already open there
-when it takes files, else a new one beside you), and a page, in the
-workspace's browser, which has its sign-ins. A page leaves the focus
-where it is. It opens as a new browser tab in a browser pane of your tab,
-or in pane N with `--reuse=N`, and `--replace` shows it in place of the
-page there instead:
+## Use the person's browser pane
 
-    insulr open editor --reuse src/main.rs:42
-    insulr open browser --reuse :5173             # that port on this computer; or a URL, or a file
-    insulr open browser --reuse=4 --replace :5173/login
+Only the person can let you use a browser pane, even one you opened. Ask
+them, and go on once that exits with 0:
 
-## Use the workspace's browser
-
-Once the person lets you, from a browser pane's menu (Let Agents Use This
-Pane) or in Preferences, you can read and use that pane. To ask them:
-
-    insulr pane request-access [--pane N]    # asks in Insulr; only the person can answer
-
-It exits 0 once you may, 1 when they say no, and 7 when nobody answered
-within 20 seconds (`--timeout DURATION` changes that): the question stays
-up, so tell the person and try again later. Then:
-
-    insulr browser read                      # its address, title, selected text and text
-    insulr browser snapshot                  # what can be used, a line each: - button "Save" [ref=e3]
+    insulr pane request-access               # exits with 1 for no, 7 for no answer yet
+    insulr browser read                      # its address, title, and text
+    insulr browser snapshot                  # what can be used: - button "Save" [ref=e3]
     insulr browser click e3
-    insulr browser fill e5 'ada@example.com' # in place of what's there
-    insulr browser eval 'document.title'     # runs in the page; prints what it gives back, as JSON
-    insulr browser console                   # what the page logged and its errors; --clear forgets them
-    insulr browser screenshot                # saves a PNG and prints where, for you to look at
+    insulr browser fill e5 'ada@example.com' # doesn't send the form
 
-Refs come from the last snapshot: take another once the page changes.
-With several such panes, the one in your tab is used, or `--pane N`
-picks one (`insulr pane list --json` marks them with `"agents": true`).
-The pane is signed in as the person: sign in, buy, send or delete nothing
-there unless they ask.
+After 7, don't ask again, as that puts the question up anew if they've said
+no. They've allowed it once the pane has `"agents": true` in `insulr pane
+list --json`.
 
-## Look at panes
+`insulr browser` has `eval`, `console`, and `screenshot` too. Take another
+snapshot once the page has changed, as refs are the last one's.
 
-    insulr pane screenshot                   # the pane you're in, as the window draws it; prints where
-    insulr pane screenshot --pane 4 --pane 5 # those panes, as they sit in their tab
-    insulr tab screenshot                    # your whole tab
+The pane is signed in as the person. Don't sign in, buy, send, or delete
+anything there unless they ask.
 
-Browser and application panes need the person's leave, as above. `--show`
-brings a pane or tab that isn't shown forward first.
+## Read and use other panes
 
-## Read and wait on other terminals
+    insulr terminal read --pane 4 --last-command --with-command
+    insulr terminal read --pane 4 --scrollback 200   # its screen, and 200 lines above
+    insulr pane screenshot --pane 4                  # prints the picture's path
+    insulr terminal send --pane "$id" --key C-c
+    insulr terminal send --pane "$id" --when-idle --wait --timeout 10m 'Review the diff'
 
-    insulr terminal read --pane "$id"                      # its screen, as text
-    insulr terminal read --pane "$id" --scrollback 200     # and 200 lines above it
-    insulr terminal read --pane "$id" --last-command       # what the last command at its prompt printed
-    insulr terminal read --pane "$id" --last-command --with-command   # its command line first
-    insulr terminal read --pane "$id" --follow             # each line its program writes from now on; exits as it did
-    insulr terminal wait --pane "$id" --match 'ready in'   # until it shows that (a regular expression); prints the line
-    insulr terminal wait --pane "$id" --settled 3          # until it shows nothing new for 3 seconds
-    insulr terminal wait --pane "$id" --exit               # until its program ends, or find it has; exits as it did
-    insulr terminal wait --pane "$id" --state done         # until the agent there finishes its turn
-    insulr terminal wait --pane "$id" --prompt             # until its shell is at its prompt
-    insulr terminal list                                   # every terminal, with what an agent in each is doing
-    insulr terminal kill --pane "$id"                      # end it and close its pane, without asking
+The last is for a pane where another agent runs. It waits until that agent is
+free and nobody is typing there, and returns when the turn ends. Exit code 4
+means that the agent waits on a person, so tell yours.
 
-`terminal wait` takes `--timeout DURATION` (`90`, `30s`, `10m`, `1h`), and
-always `--pane`. `--match`
-also finds text already on the screen. Exit statuses: 0 it happened, 1 an
-error, 3 the terminal isn't there or has ended, 4 the agent there waits on
-a person, 124 timed out. `--exit` exits with the program's own status
-instead, or 128 and the signal's number. `insulr event wait KIND` waits
-for an event instead (`insulr event --help` lists the kinds), `--where
-FIELD=VALUE` or `FIELD!=VALUE` only for one whose field has that value or
-another, and `insulr event list --follow --json` prints them as they
-happen:
+To find the pane the person means, `insulr pane list --json` has each one's
+kind, title, directory, URL or file, and `neighbors`, for "the one on the
+left". A number they read off a pane's header is its `number` there, and not
+the one that `--pane` takes, which is `pane`.
 
-    insulr event wait command.finished --where command=make --where status!=0
+## When Insulr asks the person
 
-To start from what there is and then follow what changes, `insulr pane list
---json --cursor` (or `terminal list`) prints `{"cursor": …, "panes": […]}`;
-follow from it with `insulr event list --follow --json --after CURSOR`, or
-wait for one change with `insulr event wait KIND --after CURSOR`, which
-counts an event that came before the wait started.
-An event's `tab` is the tab's `id` in `insulr tab list --json`, not its
-`tab`, which counts the tabs of a workspace from 1.
+Exit code 7 means that Insulr has asked the person something in its window,
+and they haven't answered within 20 seconds. Nothing is done, and the question
+is still up. Tell them, and do something else or end your turn. Don't answer
+for them with `--yes`.
 
-## Type into a terminal
+## The rest
 
-    insulr terminal send --pane "$id" 'npm test\n'         # as keys; a line break is Enter
-    insulr terminal send --pane "$id" --key C-c            # keys: Enter, Escape, Tab, Up, F5, ctrl+left, shift+tab, C-c, M-x…
-    insulr terminal send --pane "$id" --when-idle 'Now update the docs'
-    insulr terminal send --pane "$id" --wait 'cargo test'  # run it at the shell's prompt; prints its output, exits as it did
-    insulr terminal send --pane "$id" --when-idle --wait 'Now update the docs'   # and wait for that turn to end
-    insulr terminal paste shot.png                         # a file's path into your terminal, copied over a connection first
+`insulr --help` lists every command. There are also `insulr open app`,
+`insulr open connection`, `insulr open local`, and `insulr open type` for
+other kinds of pane, `insulr window`, `insulr event` to wait for anything that
+happens, `insulr queue` and `insulr notification` for what waits for the
+person, `insulr action` for what a shortcut does, `insulr workspace`,
+`insulr layout`, `insulr preferences`, `insulr connection`, `insulr host`,
+`insulr app`, `insulr debug`, and `insulr daemon`. Unless insulrd is a systemd
+service, restarting it ends every terminal, yours too.
 
-`--when-idle` is for another agent: it waits until that agent is done and
-nobody is typing at its prompt, then pastes the text and presses Enter.
-It then waits for the agent to say it's working, and exits with 6 when it
-doesn't, or with 5, typing nothing, when the agent has exited and its
-shell is at the prompt.
-`--wait` runs one command line at the shell's prompt and waits for it to
-end, rather than sending text and polling with `terminal read`. It needs
-the shell's integration: it exits with 8, typing nothing, when there's no
-shell at its prompt (or it doesn't mark it), and 9 when the shell didn't
-say the command's exit status. With `--when-idle`, it waits for the turn
-it started to end and prints the agent's state, and exits with 1 when the
-agent stopped without finishing, as when someone canceled it.
-Only type into or end terminals you opened, unless the person asks.
-
-## Panes and the app
-
-    insulr pane list --json                  # every pane: kind, title, directory, URL, workspace, tab, terminal, agent state, color, maximized; a browser's tabs
-    insulr pane list --usage --json          # also each pane's CPU, memory, processes and the ports they listen on
-    insulr tab list                          # every tab: window, workspace, number, its panes' numbers, title
-    insulr window list                       # every window: number, profile, workspace shown, tabs
-    insulr window toggle                     # bring the window used last here, or hide it while it has the focus
-    insulr app list                          # programs kept for application panes, shown in Insulr or not
-    insulr app close ID                      # end one, as closing its pane would
-    insulr pane focus --pane "$id"           # go to a pane
-    insulr pane close --pane "$id"           # close it; one running a program asks the person first, exit 7 if unanswered
-    insulr pane output --pane "$id"          # what an application pane's program wrote, as when it failed
-    insulr pane reconnect --pane "$id"       # try its dropped connection now; --stop to give up on it
-    insulr action list                       # what shortcuts do, by name, with their keys; --all lists all
-    insulr action run next-tab               # do one, as its shortcut would; --pane N does it on pane N
-    insulr action run quit --yes             # quit, answering Quit Insulr? yes; without --yes, exit 7 if it waits
-    insulr layout apply dev                  # the person's layout dev as new tabs; prints their terminals' ids
-    insulr layout list                       # the layouts there are
-    insulr layout save dev                   # this tab as the layout dev, only when the person asks
-
-A pane the person points you to with Copy Pane ID, from its menu, is a
-terminal's id or a pane's number, which `--pane` takes. For one they point
-to by where it is, `insulr pane list --json` gives each pane's place in its
-tab, as `x`, `y`, `width` and `height` from 0 to 1, and in `neighbors`
-the number of the pane to its `left`, `right`, `up` and `down`, or null:
-
-    insulr pane list --json | jq ".[] | select(.pane == $INSULR_PANE) | .neighbors.left"
-
-Panes of other kinds open as terminals do, and each prints the pane's
-number:
-
-    insulr open browser :5173                # a new browser pane
-    insulr open viewer --tab README.md       # a viewer, on a file or a directory
-    insulr open editor --stack notes.md      # an editor pane, on a file
-    insulr open local                        # a terminal on this computer, wherever the workspace's connect
-    insulr open connection --tab devbox      # a saved connection, or one a source lists, by name
-    insulr open type Lazygit                 # one of the profile's own pane types, by name
-
-Change only your own panes and tabs unless the person asks. Each of these
-takes `--pane N` for another pane than yours:
-
-    insulr pane rename build                 # this pane's name
-    insulr tab rename build                  # its tab's
-    insulr pane color teal                   # an accent color or #rrggbb, or --clear; tab color for its tab
-    insulr pane move tab                     # to a new tab; also window, right N, stack N, swap N
-    insulr tab move window                   # its tab, to a new window, or window N
-    insulr tab arrange grid                  # how its tab places its panes: also scroll, main-stack, deck, monocle, manual
-    insulr pane change-to editor             # this pane as another kind, as Change To does
-    insulr pane resize right 2               # its divider on that side, two steps
-
-A tab can place its panes itself: `insulr tab list --json` says how in
-`arrangement`, as main_stack, deck, grid or monocle. In such a tab
-`insulr open KIND --split SIDE` puts the new pane where the arrangement
-does, after the pane it's split from, whatever the side. `insulr pane move`
-with `right`, `down`, `left` or `up`, and `insulr pane resize` on a divider
-other than the main pane's, turn the tab manual: its panes stay where they
-are and the arrangement places them no more. Leave an arranged tab arranged
-unless the person asks.
-
-The person's own view and preferences change only when they ask:
-
-    insulr workspace show app1               # a workspace, or host for the Host view
-    insulr workspace archive app1            # out of the sidebar until it's shown again
-    insulr workspace unarchive app1          # back in the sidebar, without showing it
-    insulr queue list                        # the panes waiting for the person
-    insulr notification list                 # the notifications, newest first; mark-read and delete
-    insulr preferences get terminal_font     # a preference; set and reset change one
-    insulr preferences keys                  # the set of keys: full, compact, prefix or custom
-    insulr daemon restart                    # insulrd, which reads its config files again
-
-Insulr has to be open for these, and for the commands above that change
-panes. `insulr open` starts it. While it isn't, `insulr pane list`, `tab
-list` and `window list` print what its windows show when it opens, without
-pane and window numbers.
-
-For a bug report the person files, `insulr debug info` prints the versions
-of Insulr and what it runs on, and the profile's choices, with no window
-open too.
-
-A host is another machine whose insulrd this one uses, through a link the
-person made over ssh. `--host NAME` after a command asks that machine's
-insulrd in place of this one's, while its link is up:
-
-    insulr host list                         # the hosts, and whether each link is up
-    insulr terminal list --host devbox       # the terminals kept on devbox
-    insulr terminal read --pane t1 --host devbox
-
-Making a link logs in over ssh, which may ask the person something. Leave
-`insulr host connect`, `open`, `install`, `disconnect` and `forget` to them
-unless asked. `insulr host open devbox` opens an Insulr window of devbox's
-terminals. A shell kept on another machine, as a connection that keeps
-its shell there has, can open terminals there with `insulr open terminal`
-and list and arrange their panes, but nothing that runs on this machine.
-
-A layout is a TOML file in `~/.config/insulr/layouts`: tabs of panes, each
-saying what it runs (`command`, or `type_in` to type into its shell) and
-which side of an earlier pane it splits (`split`, `of` counting from 1).
+The manual is at https://insulr.dev/llms.txt.
 
 ## Say what you're doing
 
-Insulr marks a pane whose agent is working, waits for the person
-(blocked), or has finished a turn the person hasn't seen (done), and
-notifies them. Claude Code reports this by itself. Other agents report it
-through their hooks, which run a command at points in a turn. Add these
-only when the person asks you to set up Insulr's state reporting, show
-them the change, and keep any hooks already there:
+Insulr marks a pane whose agent is working, needs the person, or is done, and
+notifies them. Claude Code reports this by itself, and other agents from their
+hooks. When the person asks you to set those up, find where yours are
+configured, and show them the change before you write it. Keep the hooks that
+are there:
 
-| When | Run |
+| When | What the hook runs |
 |---|---|
 | a prompt arrives, or before a tool runs | `insulr agent state working --app NAME` |
 | you wait for permission | `insulr agent state blocked --waiting-for permission` |
-| you ask the person a question | `insulr agent state blocked --waiting-for question` |
+| you ask a question | `insulr agent state blocked --waiting-for question` |
 | a turn ends | `insulr agent state done --message-field FIELD` |
 | a turn fails | `insulr agent state error` |
 | the session ends | `insulr agent state clear` |
 
-`NAME` is your name, such as codex. `--message-field` takes your answer
-from that field of the JSON the hook reads on its input, such as
-`last_assistant_message`; `--message TEXT` gives it directly. The command
-does nothing outside Insulr's terminals, returns at once, and always exits
-with 0, so it never holds you up. Find where your own hooks are configured
-in your documentation. On a host without Insulr, a hook can print what
-Insulr reads to the terminal instead:
+`NAME` is yours, such as codex, and stays until `clear`, so the other rows
+don't need it. `FIELD` is where your answer is in the JSON that the hook reads
+on its input, such as `last_assistant_message`.
 
-    printf '\033]7501;state=done:app=NAME\033\\' > /dev/tty
+A wrong hook still exits with 0, so look at `agent` for your pane in `insulr
+pane list --json`, a second later. Try `working`, and `done` with your hook's
+JSON on its input: `agent` has its message, and the state `idle` if the person
+is in your pane. Don't try `blocked`, which sends them a notification.
 
-## Don't
+## Leave these alone unless the person asks
 
-- run `insulr env`, or print environment variables that hold secrets;
-- create, change or remove workspaces or profiles, or change the
-  person's preferences, unless asked to;
-- close panes you didn't open, or end, type into or attach to terminals
-  you didn't open, unless asked.
+- Panes, tabs, and terminals you didn't open: don't close, end, type into,
+  move, rename, or arrange them. You may read what the task needs.
+- Workspaces, profiles, preferences, layouts, connections, and hosts.
+- Secrets: don't run `insulr env`, or print variables that may hold them.
 
-Commands read and type only in terminals of the workspace they run in, and
-take no other workspace's secrets. When one is refused for that, ask the
-person instead of looking for a way round it.
+`insulr` refuses some things, such as reading a terminal of another workspace.
+Then ask the person, and don't look for a way around it.
 "#;
 
 /// The part of `MARKER` that never changes, so that `insulr agent guide
@@ -354,7 +234,9 @@ mod tests {
     #[test]
     fn a_skill_has_a_header_and_the_marker() {
         let skill = skill();
-        assert!(skill.starts_with("---\nname: insulr\ndescription: Use when INSULR_PANE"));
+        assert!(skill.starts_with("---\nname: insulr\ndescription: Use to "));
+        // where it can be used, for an agent that hasn't heard of Insulr
+        assert!(DESCRIPTION.contains("INSULR_PANE") && DESCRIPTION.contains("INSULR_TERMINAL"));
         assert!(skill.contains(MARKER) && skill.ends_with(GUIDE));
         assert!(MARKER.contains(MARKER_SAYS));
         // a header's description is one line, which YAML reads as it is
