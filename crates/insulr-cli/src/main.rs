@@ -314,10 +314,6 @@ fn terminal(command: TerminalCmd) -> Result<ExitCode> {
 fn help(words: &[String]) -> Result<()> {
     let mut command = Cli::command();
     command.build();
-    if words.is_empty() {
-        print!("{}", help::top().ansi());
-        return Ok(());
-    }
     let mut found = &mut command;
     for word in words {
         let name = found.get_name().to_string();

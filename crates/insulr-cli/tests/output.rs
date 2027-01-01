@@ -29,3 +29,12 @@ fn a_full_disk_is_an_error_and_not_a_crash() {
     assert!(!dir.join(".local/state/insulr/crashes").exists(), "it reported a crash");
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn help_has_colors_only_for_a_terminal() {
+    for args in [&["help"][..], &["--help"], &["help", "open"], &["open", "--help"]] {
+        let said = Command::new(env!("CARGO_BIN_EXE_insulr")).args(args).output().unwrap();
+        assert!(said.status.success() && !said.stdout.is_empty(), "{args:?}");
+        assert!(!said.stdout.contains(&0x1b), "{args:?}");
+    }
+}
