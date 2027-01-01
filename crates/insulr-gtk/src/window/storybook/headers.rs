@@ -16,7 +16,7 @@ pub(super) fn components() -> Vec<Component> {
         Component::new("Panes", "Pane header", pane_header)
             .about(
                 "A pane's header: the mark of its state before its title, a band across it in the state's color \
-                 while an agent needs you, failed or is done, and chips for its modes (SYNC, READ-ONLY, LOG, KEYS, \
+                 while an agent needs you, failed, or is done, and chips for its modes (SYNC, READ-ONLY, LOG, KEYS, \
                  SHORTCUTS, SIZED), icons alone when it's narrow. The frame means focus only.",
             )
             .args(with(
@@ -87,7 +87,7 @@ pub(super) fn components() -> Vec<Component> {
         Component::new("Panes", "Split panes", split_panes)
             .about(
                 "A tab's panes as its root lays them out: split side by side and one above another, with the \
-                 focused pane's border, its glow and the gaps and corners round them, as the Panes preferences \
+                 focused pane's border, its glow, and the gaps and corners round them, as the Panes preferences \
                  in the toolbar set them. Panes without the focus fade and go gray as those say. Clicking the \
                  button under it moves the focus, to see the border move.",
             )
@@ -106,7 +106,7 @@ pub(super) fn components() -> Vec<Component> {
             .story("Focus moved by a click", &[("shape", "Four in a grid")])
             .played(click_mover)
             .story("Synchronized input", &[("shape", "Three, one split down"), ("sync", "true"), ("mover", "false")])
-            .story("Gaps, corners and a glow", &[("gaps", "16"), ("corners", "16"), ("glow", "12"), ("border", "3")])
+            .story("Gaps, corners, and a glow", &[("gaps", "16"), ("corners", "16"), ("glow", "12"), ("border", "3")])
             .story("A border that runs to another color", &[("border_gradient", "#e66100"), ("border", "4")])
             .story("Without gaps", &[("gaps", "0"), ("corners", "0")])
             .story("Faded and gray without the focus", &[("fade", "40"), ("desaturate", "80")]),

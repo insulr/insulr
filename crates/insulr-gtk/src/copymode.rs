@@ -160,9 +160,9 @@ impl State {
         match (&self.typing, self.anchor) {
             // Translators: Enter and Esc are keys.
             (Some(_), _) => gettext("Enter finds · Esc stops"),
-            // Translators: y, o and Esc are keys.
+            // Translators: y, o, and Esc are keys.
             (None, Some(_)) => gettext("y copies the selection · o goes to its other end · Esc stops selecting"),
-            // Translators: v, V, y, / and q are keys.
+            // Translators: v, V, y, /, and q are keys.
             (None, None) => gettext("v selects · V selects rows · y copies the row · / finds · q leaves"),
         }
     }

@@ -22,8 +22,8 @@ pub fn markup(repo: &str) -> String {
     };
     format!(
         "Insulr is built from Rust's standard library, Rust crates, the syntax definitions that bat collects, \
-         github-markdown-css, MathJax, Mermaid, Octicons and starry-night, under the MIT, Apache 2.0, BSD, ISC, \
-         MPL 2.0 and Unicode licenses.\n\n\
+         github-markdown-css, MathJax, Mermaid, Octicons, and starry-night, under the MIT, Apache 2.0, BSD, ISC, \
+         MPL 2.0, and Unicode licenses.\n\n\
          Their copyright notices and licenses are in <a href=\"{}\">{}</a>.",
         glib::markup_escape_text(&uri),
         glib::markup_escape_text(&name)

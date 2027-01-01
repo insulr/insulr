@@ -6467,7 +6467,7 @@ pub fn show_arranged_preview(leaf: &gtk::Widget, keyed: &[(String, String)], let
 /// That letting go of the keys makes `pane`, such as `a terminal`.
 pub fn lets_go_for(pane: &str) -> String {
     // Translators: Let go of the keys held. {pane} is what that makes, such as
-    // "a terminal", "another browser" or a pane type's name. If it would need
+    // "a terminal", "another browser", or a pane type's name. If it would need
     // another form here, use a colon: "Let go: {pane}".
     gettext!("Let go for {pane}", pane)
 }

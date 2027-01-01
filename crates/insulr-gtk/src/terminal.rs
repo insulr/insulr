@@ -5495,7 +5495,7 @@ fn draw_gutter(gutter: &gtk::DrawingArea, term: &vte::Terminal, shell: &Rc<Shell
         let Ok(when) = glib::DateTime::from_unix_local(time) else { return false };
         // Translators: When a line was written, such as "Monday 28 December
         // 2026, 14:30:05". %A is the day of the week, %-d the day, %B the
-        // month's name, %Y the year and %H:%M:%S the time. They can go in
+        // month's name, %Y the year, and %H:%M:%S the time. They can go in
         // another order with other words between them, and %-m is the month's
         // number.
         let format = pgettext("a date and time", "%A %-d %B %Y, %H:%M:%S");

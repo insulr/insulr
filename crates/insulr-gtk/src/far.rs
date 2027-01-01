@@ -114,7 +114,7 @@ pub fn meter_name() -> String {
 /// What an Insulr that shows a host says of the panes that aren't
 /// terminals, which run where it does.
 // Translators: Its is the other machine's, and here is this computer.
-pub const RUNS_HERE: Text = gettext_noop("Its terminals run there; applications, browsers and viewers here");
+pub const RUNS_HERE: Text = gettext_noop("Its terminals run there; applications, browsers, and viewers here");
 
 /// The socket here that reaches the insulrd of `host`.
 fn socket_for(host: &str) -> PathBuf {

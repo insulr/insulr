@@ -824,7 +824,7 @@ fn viewable_files(dir: &Path) -> Vec<PathBuf> {
 /// The file chooser's filters: what viewers show, then everything.
 fn file_filters() -> gio::ListStore {
     let viewable = gtk::FileFilter::new();
-    viewable.set_name(Some(&gettext("Markdown, tables, images, video, audio and PDFs")));
+    viewable.set_name(Some(&gettext("Markdown, tables, images, video, audio, and PDFs")));
     for suffix in ["md", "markdown", "mdown", "mkd", "mkdn", "csv", "tsv", "tab"] {
         viewable.add_suffix(suffix);
     }
@@ -1141,7 +1141,7 @@ impl Pane {
         });
         finder.bar.append(&choose);
         let shown = gettext(
-            "Markdown shows as GitHub renders it, and images, video, audio and PDFs as a browser shows them, each again \
+            "Markdown shows as GitHub renders it, and images, video, audio, and PDFs as a browser shows them, each again \
              when it changes.",
         );
         let hints =

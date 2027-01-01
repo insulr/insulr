@@ -291,7 +291,7 @@ pub fn check_destination(destination: &str) -> Result<()> {
 pub fn check_name(name: &str) -> Result<()> {
     if name.is_empty() || name.len() > 64 || name.starts_with('-') || name != paths::machine_name(name) {
         bail!(
-            "{name:?} can't name a host: 1 to 64 letters, digits, dots, dashes and underscores, not starting with a dash or a dot"
+            "{name:?} can't name a host: 1 to 64 letters, digits, dots, dashes, and underscores, not starting with a dash or a dot"
         );
     }
     Ok(())

@@ -638,7 +638,7 @@ impl App {
             name: gettext_noop("Queue"),
             placeholder: gettext_noop("Panes waiting on you, until you've seen them"),
             empty: Some(gettext_noop(
-                "Nothing waits on you. A pane joins the queue when its agent finishes, fails or asks something, or \
+                "Nothing waits on you. A pane joins the queue when its agent finishes, fails, or asks something, or \
                  when it shows something new out of sight, and leaves once you've seen it.",
             )),
             hint: gettext!(

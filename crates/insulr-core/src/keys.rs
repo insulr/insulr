@@ -61,8 +61,8 @@ pub struct Modes {
 
 /// What `parse` takes, for its refusals.
 pub const KEYS: &str = "Enter, Escape, Tab, Backspace, Space, Up, Down, Left, Right, Home, End, PageUp, \
-     PageDown, Insert, Delete, F1 to F12, or one character, after any of Ctrl, Alt, Shift and Super, written \
-     ctrl+left, <Control>Left or C-Left";
+     PageDown, Insert, Delete, F1 to F12, or one character, after any of Ctrl, Alt, Shift, and Super, written \
+     ctrl+left, <Control>Left, or C-Left";
 
 /// The key `written` names, in capitals or not.
 pub fn parse(written: &str) -> Result<Key, String> {

@@ -287,7 +287,7 @@ impl App {
             (title, Box::new(move |app: &Rc<App>| dialogs::preferences_finding(app, &query.get())) as palette::Run)
         });
         let profile_look =
-            (gettext_noop("Profile color, accent and icon…"), Box::new(dialogs::edit_profile) as palette::Run);
+            (gettext_noop("Profile color, accent, and icon…"), Box::new(dialogs::edit_profile) as palette::Run);
         for (title, run) in found.chain([profile_look]) {
             items.push(palette::Item {
                 title: title.get(),

@@ -281,7 +281,7 @@ fn check_color(color: Option<&str>) -> Result<(), String> {
     match color {
         Some(color) if !crate::panes::is_color(color) => {
             let names: Vec<&str> = crate::profiles::COLORS.iter().map(|(name, _, _)| *name).collect();
-            Err(format!("has the color {color:?}, which isn't one of {} or #rrggbb", names.join(", ")))
+            Err(format!("has the color {color:?}, which isn't one of {}, or #rrggbb", names.join(", ")))
         }
         _ => Ok(()),
     }
@@ -493,7 +493,7 @@ impl Tab {
         let mut columns: Vec<(f64, Node)> = vec![(first.share.map_or(width, part), Node::Pane(0))];
         for (i, pane) in rest.iter().enumerate().map(|(i, pane)| (i + 1, pane)) {
             pane.check().map_err(|e| at(i, e))?;
-            let side = pane.split.ok_or_else(|| at(i, "needs split: right, down, left, up or stack".into()))?;
+            let side = pane.split.ok_or_else(|| at(i, "needs split: right, down, left, up, or stack".into()))?;
             let of = pane.of.unwrap_or(i);
             if of == 0 || of > i {
                 return Err(at(i, format!("splits pane {of}, which isn't one before it")));
@@ -990,7 +990,7 @@ mod tests {
         assert!(wrong("").contains("no tabs"));
         assert!(wrong("[[tab]]\n").contains("no panes"));
         let two = |second: &str| wrong(&format!("[[tab]]\nname = \"dev\"\n[[tab.pane]]\n[[tab.pane]]\n{second}"));
-        assert_eq!(two("of = 1"), "tab \"dev\", pane 2: needs split: right, down, left, up or stack");
+        assert_eq!(two("of = 1"), "tab \"dev\", pane 2: needs split: right, down, left, up, or stack");
         assert_eq!(two("split = \"right\"\nof = 2"), "tab \"dev\", pane 2: splits pane 2, which isn't one before it");
         assert!(
             two("split = \"right\"\nshare = 96").contains("share of 96: it's a percentage such as 30, from 5 to 95")

@@ -168,7 +168,7 @@ pub(super) fn components() -> Vec<Component> {
             .story_by("A compact list of every kind", every_workspace_compact),
         Component::new("Sidebar", "Host meter", host_meter)
             .about(
-                "A machine's CPU, memory and disk at the foot of the sidebar: this computer's, and any other a \
+                "A machine's CPU, memory, and disk at the foot of the sidebar: this computer's, and any other a \
                  profile lists. Each bar's tooltip says what its share is of. The compact sidebar has three thin \
                  bars, and the button's tooltip has the figures.",
             )

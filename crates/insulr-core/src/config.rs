@@ -322,7 +322,7 @@ impl Workspace {
             && !name.chars().any(|c| c == '/' || c.is_control());
         if !ok {
             bail!(
-                "workspace names are up to 64 characters on one line, without '/', and don't start with '-', '@' \
+                "workspace names are up to 64 characters on one line, without '/', and don't start with '-', '@', \
                  or '.'"
             );
         }

@@ -1368,9 +1368,9 @@ impl Pane {
                 // Translators: What shows under the connection's name in a
                 // list, instead of its command.
                 (gettext("Detail under its name, if not its command"), start.detail),
-                // Translators: {env}, -e and {name} are typed as they are.
+                // Translators: {env}, -e, and {name} are typed as they are.
                 (gettext("Each variable in {env}, such as -e {name}"), start.env),
-                // Translators: {shell}, {login-shell}, zsh and bash are typed
+                // Translators: {shell}, {login-shell}, zsh, and bash are typed
                 // as they are.
                 (gettext("Shells {shell} and {login-shell} try, such as zsh bash"), start.shells),
                 // Translators: Before a command, which runs sh on the other
@@ -1386,7 +1386,7 @@ impl Pane {
                 (gettext("Options for waypipe, for programs run there, such as -c zstd"), start.waypipe),
             ],
             // Translators: sh and waypipe are programs.
-            folded: Some((6, gettext("Variables, shells, remote sh, browsing, forwarding and waypipe"), own)),
+            folded: Some((6, gettext("Variables, shells, remote sh, browsing, forwarding, and waypipe"), own)),
             switches,
             choices: vec![(FILE_LINKS_TITLE.get(), links, file_links_index(start.file_links))],
             color: Some((gettext("Color of its panes' headers while they run it"), start.color)),
@@ -1867,16 +1867,16 @@ impl SourcesEditor {
         let path = model::File::path(&here.profile);
         let text = [
             gettext(
-                // Translators: The tabs are tab characters. {1}, {2..}, {} and
-                // {r1} are typed as they are.
+                // Translators: The tabs are tab characters. {1}, {2..}, {},
+                // and {r1} are typed as they are.
                 "A source is a command. Each line it prints is a connection, its fields separated by tabs, or by \
-                 spaces when a line has no tabs. In the name, detail, status and command, {1} is a line's first \
+                 spaces when a line has no tabs. In the name, detail, status, and command, {1} is a line's first \
                  field, {2..} the second and those after it, and {} the whole line. The command gets each quoted \
                  for the shell, unless written as {r1}.",
             ),
             gettext(
                 // Translators: {env}, {name}, -e, docker exec, GH_TOKEN,
-                // AcceptEnv, LANG, LC_*, MYTEST and sshd_config stay as they
+                // AcceptEnv, LANG, LC_*, MYTEST, and sshd_config stay as they
                 // are.
                 "{env} in the command becomes the variable option once for each variable the pane sets, with \
                  {name} for the variable's name: -e {name} gives docker exec -e GH_TOKEN, which passes on the \

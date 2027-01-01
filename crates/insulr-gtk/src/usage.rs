@@ -1675,10 +1675,10 @@ impl Usage {
         let (cpu, memory) = (i18n::percent(totals.0, 1), glib::format_size(totals.1));
         let processes = processes(fresh.iter().map(|f| f.processes).sum());
         self.total.set_label(&match port_numbers(&ports).len() {
-            // Translators: {cpu} is such as 12.5%, {memory} such as 1.2 GB
+            // Translators: {cpu} is such as 12.5%, {memory} such as 1.2 GB,
             // and {processes} such as 3 processes.
             0 => gettext!("{cpu} of a core and {memory} in all, {processes}", cpu, memory, processes),
-            // Translators: {cpu} is such as 12.5%, {memory} such as 1.2 GB
+            // Translators: {cpu} is such as 12.5%, {memory} such as 1.2 GB,
             // and {processes} such as 3 processes.
             n => ngettext!(
                 "{cpu} of a core and {memory} in all, {processes}, listening on {n} port",

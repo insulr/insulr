@@ -1384,7 +1384,7 @@ mod tests {
         }
         assert_eq!(best("pref", &["Previous pane", "Preferences"]), "Preferences");
         assert_eq!(best("np", &["Unpin", "Next pane"]), "Next pane");
-        assert_eq!(best("full", &["Sidebar: full, compact or hidden", "Fullscreen"]), "Fullscreen");
+        assert_eq!(best("full", &["Sidebar: full, compact, or hidden", "Fullscreen"]), "Fullscreen");
         let arrange = "Arrange the tab's panes hold the keys and press a letter for an arrangement, or in a tab";
         assert_eq!(best("split", &[arrange, "Split up with a viewer Panes"]), "Split up with a viewer Panes");
     }

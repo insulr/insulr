@@ -1,5 +1,5 @@
 [Unit]
-Description=Insulr's workspaces, secrets and kept terminals
+Description=Insulr's workspaces, secrets, and kept terminals
 Documentation=man:insulrd(1)
 Requires=insulrd.socket
 After=insulrd.socket

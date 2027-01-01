@@ -647,12 +647,13 @@ pub fn actions(json: bool, all: bool, stdout: Stdout) -> String {
     stdout.table(&table)
 }
 
-/// "a", "a and b", "a, b and c".
+/// "a", "a and b", "a, b, and c".
 pub(super) fn and_list(items: &[String]) -> String {
     match items {
         [] => String::new(),
         [one] => one.clone(),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+        [first, last] => format!("{first} and {last}"),
+        [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
     }
 }
 

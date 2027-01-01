@@ -586,11 +586,11 @@ msgstr ""
 msgid "This computer"
 msgstr ""
 
-#. Translators: g, gh and w are typed before what's searched for.
+#. Translators: g, gh, and w are typed before what's searched for.
 #: crates/insulr-gtk/src/browser.rs
 msgid ""
-"Type a URL or a search above (<code>g</code>, <code>gh</code> and <code>w</"
-"code> search Google, GitHub and Wikipedia), or a port such as <code>:5173</"
+"Type a URL or a search above (<code>g</code>, <code>gh</code>, and <code>w</"
+"code> search Google, GitHub, and Wikipedia), or a port such as <code>:5173</"
 "code> for that port on localhost."
 msgstr ""
 
@@ -1061,13 +1061,13 @@ msgstr ""
 msgid "Detail under its name, if not its command"
 msgstr ""
 
-#. Translators: {env}, -e and {name} are typed as they are.
+#. Translators: {env}, -e, and {name} are typed as they are.
 #: crates/insulr-gtk/src/connection.rs
 #, rust-format
 msgid "Each variable in {env}, such as -e {name}"
 msgstr ""
 
-#. Translators: {shell}, {login-shell}, zsh and bash are typed
+#. Translators: {shell}, {login-shell}, zsh, and bash are typed
 #. as they are.
 #: crates/insulr-gtk/src/connection.rs
 msgid "Shells {shell} and {login-shell} try, such as zsh bash"
@@ -1100,7 +1100,7 @@ msgstr ""
 
 #. Translators: sh and waypipe are programs.
 #: crates/insulr-gtk/src/connection.rs
-msgid "Variables, shells, remote sh, browsing, forwarding and waypipe"
+msgid "Variables, shells, remote sh, browsing, forwarding, and waypipe"
 msgstr ""
 
 #: crates/insulr-gtk/src/connection.rs
@@ -1251,19 +1251,19 @@ msgstr ""
 msgid "Connect Below"
 msgstr ""
 
-#. Translators: The tabs are tab characters. {1}, {2..}, {} and
-#. {r1} are typed as they are.
+#. Translators: The tabs are tab characters. {1}, {2..}, {},
+#. and {r1} are typed as they are.
 #: crates/insulr-gtk/src/connection.rs
 msgid ""
 "A source is a command. Each line it prints is a connection, its fields "
 "separated by tabs, or by spaces when a line has no tabs. In the name, "
-"detail, status and command, {1} is a line's first field, {2..} the second "
+"detail, status, and command, {1} is a line's first field, {2..} the second "
 "and those after it, and {} the whole line. The command gets each quoted for "
 "the shell, unless written as {r1}."
 msgstr ""
 
 #. Translators: {env}, {name}, -e, docker exec, GH_TOKEN,
-#. AcceptEnv, LANG, LC_*, MYTEST and sshd_config stay as they
+#. AcceptEnv, LANG, LC_*, MYTEST, and sshd_config stay as they
 #. are.
 #: crates/insulr-gtk/src/connection.rs
 #, rust-format
@@ -1537,12 +1537,12 @@ msgstr ""
 msgid "Enter finds · Esc stops"
 msgstr ""
 
-#. Translators: y, o and Esc are keys.
+#. Translators: y, o, and Esc are keys.
 #: crates/insulr-gtk/src/copymode.rs
 msgid "y copies the selection · o goes to its other end · Esc stops selecting"
 msgstr ""
 
-#. Translators: v, V, y, / and q are keys.
+#. Translators: v, V, y, /, and q are keys.
 #: crates/insulr-gtk/src/copymode.rs
 msgid "v selects · V selects rows · y copies the row · / finds · q leaves"
 msgstr ""
@@ -1993,7 +1993,7 @@ msgstr ""
 #. machine's.
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
-"Its CPU, memory and disk under Host, at the bottom of the sidebar, and in "
+"Its CPU, memory, and disk under Host, at the bottom of the sidebar, and in "
 "Resource Usage"
 msgstr ""
 
@@ -2232,14 +2232,14 @@ msgid ""
 "The panes that need attention and the agents at work, above the host usage"
 msgstr ""
 
-#. Translators: What each machine uses of its CPU, memory and disk, not
-#. only the entry called Host.
+#. Translators: What each machine uses of its CPU, memory, and disk,
+#. not only the entry called Host.
 #: crates/insulr-gtk/src/dialogs.rs
 msgid "Host usage"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
-msgid "Each machine's CPU, memory and disk, at the bottom"
+msgid "Each machine's CPU, memory, and disk, at the bottom"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
@@ -2562,7 +2562,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
-"Below 100%, the desktop shows through the panes. Ghostty, Kitty and the "
+"Below 100%, the desktop shows through the panes. Ghostty, Kitty, and the "
 "other terminals draw their own"
 msgstr ""
 
@@ -2572,7 +2572,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
-"Below 100%, the desktop shows through the header bar, the tab bar and the "
+"Below 100%, the desktop shows through the header bar, the tab bar, and the "
 "sidebars"
 msgstr ""
 
@@ -2583,7 +2583,7 @@ msgstr ""
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
 "What shows through the background is blurred, on desktops that can, such as "
-"GNOME 51, KDE Plasma 6.7 and niri 26.04"
+"GNOME 51, KDE Plasma 6.7, and niri 26.04"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs crates/insulr-gtk/src/window/preferring.rs
@@ -2605,7 +2605,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
-"The panes behind the palette, Go To, a peek, a preview, a dialog and the "
+"The panes behind the palette, Go To, a peek, a preview, a dialog, and the "
 "expo are blurred"
 msgstr ""
 
@@ -2725,7 +2725,7 @@ msgstr ""
 
 #. Translators: Under "Panes glide", which goes before it.
 #: crates/insulr-gtk/src/dialogs.rs
-msgid "To their places as they open, close, move and change size"
+msgid "To their places as they open, close, move, and change size"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs crates/insulr-gtk/src/window/preferring.rs
@@ -2832,12 +2832,12 @@ msgstr ""
 
 #. Translators: Host is the name of the entry for this computer,
 #. which stays as it is, and Resource Usage a window. Their is the
-#. other machines'. sh, ssh devbox sh and docker exec -i box sh are
-#. commands.
+#. other machines'. sh, ssh devbox sh, and docker exec -i box sh
+#. are commands.
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
-"Their memory, CPU and disk show under Host, at the bottom of the sidebar and "
-"in Resource Usage. Each command runs sh on the host, reading what to run "
+"Their memory, CPU, and disk show under Host, at the bottom of the sidebar "
+"and in Resource Usage. Each command runs sh on the host, reading what to run "
 "from its input, such as ssh devbox sh or docker exec -i box sh. A connection "
 "that reports its usage from inside shows there too while it does."
 msgstr ""
@@ -3066,7 +3066,7 @@ msgid "The window's background opacity is under Look on the Window page."
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
-msgid "Typing, pasting and copying"
+msgid "Typing, pasting, and copying"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs crates/insulr-gtk/src/window/preferring.rs
@@ -3311,7 +3311,7 @@ msgstr ""
 #. Translators: Other is what the setting can be, for a
 #. browser of your own. Firefox and Chromium are programs.
 #: crates/insulr-gtk/src/dialogs.rs
-msgid "Firefox, Chromium and Other run in application panes"
+msgid "Firefox, Chromium, and Other run in application panes"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
@@ -3405,7 +3405,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
-"For VS Code, VSCodium and Zed. Only one editor instance can use each at a "
+"For VS Code, VSCodium, and Zed. Only one editor instance can use each at a "
 "time"
 msgstr ""
 
@@ -3542,7 +3542,7 @@ msgid "Needs you"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
-msgid "Waiting for permission, an answer or a sign-in"
+msgid "Waiting for permission, an answer, or a sign-in"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
@@ -3676,10 +3676,10 @@ msgstr ""
 msgid "Programs' own notifications"
 msgstr ""
 
-#. Translators: OSC 9, 99 and 777 are what terminals call these
+#. Translators: OSC 9, 99, and 777 are what terminals call these
 #. notifications.
 #: crates/insulr-gtk/src/dialogs.rs
-msgid "OSC 9, 99 and 777, such as Claude Code's"
+msgid "OSC 9, 99, and 777, such as Claude Code's"
 msgstr ""
 
 #. Translators: What becomes of programs' own notifications:
@@ -3736,7 +3736,7 @@ msgid "Once its output stops for a while, as when an AI agent waits for input"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
-msgid "Never: only agents, bells and triggers mark panes"
+msgid "Never: only agents, bells, and triggers mark panes"
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
@@ -3961,7 +3961,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
-"A set of keys for the shortcuts used most, in place of Page Up, Page Down "
+"A set of keys for the shortcuts used most, in place of Page Up, Page Down, "
 "and the function keys."
 msgstr ""
 
@@ -4162,11 +4162,19 @@ msgctxt "Left to {names}"
 msgid "application panes"
 msgstr ""
 
-#. Translators: The end of a list, whose other items are {items},
-#. with commas between them.
+#. Translators: A list of two things: {items} is the first, and {last}
+#. the second.
 #: crates/insulr-gtk/src/dialogs.rs
 #, rust-format
 msgid "{items} and {last}"
+msgstr ""
+
+#. Translators: The end of a list of three things or more, whose other
+#. items are {items}, with commas between them. Leave out the comma
+#. before "and" where your language has none there.
+#: crates/insulr-gtk/src/dialogs.rs
+#, rust-format
+msgid "{items}, and {last}"
 msgstr ""
 
 #. Translators: Alt+1 are keys.
@@ -4185,7 +4193,7 @@ msgid "Backspace turns it off, and Escape leaves it as it is."
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
-msgid "Use Ctrl, Alt or Super with that key, so typing still works."
+msgid "Use Ctrl, Alt, or Super with that key, so typing still works."
 msgstr ""
 
 #. Translators: {shortcuts} is what the keys do, such as “Next
@@ -4276,7 +4284,7 @@ msgstr ""
 msgid "Accent"
 msgstr ""
 
-#. Translators: {name} is a profile, a program or a pane type.
+#. Translators: {name} is a profile, a program, or a pane type.
 #: crates/insulr-gtk/src/dialogs.rs
 #, rust-format
 msgid "Edit {name}"
@@ -4291,8 +4299,8 @@ msgstr ""
 #. employer. "It's shown" is said of the profile.
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
-"A profile has its own workspaces, Host view and preferences, such as one for "
-"each workplace. Its color tints the window while it's shown."
+"A profile has its own workspaces, Host view, and preferences, such as one "
+"for each workplace. Its color tints the window while it's shown."
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
@@ -4589,7 +4597,7 @@ msgid ""
 "pane it's split from."
 msgstr ""
 
-#. Translators: bash, zsh and fish are shells.
+#. Translators: bash, zsh, and fish are shells.
 #: crates/insulr-gtk/src/dialogs.rs
 #, rust-format
 msgid ""
@@ -4614,7 +4622,7 @@ msgstr ""
 msgid "Links"
 msgstr ""
 
-#. Translators: $0, $1 and $9 stay as they are.
+#. Translators: $0, $1, and $9 stay as they are.
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
 "Ctrl+click on text matching a regular expression opens a URL or runs a "
@@ -4625,7 +4633,7 @@ msgstr ""
 msgid "Triggers"
 msgstr ""
 
-#. Translators: $0, $1 and $9 stay as they are.
+#. Translators: $0, $1, and $9 stay as they are.
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
 "Act when a line of output matches a regular expression. $0 is the match, $1 "
@@ -4684,7 +4692,7 @@ msgstr ""
 msgid "New Trigger"
 msgstr ""
 
-#. Translators: sh is a command, and $0, $9 and "$1" are typed
+#. Translators: sh is a command, and $0, $9, and "$1" are typed
 #. as they are.
 #: crates/insulr-gtk/src/dialogs.rs
 #, rust-format
@@ -4694,13 +4702,13 @@ msgid ""
 "word."
 msgstr ""
 
-#. Translators: Listening on :(\d+), $1, $0, $9 and \n stay as
+#. Translators: Listening on :(\d+), $1, $0, $9, and \n stay as
 #. they are.
 #: crates/insulr-gtk/src/dialogs.rs
 msgid ""
 "For example, Listening on :(\\d+) can notify with Up on port $1. The "
 "parameter is the notification's text, the pane's name, the text to type (\\n "
-"is Enter) or the command, which sh runs with $0 to $9 as its own parameters."
+"is Enter), or the command, which sh runs with $0 to $9 as its own parameters."
 msgstr ""
 
 #: crates/insulr-gtk/src/dialogs.rs
@@ -4717,7 +4725,7 @@ msgstr ""
 #, rust-format
 msgid ""
 "${title} is its active pane's title. In a terminal, ${directory}, $"
-"{directory_name}, ${branch}, ${host}, ${program}, ${agent_state} and $"
+"{directory_name}, ${branch}, ${host}, ${program}, ${agent_state}, and $"
 "{agent_said} are filled in too."
 msgstr ""
 
@@ -4730,7 +4738,7 @@ msgstr ""
 #, rust-format
 msgid ""
 "Empty goes back to its own title. ${title}, and in a terminal ${directory}, $"
-"{directory_name}, ${branch}, ${host}, ${program}, ${agent_state} and $"
+"{directory_name}, ${branch}, ${host}, ${program}, ${agent_state}, and $"
 "{agent_said}, are filled in."
 msgstr ""
 
@@ -4870,7 +4878,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/dialogs/setup.rs
 msgid ""
-"The terminal, browser and editor a profile's panes open. Those that aren't "
+"The terminal, browser, and editor a profile's panes open. Those that aren't "
 "installed can't be picked, and Preferences takes a command for others."
 msgstr ""
 
@@ -4925,7 +4933,7 @@ msgstr ""
 #. Translators: Tour is an item of the main menu.
 #: crates/insulr-gtk/src/dialogs/setup.rs
 msgid ""
-"A card in a corner of the window that goes through workspaces, panes, tabs "
+"A card in a corner of the window that goes through workspaces, panes, tabs, "
 "and the rest a step at a time, with the keys to try. Tour, in the main menu, "
 "shows it later"
 msgstr ""
@@ -5062,7 +5070,8 @@ msgstr ""
 
 #: crates/insulr-gtk/src/environment.rs
 #, rust-format
-msgid "{name} isn't a usable environment variable name (letters, digits and _)"
+msgid ""
+"{name} isn't a usable environment variable name (letters, digits, and _)"
 msgstr ""
 
 #: crates/insulr-gtk/src/environment.rs
@@ -5101,7 +5110,7 @@ msgstr ""
 
 #. Translators: Its is the other machine's, and here is this computer.
 #: crates/insulr-gtk/src/far.rs
-msgid "Its terminals run there; applications, browsers and viewers here"
+msgid "Its terminals run there; applications, browsers, and viewers here"
 msgstr ""
 
 #: crates/insulr-gtk/src/far.rs
@@ -5126,7 +5135,7 @@ msgstr ""
 msgid "Type to find a directory, or a path from / or ~"
 msgstr ""
 
-#. Translators: Up, Down, Tab and Enter are keys.
+#. Translators: Up, Down, Tab, and Enter are keys.
 #: crates/insulr-gtk/src/finder.rs
 msgid ""
 "Up and Down pick one, Tab fills it in to go on from, and Enter opens it."
@@ -5894,7 +5903,7 @@ msgid "The tab's arrangement places it"
 msgstr ""
 
 #. Translators: Let go of the keys held. {pane} is what that makes, such as
-#. "a terminal", "another browser" or a pane type's name. If it would need
+#. "a terminal", "another browser", or a pane type's name. If it would need
 #. another form here, use a colon: "Let go: {pane}".
 #: crates/insulr-gtk/src/panes.rs
 #, rust-format
@@ -7886,7 +7895,7 @@ msgstr ""
 
 #. Translators: When a line was written, such as "Monday 28 December
 #. 2026, 14:30:05". %A is the day of the week, %-d the day, %B the
-#. month's name, %Y the year and %H:%M:%S the time. They can go in
+#. month's name, %Y the year, and %H:%M:%S the time. They can go in
 #. another order with other words between them, and %-m is the month's
 #. number.
 #: crates/insulr-gtk/src/terminal.rs
@@ -7910,7 +7919,7 @@ msgstr ""
 #: crates/insulr-gtk/src/tour.rs
 msgid ""
 "Insulr keeps each project in a workspace of its own: its terminals, "
-"browsers, editors, viewers and other programs side by side in panes, with "
+"browsers, editors, viewers, and other programs side by side in panes, with "
 "the directory and environment it needs. Host, at the top of the sidebar, is "
 "this computer outside any workspace.\n"
 "\n"
@@ -7923,7 +7932,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/tour.rs
 msgid ""
-"The + button in the sidebar makes a pane, a tab, a window, a workspace or a "
+"The + button in the sidebar makes a pane, a tab, a window, a workspace, or a "
 "profile. A workspace is a name and a directory its terminals start in. "
 "Profiles, from their button in the header, keep sets of workspaces and "
 "preferences apart, each with a look of its own."
@@ -7950,12 +7959,12 @@ msgstr ""
 msgid "Splitting panes"
 msgstr ""
 
-#. Translators: B, A, V, E and C are keys.
+#. Translators: B, A, V, E, and C are keys.
 #: crates/insulr-gtk/src/tour.rs
 msgid ""
 "Split the pane you're in. Let go of the keys for a terminal, or keep holding "
 "them and press B for a browser, A for an application, V for a viewer, E for "
-"an editor or C for a connection. Pressing the keys again while holding them "
+"an editor, or C for a connection. Pressing the keys again while holding them "
 "splits once more. The + button in the focused pane's header splits it too."
 msgstr ""
 
@@ -8037,7 +8046,7 @@ msgid "Maximize the pane"
 msgstr ""
 
 #: crates/insulr-gtk/src/tour.rs
-msgid "Move, arrange or maximize a pane"
+msgid "Move, arrange, or maximize a pane"
 msgstr ""
 
 #. Translators: Escape is a key. Save as Layout… is an item of a
@@ -8076,7 +8085,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/tour.rs
 msgid ""
-"The command palette finds any command, pane, tab, workspace, profile or "
+"The command palette finds any command, pane, tab, workspace, profile, or "
 "preference from a few letters. The find bar finds text in what a terminal "
 "has shown or in a page, and copy mode selects a terminal's from the "
 "keyboard. The main menu opens the palette too."
@@ -8101,7 +8110,7 @@ msgstr ""
 #: crates/insulr-gtk/src/tour.rs
 msgid ""
 "The queue lists the panes waiting on you: a pane joins it when its agent "
-"finishes, fails or waits for an answer, or when it shows something new out "
+"finishes, fails, or waits for an answer, or when it shows something new out "
 "of sight, and leaves once you've seen it. The bell in the header bar counts "
 "it and opens it, beside the history of everything Insulr has told you, which "
 "stays there rather than popping up while you work. Insulr's icon in the "
@@ -8125,19 +8134,19 @@ msgid "Open the queue"
 msgstr ""
 
 #: crates/insulr-gtk/src/tour.rs
-msgid "Viewers, editors and programs"
+msgid "Viewers, editors, and programs"
 msgstr ""
 
 #. Translators: insulr open viewer FILE is a command, whose FILE
 #. can be translated.
 #: crates/insulr-gtk/src/tour.rs
 msgid ""
-"A viewer shows Markdown as GitHub does, and images, video, audio and PDFs, "
+"A viewer shows Markdown as GitHub does, and images, video, audio, and PDFs, "
 "again each time they change: Ctrl+click a file's path in a terminal, or run "
 "“insulr open viewer FILE” there. A program with windows started in a "
 "terminal, such as gitg, opens in a pane beside it, and pages a workspace's "
 "terminals open go to its browser. Preferences, in the main menu, pick the "
-"terminal, browser, editor and viewer, any program included."
+"terminal, browser, editor, and viewer, any program included."
 msgstr ""
 
 #: crates/insulr-gtk/src/tour.rs
@@ -8151,7 +8160,7 @@ msgstr ""
 #: crates/insulr-gtk/src/tour.rs
 msgid ""
 "Resource usage, which the meters at the foot of the sidebar open, adds up "
-"what each pane's programs use, by tab, workspace, window and profile. The "
+"what each pane's programs use, by tab, workspace, window, and profile. The "
 "cheatsheet lists the keys for moving around while you hold it, and "
 "Preferences change any of them. That's the tour; the main menu has it again."
 msgstr ""
@@ -8300,7 +8309,7 @@ msgstr[1] ""
 msgid "Disk"
 msgstr ""
 
-#. Translators: {cpu} is such as 12.5%, {memory} such as 1.2 GB
+#. Translators: {cpu} is such as 12.5%, {memory} such as 1.2 GB,
 #. and {processes} such as 3 processes.
 #: crates/insulr-gtk/src/usage.rs
 #, rust-format
@@ -8409,7 +8418,7 @@ msgid "This is Insulr's own rendering."
 msgstr ""
 
 #: crates/insulr-gtk/src/viewer.rs
-msgid "Markdown, tables, images, video, audio and PDFs"
+msgid "Markdown, tables, images, video, audio, and PDFs"
 msgstr ""
 
 #: crates/insulr-gtk/src/viewer.rs
@@ -8432,7 +8441,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/viewer.rs
 msgid ""
-"Markdown shows as GitHub renders it, and images, video, audio and PDFs as a "
+"Markdown shows as GitHub renders it, and images, video, audio, and PDFs as a "
 "browser shows them, each again when it changes."
 msgstr ""
 
@@ -8580,7 +8589,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/insulr-gtk/src/window.rs
-msgid "Tabs, workspaces and profiles"
+msgid "Tabs, workspaces, and profiles"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
@@ -8686,7 +8695,7 @@ msgstr ""
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
 msgid ""
-"How the stack shows its panes|: as tabs along the header, down the left or "
+"How the stack shows its panes|: as tabs along the header, down the left, or "
 "down the right, or as an accordion"
 msgstr ""
 
@@ -8725,7 +8734,7 @@ msgstr ""
 #: crates/insulr-gtk/src/window.rs
 msgid ""
 "Move the focus out of the pane|: to the sidebar, then the tabs, the header "
-"bar and back, where Tab and the arrows go on"
+"bar, and back, where Tab and the arrows go on"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
@@ -8788,15 +8797,15 @@ msgstr ""
 #: crates/insulr-gtk/src/window.rs
 msgid ""
 "Change the pane to another kind|, keeping it to change back to: hold the "
-"keys and press T, B, A, V, E or C, or tap them to go back to the kind it was"
+"keys and press T, B, A, V, E, or C, or tap them to go back to the kind it was"
 msgstr ""
 
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
 msgid ""
 "In a tab that scrolls sideways, step the pane's column through a third, "
-"half, two thirds and all of the tab|; in one arranged with a main pane, step "
-"that pane's share"
+"half, two thirds, and all of the tab|; in one arranged with a main pane, "
+"step that pane's share"
 msgstr ""
 
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
@@ -8891,8 +8900,8 @@ msgstr ""
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
 msgid ""
-"New tab|: a terminal, or hold the keys and press B, A, V, E or C for another "
-"kind"
+"New tab|: a terminal, or hold the keys and press B, A, V, E, or C for "
+"another kind"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
@@ -9093,7 +9102,7 @@ msgstr ""
 
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
-msgid "Go to a pane, workspace or profile by name|, those used last first"
+msgid "Go to a pane, workspace, or profile by name|, those used last first"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
@@ -9110,8 +9119,8 @@ msgstr ""
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
 msgid ""
-"The queue|: every pane of the profile that needs you, failed, is done or has "
-"new output, to go to or put aside"
+"The queue|: every pane of the profile that needs you, failed, is done, or "
+"has new output, to go to or put aside"
 msgstr ""
 
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
@@ -9142,7 +9151,7 @@ msgstr ""
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
 msgid ""
-"In Go To, the queue and the expo|: every profile's panes, or only this "
+"In Go To, the queue, and the expo|: every profile's panes, or only this "
 "profile's"
 msgstr ""
 
@@ -9314,13 +9323,13 @@ msgstr ""
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
 msgid ""
-"Cheatsheet for moving between panes, tabs, workspaces and profiles|: hold "
+"Cheatsheet for moving between panes, tabs, workspaces, and profiles|: hold "
 "the keys, or press them a moment to keep it until Esc"
 msgstr ""
 
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
-msgid "Sidebar|: full, compact or hidden"
+msgid "Sidebar|: full, compact, or hidden"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
@@ -9424,7 +9433,7 @@ msgstr ""
 
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
-msgid "Set up Insulr|: its look, keys, layout, programs and agents"
+msgid "Set up Insulr|: its look, keys, layout, programs, and agents"
 msgstr ""
 
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
@@ -9442,15 +9451,15 @@ msgstr ""
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
 msgid ""
-"About Insulr|: its version, where to read about it and where to report a "
+"About Insulr|: its version, where to read about it, and where to report a "
 "problem"
 msgstr ""
 
 #. Translators: Put one | where the short form of this ends, as the text has. What's before it shows alone where there's little room. The | never shows.
 #: crates/insulr-gtk/src/window.rs
 msgid ""
-"Copy what a bug report needs|: the versions of Insulr, insulrd and what they "
-"run on, and the profile's choices"
+"Copy what a bug report needs|: the versions of Insulr, insulrd, and what "
+"they run on, and the profile's choices"
 msgstr ""
 
 #. Translators: Its tabs are tab characters.
@@ -9751,21 +9760,21 @@ msgid "{name} again"
 msgstr ""
 
 #. Translators: {pane} is what letting go of the keys held makes, such
-#. as "a terminal", "another browser" or a pane type's name.
+#. as "a terminal", "another browser", or a pane type's name.
 #: crates/insulr-gtk/src/window.rs
 #, rust-format
 msgid "New tab: {pane}, or hold for another kind"
 msgstr ""
 
 #. Translators: {pane} is what letting go of the keys held makes, such
-#. as "a terminal", "another browser" or a pane type's name.
+#. as "a terminal", "another browser", or a pane type's name.
 #: crates/insulr-gtk/src/window.rs
 #, rust-format
 msgid "Split right: {pane}, or hold for another kind"
 msgstr ""
 
 #. Translators: {pane} is what letting go of the keys held makes, such
-#. as "a terminal", "another browser" or a pane type's name.
+#. as "a terminal", "another browser", or a pane type's name.
 #: crates/insulr-gtk/src/window.rs
 #, rust-format
 msgid "Split down: {pane}, or hold for another kind"
@@ -9897,7 +9906,7 @@ msgid "Terminals and browsers on this computer, outside any workspace"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
-msgid "New pane, tab, window, workspace or profile"
+msgid "New pane, tab, window, workspace, or profile"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
@@ -9919,7 +9928,7 @@ msgstr ""
 #: crates/insulr-gtk/src/window.rs
 msgid ""
 "Create a workspace with the + button. Each one has a directory, environment "
-"variables and a profile."
+"variables, and a profile."
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
@@ -10209,7 +10218,7 @@ msgid "{terminal} opens a terminal, {browser} a browser"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
-msgid "The header's buttons open terminals, browsers and applications"
+msgid "The header's buttons open terminals, browsers, and applications"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
@@ -10332,7 +10341,7 @@ msgid "Go To"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
-msgid "Panes, workspaces and profiles"
+msgid "Panes, workspaces, and profiles"
 msgstr ""
 
 #. Translators: {place} is a workspace and its tab,
@@ -10907,7 +10916,7 @@ msgid "Give the tab's panes equal sizes"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
-msgid "Commands, preferences, workspaces, tabs and panes"
+msgid "Commands, preferences, workspaces, tabs, and panes"
 msgstr ""
 
 #: crates/insulr-gtk/src/window.rs
@@ -11181,7 +11190,7 @@ msgstr ""
 #: crates/insulr-gtk/src/window.rs
 msgid ""
 "None of the editors Insulr knows is installed: Neovim, Vim, Helix, Emacs, "
-"Micro, Nano, VS Code, VSCodium, Zed or GNOME Text Editor. Type a command to "
+"Micro, Nano, VS Code, VSCodium, Zed, or GNOME Text Editor. Type a command to "
 "run another."
 msgstr ""
 
@@ -12227,7 +12236,7 @@ msgid "For the profile {profile_name}."
 msgstr ""
 
 #: crates/insulr-gtk/src/window/preferring.rs
-msgid "Profile color, accent and icon…"
+msgid "Profile color, accent, and icon…"
 msgstr ""
 
 #: crates/insulr-gtk/src/window/preferring.rs
@@ -12262,10 +12271,10 @@ msgstr ""
 
 #. Translators: Page Up and Page Down are keys.
 #: crates/insulr-gtk/src/window/presets.rs
-msgid "Page Up, Page Down and the function keys"
+msgid "Page Up, Page Down, and the function keys"
 msgstr ""
 
-#. Translators: Page Up, Page Down and Fn are keys.
+#. Translators: Page Up, Page Down, and Fn are keys.
 #: crates/insulr-gtk/src/window/presets.rs
 msgid "Arrows and letters, for a keyboard with Page Up and Page Down behind Fn"
 msgstr ""
@@ -12353,7 +12362,7 @@ msgstr ""
 
 #: crates/insulr-gtk/src/window/queue.rs
 msgid ""
-"Nothing waits on you. A pane joins the queue when its agent finishes, fails "
+"Nothing waits on you. A pane joins the queue when its agent finishes, fails, "
 "or asks something, or when it shows something new out of sight, and leaves "
 "once you've seen it."
 msgstr ""

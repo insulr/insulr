@@ -192,7 +192,7 @@ pub fn color(from: &From, naming: cli::Naming) -> Result<(), String> {
         && !(color.starts_with('#') && gdk::RGBA::parse(color.as_str()).is_ok())
     {
         let names: Vec<&str> = crate::profiles::COLORS.iter().map(|(name, ..)| *name).collect();
-        return Err(format!("{color} isn't a color: give {} or #rrggbb", names.join(", ")));
+        return Err(format!("{color} isn't a color: give {}, or #rrggbb", names.join(", ")));
     }
     if naming.tab {
         app.color_tab(&page_of(&leaf)?, color.as_deref());
@@ -313,7 +313,7 @@ pub fn arrange(from: &From, arranging: cli::Arranging) -> Result<String, String>
         None => now.arrangement,
     };
     if !arrangement.has_main() && (main.is_some() || share.is_some() || mains.is_some()) {
-        return Err("--main, --share and --mains are for a tab arranged as main-stack or deck".into());
+        return Err("--main, --share, and --mains are for a tab arranged as main-stack or deck".into());
     }
     let scrolls = arrangement == Arrangement::Scroll;
     if !scrolls && arrangement != Arrangement::Grid && columns.is_some() {
@@ -325,7 +325,7 @@ pub fn arrange(from: &From, arranging: cli::Arranging) -> Result<String, String>
     }
     let side = match &main {
         Some(side) => {
-            MainSide::named(side).ok_or_else(|| format!("{side} isn't a side: give left, top, right or bottom"))?
+            MainSide::named(side).ok_or_else(|| format!("{side} isn't a side: give left, top, right, or bottom"))?
         }
         None => now.side,
     };
@@ -812,7 +812,7 @@ fn keys(app: &Rc<App>, set: Option<&str>) -> Result<String, String> {
     let preset = KeyPreset::ALL
         .iter()
         .find(|p| p.name() == name)
-        .ok_or_else(|| format!("there's no set of keys {name}: it's full, compact or prefix"))?;
+        .ok_or_else(|| format!("there's no set of keys {name}: it's full, compact, or prefix"))?;
     let changed = app.set_key_preset(*preset);
     Ok(changed
         .iter()

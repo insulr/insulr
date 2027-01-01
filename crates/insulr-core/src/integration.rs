@@ -65,7 +65,7 @@ const START: &str = r#"#!/bin/sh
 # Written by Insulr: runs the shell it's given, a login shell with -l after
 # it, so that it loads VTE's shell integration once its own startup files
 # have run. bash reads Insulr's script through ENV in POSIX mode, zsh through
-# ZDOTDIR and fish through XDG_DATA_DIRS, and each script puts those back as
+# ZDOTDIR, and fish through XDG_DATA_DIRS, and each script puts those back as
 # they were before any startup file of yours runs. Other shells start as
 # they are.
 shell=$1

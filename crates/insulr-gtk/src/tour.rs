@@ -60,7 +60,7 @@ const STEPS: &[Step] = &[
         body: gettext_noop(
             // Translators: Host is the name of the entry for this computer,
             // which stays as it is.
-            "Insulr keeps each project in a workspace of its own: its terminals, browsers, editors, viewers and \
+            "Insulr keeps each project in a workspace of its own: its terminals, browsers, editors, viewers, and \
                other programs side by side in panes, with the directory and environment it needs. Host, at the top \
                of the sidebar, is this computer outside any workspace.\n\nThis tour takes a minute. Try each step \
                as you go; it moves on once you have.",
@@ -72,7 +72,7 @@ const STEPS: &[Step] = &[
     Step {
         title: gettext_noop("Workspaces and profiles"),
         body: gettext_noop(
-            "The + button in the sidebar makes a pane, a tab, a window, a workspace or a profile. A workspace \
+            "The + button in the sidebar makes a pane, a tab, a window, a workspace, or a profile. A workspace \
                is a name and a directory its terminals start in. Profiles, from their button in the header, keep sets of \
                workspaces and preferences apart, each with a look of its own.",
         ),
@@ -88,9 +88,9 @@ const STEPS: &[Step] = &[
     Step {
         title: gettext_noop("Splitting panes"),
         body: gettext_noop(
-            // Translators: B, A, V, E and C are keys.
+            // Translators: B, A, V, E, and C are keys.
             "Split the pane you're in. Let go of the keys for a terminal, or keep holding them and press B for a \
-               browser, A for an application, V for a viewer, E for an editor or C for a connection. Pressing \
+               browser, A for an application, V for a viewer, E for an editor, or C for a connection. Pressing \
                the keys again while holding them splits once more. The + button in the focused pane's header \
                splits it too.",
         ),
@@ -132,7 +132,7 @@ const STEPS: &[Step] = &[
             ("resize-pane", gettext_noop("Resize: tap for equal sizes, hold to move dividers")),
             ("maximize-pane", gettext_noop("Maximize the pane")),
         ],
-        try_it: Some((ARRANGE, gettext_noop("Move, arrange or maximize a pane"))),
+        try_it: Some((ARRANGE, gettext_noop("Move, arrange, or maximize a pane"))),
         marks: &[PANE_HEADER],
     },
     Step {
@@ -158,7 +158,7 @@ const STEPS: &[Step] = &[
     Step {
         title: gettext_noop("Finding things"),
         body: gettext_noop(
-            "The command palette finds any command, pane, tab, workspace, profile or preference from a few \
+            "The command palette finds any command, pane, tab, workspace, profile, or preference from a few \
                letters. The find bar finds text in what a terminal has shown or in a page, and copy mode selects a \
                terminal's from the keyboard. The main menu opens the palette too.",
         ),
@@ -174,7 +174,7 @@ const STEPS: &[Step] = &[
     Step {
         title: gettext_noop("Panes that need you"),
         body: gettext_noop(
-            "The queue lists the panes waiting on you: a pane joins it when its agent finishes, fails or waits \
+            "The queue lists the panes waiting on you: a pane joins it when its agent finishes, fails, or waits \
                for an answer, or when it shows something new out of sight, and leaves once you've seen it. The \
                bell in the header bar counts it and opens it, beside the history of everything Insulr has told \
                you, which stays there rather than popping up while you work. Insulr's icon in the panel's tray \
@@ -189,15 +189,15 @@ const STEPS: &[Step] = &[
         marks: &[QUEUE],
     },
     Step {
-        title: gettext_noop("Viewers, editors and programs"),
+        title: gettext_noop("Viewers, editors, and programs"),
         body: gettext_noop(
             // Translators: insulr open viewer FILE is a command, whose FILE
             // can be translated.
-            "A viewer shows Markdown as GitHub does, and images, video, audio and PDFs, again each time they \
+            "A viewer shows Markdown as GitHub does, and images, video, audio, and PDFs, again each time they \
                change: Ctrl+click a file's path in a terminal, or run “insulr open viewer FILE” there. A program \
                with windows started in a terminal, such as gitg, opens in a pane beside it, and pages a \
                workspace's terminals open go to its browser. Preferences, in the main menu, pick the terminal, \
-               browser, editor and viewer, any program included.",
+               browser, editor, and viewer, any program included.",
         ),
         keys: &[],
         try_it: Some((VIEWER, gettext_noop("Open a file in a viewer"))),
@@ -207,7 +207,7 @@ const STEPS: &[Step] = &[
         title: gettext_noop("Keeping an eye on it"),
         body: gettext_noop(
             "Resource usage, which the meters at the foot of the sidebar open, adds up what each pane's \
-               programs use, by tab, workspace, window and profile. The cheatsheet lists the keys for moving around while you hold it, \
+               programs use, by tab, workspace, window, and profile. The cheatsheet lists the keys for moving around while you hold it, \
                and Preferences change any of them. That's the tour; the main menu has it again.",
         ),
         keys: &[

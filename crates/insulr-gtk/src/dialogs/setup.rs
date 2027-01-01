@@ -309,7 +309,7 @@ fn programs(profile: &Rc<Profile>, edit: Rc<Edit>) -> adw::PreferencesPage {
     let page = step(
         &gettext("What should panes run?"),
         &gettext(
-            "The terminal, browser and editor a profile's panes open. Those that aren't installed can't be picked, \
+            "The terminal, browser, and editor a profile's panes open. Those that aren't installed can't be picked, \
          and Preferences takes a command for others.",
         ),
     );
@@ -432,7 +432,7 @@ fn done(dialog: &adw::Dialog, tour: &Rc<Cell<bool>>) -> adw::PreferencesPage {
         .title(gettext("The tour"))
         .subtitle(gettext(
             // Translators: Tour is an item of the main menu.
-            "A card in a corner of the window that goes through workspaces, panes, tabs and the rest a step at a \
+            "A card in a corner of the window that goes through workspaces, panes, tabs, and the rest a step at a \
              time, with the keys to try. Tour, in the main menu, shows it later",
         ))
         .activatable_widget(&start)

@@ -1559,7 +1559,7 @@ pub fn address(target: &str, cwd: &std::path::Path, search: &str) -> Result<Stri
     if let Some((scheme, _)) = target.split_once("://") {
         return match scheme.to_ascii_lowercase().as_str() {
             "http" | "https" | "file" => Ok(target.to_string()),
-            other => Err(format!("the browser opens http, https and file addresses, not {other}")),
+            other => Err(format!("the browser opens http, https, and file addresses, not {other}")),
         };
     }
     let path = cwd.join(target);
@@ -1621,8 +1621,8 @@ fn start_title(workspace: &str) -> Said {
 fn landing(workspace: &str) -> String {
     let title = start_title(workspace).shown;
     let how = gettext(
-        // Translators: g, gh and w are typed before what's searched for.
-        "Type a URL or a search above (<code>g</code>, <code>gh</code> and <code>w</code> search Google, GitHub and \
+        // Translators: g, gh, and w are typed before what's searched for.
+        "Type a URL or a search above (<code>g</code>, <code>gh</code>, and <code>w</code> search Google, GitHub, and \
          Wikipedia), or a port such as <code>:5173</code> for that port on localhost.",
     );
     page(&title, &format!("<p class=dim dir=auto>{how}</p>"))

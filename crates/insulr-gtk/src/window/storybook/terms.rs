@@ -15,7 +15,7 @@ pub(super) fn components() -> Vec<Component> {
         Component::new("Terminal", "Terminal preview", preview)
             .about(
                 "The preview under Color scheme in Preferences: two small terminals in the terminals' font, a \
-                 little smaller, showing a prompt, a build's result and the palette, normal then bright, in the \
+                 little smaller, showing a prompt, a build's result, and the palette, normal then bright, in the \
                  scheme's dark and light colors.",
             )
             .args(font_args(vec![choice("scheme", "Color scheme", scheme_labels()).under("Scheme")]))

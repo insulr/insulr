@@ -8,14 +8,14 @@ use clap::builder::StyledStr;
 /// The groups `insulr --help` lists, each with its lines: the command on
 /// it and what it does.
 pub const GROUPS: [(&str, &[(&str, &str)]); 6] = [
-    ("Open", &[("open", "Open a terminal, a browser, a viewer, an editor or an app")]),
+    ("Open", &[("open", "Open a terminal, a browser, a viewer, an editor, or an app")]),
     (
         "What's open",
         &[
-            ("pane", "List, go to, close, name, color, move or resize panes"),
-            ("tab", "List, name, color, move or arrange tabs"),
+            ("pane", "List, go to, close, name, color, move, or resize panes"),
+            ("tab", "List, name, color, move, or arrange tabs"),
             ("window", "List the windows"),
-            ("terminal", "List, read, type into, wait on, log or attach to terminals"),
+            ("terminal", "List, read, type into, wait on, log, or attach to terminals"),
             ("app", "List or close the programs kept for application panes"),
             ("browser", "Read and use a browser pane that lets agents in"),
         ],
@@ -23,10 +23,10 @@ pub const GROUPS: [(&str, &[(&str, &str)]); 6] = [
     (
         "Workspaces",
         &[
-            ("workspace", "List, create, show, change or delete workspaces"),
-            ("profile", "List, create, show, rename or delete profiles"),
-            ("env", "List, create, set or delete a workspace's variables"),
-            ("connection", "List, save or delete what connection panes offer"),
+            ("workspace", "List, create, show, change, or delete workspaces"),
+            ("profile", "List, create, show, rename, or delete profiles"),
+            ("env", "List, create, set, or delete a workspace's variables"),
+            ("connection", "List, save, or delete what connection panes offer"),
             ("layout", "Apply or save a layout of tabs and panes"),
         ],
     ),
@@ -50,7 +50,7 @@ pub const GROUPS: [(&str, &[(&str, &str)]); 6] = [
         &[
             ("preferences", "Print or change preferences"),
             ("host", "Use the insulrd of another machine, over ssh"),
-            ("daemon", "Install, start or restart insulrd"),
+            ("daemon", "Install, start, or restart insulrd"),
             ("script", "Print a script that other programs or machines run"),
             ("debug", "Print what a bug report needs"),
         ],
@@ -62,9 +62,9 @@ pub const TOP_DESCRIPTION: &str = "\
 insulr opens Insulr, and with a command acts on what it shows: it opens \
 terminals and panes, reads and types into terminals, moves and names panes \
 and tabs, and changes workspaces, profiles, environment variables, \
-connections, layouts and preferences. Run in a pane's terminal, a command acts on that pane, in \
+connections, layouts, and preferences. Run in a pane's terminal, a command acts on that pane, in \
 its workspace. Run anywhere else, it acts on the active pane of the window \
-used last. Terminals, workspaces, profiles, variables and events are there \
+used last. Terminals, workspaces, profiles, variables, and events are there \
 with no window open; every other command needs Insulr open, except open, \
 which starts it.";
 
@@ -83,7 +83,7 @@ A command asks the insulrd of this machine. To ask another machine's:
       --host NAME       A host insulr host connect has linked to, or
                         $INSULR_HOST
 
-Terminals, workspaces, profiles, variables and events are there with no
+Terminals, workspaces, profiles, variables, and events are there with no
 window open. Every other command needs Insulr open, except open, which
 starts it.
 
@@ -247,9 +247,9 @@ Examples:
 
 pub const OPEN_EDITOR: &str = "\
 With --reuse, it opens in an editor pane of this workspace that takes files
-(Neovim, VS Code, VSCodium or Zed), one in this tab first, and else in a new
+(Neovim, VS Code, VSCodium, or Zed), one in this tab first, and else in a new
 one beside this pane. With --wait, it returns once the file is closed: other
-editors open it in a pane of their own, and VS Code, VSCodium and Zed wait
+editors open it in a pane of their own, and VS Code, VSCodium, and Zed wait
 themselves, in a pane that's there with --reuse. So EDITOR=\"insulr open
 editor --reuse --wait\" works for git and the like.
 
@@ -267,7 +267,7 @@ preferences turn that off. One that only uses X11 opens on the desktop then.
 insulr open app shows it in a pane, where xwayland-satellite is installed.
 
 With --here, insulr turns into COMMAND in this terminal: it gets this
-environment, prints here and stops at Ctrl+C, and each window it opens shows
+environment, prints here, and stops at Ctrl+C, and each window it opens shows
 in a pane. It exits with 127 when COMMAND can't be run, and otherwise as
 COMMAND does. A program that only uses X11 fails to start with it.
 
@@ -284,7 +284,7 @@ Examples:
   eval \"$(insulr open app --env)\"";
 
 pub const PANES: &str = "\
-A line each: its number, terminal, kind, workspace, tab, agent's state and
+A line each: its number, terminal, kind, workspace, tab, agent's state, and
 title. insulr terminal list lists the terminals kept running, which includes
 those no window shows.
 
@@ -322,7 +322,7 @@ pub const SEND_KEYS: &str = "\
 Keys:
   Enter, Escape, Tab, Backspace, Space, Up, Down, Left, Right, Home, End,
   PageUp, PageDown, Insert, Delete, F1 to F12, or a character, after any of
-  Ctrl, Alt, Shift and Super: ctrl+left, <Control>Left or C-Left, with M-
+  Ctrl, Alt, Shift, and Super: ctrl+left, <Control>Left, or C-Left, with M-
   for Alt and S- for Shift. Each goes as a terminal sends it to the program
   there, in the modes the program has set.";
 
@@ -522,7 +522,7 @@ whatever runs this.";
 pub const LABEL: &str = "\
 Labels are for programs that open panes to mark them, and find them again in
 insulr pane list --json or the pane.opened event. Insulr doesn't read them.
-A key is up to 64 letters, digits and - _ . / : characters, and a value up
+A key is up to 64 letters, digits, and - _ . / : characters, and a value up
 to 1024 bytes. insulr open --label gives them as it opens a pane. Without
 KEY=VALUE or --remove, it prints the pane's labels, one KEY=VALUE a line.
 
@@ -532,7 +532,7 @@ Examples:
   insulr pane label --pane 4 --remove task";
 
 pub const COLOR: &str = "\
-The accent colors: blue, teal, green, yellow, orange, red, pink, purple and
+The accent colors: blue, teal, green, yellow, orange, red, pink, purple, and
 slate.";
 
 pub const MOVE_USAGE: &str = "\
@@ -552,7 +552,7 @@ Where:
 
 The pane that moves takes the focus, whatever runs this.
 
-In a tab whose arrangement places its panes, right, down, left and up turn
+In a tab whose arrangement places its panes, right, down, left, and up turn
 the tab manual, unless they take the pane out of a stack you made.
 
 insulr tab move moves a pane's whole tab to another window.";
@@ -570,7 +570,7 @@ The arrangements:
   monocle      All in one stack
   manual       Where each split puts them
 
---main, --share and --mains are for main-stack and deck, and --columns for
+--main, --share, and --mains are for main-stack and deck, and --columns for
 grid and scroll. In a tab that scrolls, --columns is how many fit across it,
 from 1 to 6, each column it has taking that share of it; 0 has as many as
 the window has. With one of them and no NAME, the tab keeps its
@@ -583,7 +583,7 @@ the tab manual.";
 
 pub const WORKSPACE: &str = "\
 NAME is a workspace's name. When two profiles have one called that, it's the
-workspace's key: its profile's id, a slash and the name, as in work/app1.
+workspace's key: its profile's id, a slash, and the name, as in work/app1.
 
 A workspace's environment variables are under insulr env, and its startup
 layout under insulr layout. insulr open terminal --workspace NAME opens a
@@ -627,7 +627,7 @@ Examples:
   printf %s \"$KEY\" | insulr env set API_KEY --workspace app1";
 
 pub const SOURCES: &str = "\
-SOURCE is a built-in source's id, ssh, docker, podman, sbx, kubernetes or
+SOURCE is a built-in source's id, ssh, docker, podman, sbx, kubernetes, or
 shells, or any source's title.";
 
 pub const LAYOUT: &str = "\
@@ -667,7 +667,7 @@ Examples:
 
 pub const DEBUG_INFO: &str = "\
 It asks the Insulr that's open, and works with no window open too. It names
-no workspace, file or secret, so it can go in a bug report as it is. Copy
+no workspace, file, or secret, so it can go in a bug report as it is. Copy
 Debug Info, in the main menu, copies the same.
 
 Examples:
@@ -794,7 +794,7 @@ Brings the link up first when it's down, as insulr host connect does, so
 ssh asks in this terminal. The Insulr it opens is one of its own, apart
 from the one of this machine: it shows and makes the host's terminals and
 workspaces, which run there, and keeps going when this terminal closes. Its
-application, browser and viewer panes run on this machine.
+application, browser, and viewer panes run on this machine.
 
 Example:
   insulr host open devbox";

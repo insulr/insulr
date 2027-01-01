@@ -343,7 +343,7 @@ impl Finder {
         }
         if found.is_empty() {
             let note = match (self.entry.text().is_empty(), self.reading.get()) {
-                // Translators: Up, Down, Tab and Enter are keys.
+                // Translators: Up, Down, Tab, and Enter are keys.
                 (true, _) => gettext("Up and Down pick one, Tab fills it in to go on from, and Enter opens it."),
                 (false, true) => gettext("Still looking…"),
                 (false, false) => gettext("Nothing matches"),

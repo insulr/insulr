@@ -50,8 +50,8 @@ impl KeyPreset {
     pub fn about(self) -> String {
         match self {
             // Translators: Page Up and Page Down are keys.
-            KeyPreset::Full => gettext("Page Up, Page Down and the function keys"),
-            // Translators: Page Up, Page Down and Fn are keys.
+            KeyPreset::Full => gettext("Page Up, Page Down, and the function keys"),
+            // Translators: Page Up, Page Down, and Fn are keys.
             KeyPreset::Compact => gettext("Arrows and letters, for a keyboard with Page Up and Page Down behind Fn"),
             // Translators: Ctrl+B are keys, and tmux is a program.
             KeyPreset::Prefix => gettext("Ctrl+B, let go, then a key, as in tmux"),

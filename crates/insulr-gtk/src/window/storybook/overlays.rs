@@ -15,7 +15,7 @@ pub(super) fn components() -> Vec<Component> {
     vec![
         Component::new("Overlays", "Cheatsheet", cheatsheet_card)
             .about(
-                "The keys for moving between panes, stacks, tabs, workspaces and profiles, as they are now, over \
+                "The keys for moving between panes, stacks, tabs, workspaces, and profiles, as they are now, over \
                  the panes while the cheatsheet's keys are held. Pressed only a moment, they leave it open. A \
                  shortcut without keys is left out, and so is a part with none.",
             )
@@ -244,7 +244,7 @@ const CARGO_WATCH: Screen = (
 );
 const NVIM: Screen = (
     "nvim",
-    "\x1b[34m# Insulr\x1b[0m\n\nWorkspaces of terminals, browsers and apps.\n\n\x1b[34m## Panes\x1b[0m\n\nSplit a \
+    "\x1b[34m# Insulr\x1b[0m\n\nWorkspaces of terminals, browsers, and apps.\n\n\x1b[34m## Panes\x1b[0m\n\nSplit a \
      pane with \x1b[33mCtrl+Alt+R\x1b[0m.\n\x1b[2m~\x1b[0m\n\x1b[2m~\x1b[0m",
 );
 const TAIL: Screen = (

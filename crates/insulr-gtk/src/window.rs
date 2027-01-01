@@ -164,7 +164,7 @@ const fn in_viewer(id: &'static str, title: Text, accels: &'static str, name: &'
 }
 
 const PANES: Text = gettext_noop("Panes");
-const TABS: Text = gettext_noop("Tabs, workspaces and profiles");
+const TABS: Text = gettext_noop("Tabs, workspaces, and profiles");
 const WINDOW: Text = gettext_noop("Window");
 const TERMINALS: Text = gettext_noop("Terminals");
 const TERMINALS_AND_BROWSERS: Text = gettext_noop("Terminals and browsers");
@@ -388,7 +388,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
         panes::TABS_ID,
         PANES,
         headed!(
-            "How the stack shows its panes|: as tabs along the header, down the left or down the right, or as an accordion",
+            "How the stack shows its panes|: as tabs along the header, down the left, or down the right, or as an accordion",
         ),
         "",
         |a, _| a.active_leaf().is_some_and(|l| panes::step_tabs(&l)),
@@ -444,7 +444,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
         PANES,
         headed!(
             // Translators: Tab is a key.
-            "Move the focus out of the pane|: to the sidebar, then the tabs, the header bar and back, where Tab and the \
+            "Move the focus out of the pane|: to the sidebar, then the tabs, the header bar, and back, where Tab and the \
          arrows go on",
         ),
         "",
@@ -518,7 +518,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
         CHANGE_KIND,
         PANES,
         headed!(
-            "Change the pane to another kind|, keeping it to change back to: hold the keys and press T, B, A, V, E or C, \
+            "Change the pane to another kind|, keeping it to change back to: hold the keys and press T, B, A, V, E, or C, \
          or tap them to go back to the kind it was",
         ),
         "<Alt><Shift>c",
@@ -528,7 +528,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
         "column-width",
         PANES,
         headed!(
-            "In a tab that scrolls sideways, step the pane's column through a third, half, two thirds and all of the tab|; \
+            "In a tab that scrolls sideways, step the pane's column through a third, half, two thirds, and all of the tab|; \
          in one arranged with a main pane, step that pane's share",
         ),
         "<Alt><Shift>w",
@@ -628,7 +628,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
     bind(
         NEW_TAB,
         TABS,
-        headed!("New tab|: a terminal, or hold the keys and press B, A, V, E or C for another kind"),
+        headed!("New tab|: a terminal, or hold the keys and press B, A, V, E, or C for another kind"),
         "<Control><Shift>t",
         |a, i| a.start_tab_chord(NEW_TAB, i, TabPlace::End),
     ),
@@ -832,7 +832,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
     bind(
         "go-to",
         TABS,
-        headed!("Go to a pane, workspace or profile by name|, those used last first"),
+        headed!("Go to a pane, workspace, or profile by name|, those used last first"),
         "<Control><Alt>g",
         |a, _| {
             a.open_go_to();
@@ -854,7 +854,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
         QUEUE,
         TABS,
         headed!(
-            "The queue|: every pane of the profile that needs you, failed, is done or has new output, to go to or put \
+            "The queue|: every pane of the profile that needs you, failed, is done, or has new output, to go to or put \
          aside",
         ),
         "<Control><Alt>q",
@@ -894,7 +894,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
     bind(
         ALL_PROFILES,
         TABS,
-        headed!("In Go To, the queue and the expo|: every profile's panes, or only this profile's"),
+        headed!("In Go To, the queue, and the expo|: every profile's panes, or only this profile's"),
         "<Control><Alt>a",
         |a, _| a.toggle_all_profiles_in_expo(),
     ),
@@ -1078,13 +1078,13 @@ pub const SHORTCUTS: &[Shortcut] = &[
         cheatsheet::ID,
         WINDOW,
         headed!(
-            "Cheatsheet for moving between panes, tabs, workspaces and profiles|: hold the keys, or press them a moment \
+            "Cheatsheet for moving between panes, tabs, workspaces, and profiles|: hold the keys, or press them a moment \
          to keep it until Esc",
         ),
         "<Control>question",
         |a, i| a.cheatsheet.toggle(i),
     ),
-    bind("sidebar", WINDOW, headed!("Sidebar|: full, compact or hidden"), "F9", |a, _| a.cycle_sidebar()),
+    bind("sidebar", WINDOW, headed!("Sidebar|: full, compact, or hidden"), "F9", |a, _| a.cycle_sidebar()),
     action("sidebar-right", WINDOW, gettext_noop("Sidebar on the left or the right"), "", "sidebar-right"),
     action(
         "sidebar-meter",
@@ -1180,7 +1180,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
         PASS_SHORTCUTS,
     ),
     action("tour", WINDOW, headed!("The tour|: what Insulr is, and how to work in it"), "", "tour"),
-    action("setup", WINDOW, headed!("Set up Insulr|: its look, keys, layout, programs and agents"), "", "setup"),
+    action("setup", WINDOW, headed!("Set up Insulr|: its look, keys, layout, programs, and agents"), "", "setup"),
     action("preferences", WINDOW, gettext_noop("Preferences"), "", "preferences"),
     action(
         RESTART_DAEMON,
@@ -1195,7 +1195,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
     action(
         ABOUT,
         WINDOW,
-        headed!("About Insulr|: its version, where to read about it and where to report a problem"),
+        headed!("About Insulr|: its version, where to read about it, and where to report a problem"),
         "",
         ABOUT,
     ),
@@ -1203,7 +1203,7 @@ pub const SHORTCUTS: &[Shortcut] = &[
         COPY_DEBUG_INFO,
         WINDOW,
         headed!(
-            "Copy what a bug report needs|: the versions of Insulr, insulrd and what they run on, and the profile's choices",
+            "Copy what a bug report needs|: the versions of Insulr, insulrd, and what they run on, and the profile's choices",
         ),
         "",
         COPY_DEBUG_INFO,
@@ -1825,13 +1825,13 @@ fn let_go_makes(leaf: &gtk::Widget) -> String {
 fn tool_tip(id: &str, pane: &str) -> String {
     let tip = match id {
         // Translators: {pane} is what letting go of the keys held makes, such
-        // as "a terminal", "another browser" or a pane type's name.
+        // as "a terminal", "another browser", or a pane type's name.
         NEW_TAB => gettext!("New tab: {pane}, or hold for another kind", pane),
         // Translators: {pane} is what letting go of the keys held makes, such
-        // as "a terminal", "another browser" or a pane type's name.
+        // as "a terminal", "another browser", or a pane type's name.
         "split-right" => gettext!("Split right: {pane}, or hold for another kind", pane),
         // Translators: {pane} is what letting go of the keys held makes, such
-        // as "a terminal", "another browser" or a pane type's name.
+        // as "a terminal", "another browser", or a pane type's name.
         "split-down" => gettext!("Split down: {pane}, or hold for another kind", pane),
         _ => gettext("Find in the terminal's output or the page, or stop"),
     };
@@ -3865,7 +3865,7 @@ impl App {
         let add_menu = gio::Menu::new();
         let add = gtk::MenuButton::builder()
             .icon_name("list-add-symbolic")
-            .tooltip_text(gettext("New pane, tab, window, workspace or profile"))
+            .tooltip_text(gettext("New pane, tab, window, workspace, or profile"))
             .menu_model(&add_menu)
             .build();
         let sidebar_header =
@@ -4032,7 +4032,7 @@ impl App {
             .icon_name("computer-symbolic")
             .title(gettext("No workspace selected"))
             .description(gettext(
-                "Create a workspace with the + button. Each one has a directory, environment variables and a profile.",
+                "Create a workspace with the + button. Each one has a directory, environment variables, and a profile.",
             ))
             .build();
         content.add_named(&empty, Some(""));
@@ -7900,7 +7900,7 @@ impl App {
                 browser
             ))
             .to_string(),
-            _ => gettext("The header's buttons open terminals, browsers and applications"),
+            _ => gettext("The header's buttons open terminals, browsers, and applications"),
         };
         // A workspace with a startup layout can open on it again.
         let startup = gtk::Button::builder()
@@ -11084,7 +11084,7 @@ impl App {
         let list = palette::List {
             title: pgettext_noop("an action", "Go To"),
             name: pgettext_noop("an action", "Go To"),
-            placeholder: gettext_noop("Panes, workspaces and profiles"),
+            placeholder: gettext_noop("Panes, workspaces, and profiles"),
             empty: None,
             hint: String::new(),
             fold: None,
@@ -13834,7 +13834,7 @@ impl App {
         palette::open(
             self,
             said!("Command Palette"),
-            &gettext("Commands, preferences, workspaces, tabs and panes"),
+            &gettext("Commands, preferences, workspaces, tabs, and panes"),
             items,
         );
     }
@@ -15517,7 +15517,7 @@ fn file_in_title(title: &str, dir: Option<&str>) -> Option<PathBuf> {
 
 /// What an editor pane says when no editor it knows is installed.
 const NO_EDITOR: Text = gettext_noop(
-    "None of the editors Insulr knows is installed: Neovim, Vim, Helix, Emacs, Micro, Nano, VS Code, VSCodium, Zed or \
+    "None of the editors Insulr knows is installed: Neovim, Vim, Helix, Emacs, Micro, Nano, VS Code, VSCodium, Zed, or \
      GNOME Text Editor. Type a command to run another.",
 );
 
@@ -15603,7 +15603,7 @@ fn compact_sidebar(app: &adw::Application, host_number: &gtk::Label, host_cues: 
     let workspaces = view_list(&gettext("Workspaces"));
     let add = gtk::MenuButton::builder()
         .icon_name("list-add-symbolic")
-        .tooltip_text(gettext("New pane, tab, window, workspace or profile"))
+        .tooltip_text(gettext("New pane, tab, window, workspace, or profile"))
         .halign(gtk::Align::Center)
         .css_classes(["flat"])
         .build();

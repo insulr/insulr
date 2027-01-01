@@ -81,14 +81,14 @@ and the reason on standard error, 2 for a mistake in how it was run, and
 124 when Insulr has stopped answering.
 .BR read ,
 .BR send ,
-.B wait
+.BR wait ,
 and
 .B attach
 have more, which their pages list.
 .SH FILES
 .TP
 .I ~/.config/insulr/
-Settings, profiles, workspaces and layouts.
+Settings, profiles, workspaces, and layouts.
 .TP
 .I ~/.local/state/insulr/machines/HOST/windows.dev.insulr.Insulr.json
 Insulr's windows, which insulrd keeps: where each shows the terminals

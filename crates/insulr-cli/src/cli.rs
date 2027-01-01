@@ -45,13 +45,13 @@ pub enum Cmd {
     #[command(override_usage = "insulr open KIND [OPTIONS]", subcommand_value_name = "KIND")]
     #[command(subcommand_help_heading = "Kinds", after_help = help::styled(help::OPEN))]
     Open(OpenArgs),
-    /// List, go to, close, name, color, move or resize panes
+    /// List, go to, close, name, color, move, or resize panes
     Pane(PaneArgs),
-    /// List, name, color or move tabs
+    /// List, name, color, or move tabs
     Tab(TabArgs),
     /// List the windows
     Window(WindowArgs),
-    /// List, read, type into, wait on, log, attach to or kill terminals
+    /// List, read, type into, wait on, log, attach to, or kill terminals
     Terminal(TerminalArgs),
     /// List or close the programs kept for application panes
     #[command(after_help = help::styled(help::APP))]
@@ -59,15 +59,15 @@ pub enum Cmd {
     /// Read and use a browser pane that lets agents in
     #[command(after_help = help::styled(help::BROWSER))]
     Browser(BrowserArgs),
-    /// List, create, show, change or delete workspaces
+    /// List, create, show, change, or delete workspaces
     #[command(after_help = help::styled(help::WORKSPACE))]
     Workspace(Workspace),
-    /// List, create, show, rename or delete profiles
+    /// List, create, show, rename, or delete profiles
     Profile(Profile),
-    /// List, create, set or delete a workspace's variables
+    /// List, create, set, or delete a workspace's variables
     #[command(after_help = help::styled(help::ENV))]
     Env(Env),
-    /// List, save or delete what connection panes offer
+    /// List, save, or delete what connection panes offer
     Connection(Connection),
     /// Apply or save a layout of tabs and panes
     #[command(after_help = help::styled(help::LAYOUT))]
@@ -87,10 +87,10 @@ pub enum Cmd {
     /// Print or change preferences
     #[command(after_help = help::styled(help::PREFERENCES))]
     Preferences(Preferences),
-    /// List, connect to, disconnect from or install Insulr on other machines
+    /// List, connect to, disconnect from, or install Insulr on other machines
     #[command(after_help = help::styled(help::HOST))]
     Host(HostArgs),
-    /// Install, start or restart insulrd
+    /// Install, start, or restart insulrd
     Daemon(Daemon),
     /// Print a script that other programs or machines run
     Script(Script),
@@ -729,7 +729,7 @@ pub struct Resize {
 pub struct Change {
     #[command(flatten)]
     pub target: PaneOnly,
-    /// terminal, local, browser, viewer, editor, app or connection, or a
+    /// terminal, local, browser, viewer, editor, app, or connection, or a
     /// pane type's name
     #[arg(value_name = "KIND")]
     pub kind: String,
@@ -787,11 +787,11 @@ pub enum TabCmd {
     Arrange {
         #[command(flatten)]
         target: TabOf,
-        /// scroll, main-stack, deck, grid, monocle or manual; how it's
+        /// scroll, main-stack, deck, grid, monocle, or manual; how it's
         /// arranged now when left out
         #[arg(value_name = "NAME")]
         name: Option<String>,
-        /// The side the main pane is on: left, top, right or bottom
+        /// The side the main pane is on: left, top, right, or bottom
         #[arg(long, value_name = "SIDE")]
         main: Option<String>,
         /// The main pane's share of the tab, in percent, from 10 to 90
@@ -944,7 +944,7 @@ pub struct Send {
     #[arg(long)]
     pub when_idle: bool,
     /// Run it as a command line at the shell's prompt, wait for it to end,
-    /// print its output and exit as it did; with --when-idle, wait for the
+    /// print its output, and exit as it did; with --when-idle, wait for the
     /// agent to end the turn it starts
     #[arg(long, conflicts_with = "paste")]
     pub wait: bool,
@@ -978,7 +978,7 @@ pub struct Wait {
     #[arg(long, value_name = "DURATION", value_parser = duration, num_args = 0..=1, default_missing_value = "2")]
     #[arg(help_heading = "Wait until")]
     pub settled: Option<f64>,
-    /// Its agent is working, blocked, done, idle or error, or none for no
+    /// Its agent is working, blocked, done, idle, or error, or none for no
     /// agent; prints what it said
     #[arg(long, value_name = "STATE", help_heading = "Wait until")]
     pub state: Option<String>,
@@ -1074,7 +1074,7 @@ pub struct BrowserArgs {
 
 #[derive(Subcommand, Debug)]
 pub enum BrowserCmd {
-    /// Print the page's address, title, selected text and text
+    /// Print the page's address, title, selected text, and text
     Read,
     /// List what can be used on the page, each with a ref
     Snapshot,
@@ -1137,7 +1137,7 @@ pub struct WorkspaceList {
 
 #[derive(Subcommand, Debug)]
 pub enum WorkspaceCmd {
-    /// List the workspaces, each with its directory, variables and connection
+    /// List the workspaces, each with its directory, variables, and connection
     /// (the default)
     List(WorkspaceList),
     /// Create a workspace
@@ -1429,7 +1429,7 @@ pub struct ConnectionList {
 
 #[derive(Subcommand, Debug)]
 pub enum ConnectionCmd {
-    /// List what connection panes offer: where each is from, its name and
+    /// List what connection panes offer: where each is from, its name, and
     /// its command (the default)
     List(ConnectionList),
     /// Save a connection, in place of one called the same
@@ -1664,7 +1664,7 @@ const LONGEST: f64 = 100.0 * 365.0 * 86_400.0;
 pub(crate) fn duration(said: &str) -> Result<f64, String> {
     let wrong = || {
         format!(
-            "{said:?} isn't a length of time: give seconds, or numbers with ms, s, m or h, as 30, 500ms, 10m or 1h30m"
+            "{said:?} isn't a length of time: give seconds, or numbers with ms, s, m, or h, as 30, 500ms, 10m, or 1h30m"
         )
     };
     let seconds = match said.parse::<f64>() {
@@ -1731,14 +1731,14 @@ pub struct ActionList {
 #[derive(Subcommand, Debug)]
 pub enum ActionCmd {
     /// List the actions, a line each: the name, N for those that take a
-    /// number, its keys and what it does (the default)
+    /// number, its keys, and what it does (the default)
     List(ActionList),
     /// Do what an action's shortcut does
     Run {
         /// The action, as the list names it
         #[arg(value_name = "NAME", add = actions())]
         name: String,
-        /// For an action that takes one, which tab, pane or workspace
+        /// For an action that takes one, which tab, pane, or workspace
         #[arg(value_name = "N")]
         n: Option<usize>,
         /// Do it on PANE, in its window
@@ -1782,7 +1782,7 @@ pub enum AgentCmd {
         /// working, blocked, done, idle, error, or clear to stop saying
         #[arg(value_name = "STATE")]
         state: String,
-        /// With blocked: what it waits for, permission, question or auth
+        /// With blocked: what it waits for, permission, question, or auth
         #[arg(long, value_name = "KIND")]
         waiting_for: Option<String>,
         /// The agent's name, such as codex
@@ -1858,7 +1858,7 @@ pub enum PreferencesCmd {
     /// Print the set of keys the shortcuts have, or give them one, for every
     /// profile
     Keys {
-        /// full, compact or prefix
+        /// full, compact, or prefix
         #[arg(value_name = "SET", value_parser = ["full", "compact", "prefix"])]
         set: Option<String>,
         #[command(flatten)]
@@ -1893,7 +1893,7 @@ pub struct DebugArgs {
 
 #[derive(Subcommand, Debug)]
 pub enum DebugCmd {
-    /// Print the versions of Insulr, insulrd and what they run on, and the
+    /// Print the versions of Insulr, insulrd, and what they run on, and the
     /// profile's choices, for a bug report
     #[command(after_help = help::styled(help::DEBUG_INFO))]
     Info(JsonList),
@@ -2251,7 +2251,7 @@ fn opening(kind: OpenKind) -> Result<Asked, String> {
             let place = place.place();
             if here && matches!(place, Some(PanePlace::Stack | PanePlace::Child | PanePlace::Sibling | PanePlace::Peek))
             {
-                return Err("--here opens its program's panes in a tab, a window or a split".into());
+                return Err("--here opens its program's panes in a tab, a window, or a split".into());
             }
             let Beside { pane, workspace, directory, title } = beside;
             Ok(Asked::App(asked::App {
@@ -2334,7 +2334,9 @@ fn movement(moving: Move) -> Result<asked::Moving, String> {
         word => match Direction::named(word) {
             Some(side) => asked::MoveTo::Beside(side, other(word)?),
             None => {
-                return Err(format!("pane move goes to tab, window, right, down, left, up, stack or swap, not {word}"));
+                return Err(format!(
+                    "pane move goes to tab, window, right, down, left, up, stack, or swap, not {word}"
+                ));
             }
         },
     };

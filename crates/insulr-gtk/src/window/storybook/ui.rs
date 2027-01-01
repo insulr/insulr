@@ -421,7 +421,7 @@ pub(super) fn open(app: &adw::Application, asked: &Asked) {
         feed("What the story did", "Nothing yet: what a story's buttons and menus do shows here.");
     let (log_page, logged) = feed(
         "What GTK and the storybook said",
-        "Nothing yet: warnings and criticals GTK logs, CSS that doesn't parse and panics show here.",
+        "Nothing yet: warnings and criticals GTK logs, CSS that doesn't parse, and panics show here.",
     );
     panel.add_titled_with_icon(&controls, Some("controls"), "Controls", "preferences-system-symbolic");
     panel.add_titled_with_icon(&actions_page, Some("actions"), "Actions", "media-playback-start-symbolic");
@@ -1252,7 +1252,8 @@ impl Book {
         label.set_label(&match rebuilt.split_last() {
             None => changes.to_string(),
             Some((last, [])) => format!("{changes} A change to {last} builds it again."),
-            Some((last, rest)) => format!("{changes} A change to {} or {last} builds it again.", rest.join(", ")),
+            Some((last, [first])) => format!("{changes} A change to {first} or {last} builds it again."),
+            Some((last, rest)) => format!("{changes} A change to {}, or {last} builds it again.", rest.join(", ")),
         });
         label.set_visible(true);
     }
@@ -1475,7 +1476,7 @@ impl Book {
         bar.append(&toggle(
             "measure",
             "find-location-symbolic",
-            "Measure: point at a widget for its type, classes and size (Ctrl+M)",
+            "Measure: point at a widget for its type, classes, and size (Ctrl+M)",
         ));
         bar.append(&gtk::Box::builder().hexpand(true).build());
         bar.append(&toggle("dark", "weather-clear-night-symbolic", "Dark (Ctrl+D)"));

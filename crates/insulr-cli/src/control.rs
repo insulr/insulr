@@ -494,7 +494,7 @@ fn wait_until_settled(id: &str, quiet: Duration, deadline: Option<Instant>) -> R
 /// other state, since it won't get there without a person.
 fn wait_for_state(id: &str, wanted: &str, deadline: Option<Instant>) -> Result<ExitCode> {
     if !agents::STATES.contains(&wanted) && wanted != "none" {
-        bail!("{wanted} isn't a state; they're {} and none", agents::STATES.join(", "));
+        bail!("{wanted} isn't a state; they're {}, and none", agents::STATES.join(", "));
     }
     let asked = Follow {
         kinds: vec![events::TERMINAL_STATE.into(), events::TERMINAL_EXITED.into()],
@@ -592,7 +592,7 @@ fn report(terminal: String, said: Reported) -> Result<()> {
     let state = match said.state.as_str() {
         "clear" => Said::Clear,
         state @ ("working" | "blocked" | "done" | "idle" | "error") => Said::State(state.into()),
-        other => bail!("{other} isn't a state; they're working, blocked, done, idle, error and clear"),
+        other => bail!("{other} isn't a state; they're working, blocked, done, idle, error, and clear"),
     };
     if let Some(kind) = said.waiting_for.as_deref().filter(|kind| !agents::KINDS.contains(kind)) {
         bail!("{kind} isn't what an agent waits for; that's {}", agents::KINDS.join(", "));
@@ -610,7 +610,7 @@ fn report(terminal: String, said: Reported) -> Result<()> {
     if let Some(app) = said.app.as_deref().filter(|app| {
         app.is_empty() || app.len() > 32 || !app.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.+".contains(&b))
     }) {
-        bail!("{app:?} isn't an agent's name: 1 to 32 letters, digits and -_.+");
+        bail!("{app:?} isn't an agent's name: 1 to 32 letters, digits, and -_.+");
     }
     // A report is one line, and no longer than its limits.
     let report = Report {

@@ -241,7 +241,9 @@ impl Editor {
         for (i, def) in defs.iter().enumerate() {
             if !valid_name(&def.name) {
                 let name = format!("{:?}", def.name);
-                return Err(gettext!("{name} isn't a usable environment variable name (letters, digits and _)", name,));
+                return Err(
+                    gettext!("{name} isn't a usable environment variable name (letters, digits, and _)", name,),
+                );
             }
             if defs[..i].iter().any(|d| d.name == def.name) {
                 return Err(gettext!("There are two variables called {name}", name = def.name));

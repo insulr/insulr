@@ -1,6 +1,6 @@
 .TH INSULRD 1 2026-12-27 "Insulr 0.1.0" "Insulr Manual"
 .SH NAME
-insulrd \- Insulr's daemon: workspaces, secrets and kept terminals
+insulrd \- Insulr's daemon: workspaces, secrets, and kept terminals
 .SH SYNOPSIS
 .B insulrd
 .RB [ \-\-sidecar " | " \-\-detached ]
@@ -9,7 +9,7 @@ insulrd \- Insulr's daemon: workspaces, secrets and kept terminals
 .RB { \-\-version " | " \-\-help }
 .SH DESCRIPTION
 .B insulrd
-keeps Insulr's workspaces, profiles and secrets, and the terminals that keep
+keeps Insulr's workspaces, profiles, and secrets, and the terminals that keep
 running after their windows close. The app and
 .BR insulr (1)
 talk to it over
@@ -44,7 +44,7 @@ does on the machine it connects to.
 .TP
 .B \-\-sidecar
 Run as the app's child: exit once standard input has closed, no terminal is
-left running and nothing is connected. Its terminals end with it.
+left running, and nothing is connected. Its terminals end with it.
 .TP
 .B \-\-detached
 Run on its own, in a session apart from the terminal or login it was started
@@ -79,7 +79,7 @@ Under the service, what each terminal is and, as insulrd stops, what it
 shows, for the next insulrd.
 .TP
 .I ~/.config/insulr/
-The workspaces, profiles and settings.
+The workspaces, profiles, and settings.
 .TP
 .I ~/.local/share/insulr/secrets/
 The values of secrets, where the desktop's keyring doesn't keep them.

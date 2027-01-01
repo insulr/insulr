@@ -277,7 +277,7 @@ fn workspace_dialog(app: &Rc<App>, editing: Option<WorkspaceStatus>) {
         // Translators: Host is the name of the entry for this computer, which
         // stays as it is, and Resource Usage a window. Its is the connected
         // machine's.
-        "Its CPU, memory and disk under Host, at the bottom of the sidebar, and in Resource Usage",
+        "Its CPU, memory, and disk under Host, at the bottom of the sidebar, and in Resource Usage",
     ));
     // Whether its terminals run on that machine by themselves, kept by the
     // insulrd there, rather than for as long as they're connected.
@@ -910,10 +910,10 @@ fn window_page(app: &Rc<App>, profile: &Rc<Profile>) -> (adw::PreferencesPage, a
         |l| &mut l.sidebar_queue,
     ));
     sidebars.add(&switch(
-        // Translators: What each machine uses of its CPU, memory and disk, not
-        // only the entry called Host.
+        // Translators: What each machine uses of its CPU, memory, and disk,
+        // not only the entry called Host.
         &gettext("Host usage"),
-        &gettext("Each machine's CPU, memory and disk, at the bottom"),
+        &gettext("Each machine's CPU, memory, and disk, at the bottom"),
         |l| &mut l.sidebar_meter,
     ));
     sidebars.add(&switch(
@@ -1238,14 +1238,14 @@ fn window_page(app: &Rc<App>, profile: &Rc<Profile>) -> (adw::PreferencesPage, a
     let opacity = percent_row(
         &gettext("Pane opacity"),
         &gettext(
-            "Below 100%, the desktop shows through the panes. Ghostty, Kitty and the other terminals draw their own",
+            "Below 100%, the desktop shows through the panes. Ghostty, Kitty, and the other terminals draw their own",
         ),
         now.opacity,
         terminal::MIN_OPACITY,
     );
     let chrome = percent_row(
         &gettext("Header bar and sidebar opacity"),
-        &gettext("Below 100%, the desktop shows through the header bar, the tab bar and the sidebars"),
+        &gettext("Below 100%, the desktop shows through the header bar, the tab bar, and the sidebars"),
         now.chrome_opacity,
         terminal::MIN_OPACITY,
     );
@@ -1275,7 +1275,7 @@ fn window_page(app: &Rc<App>, profile: &Rc<Profile>) -> (adw::PreferencesPage, a
     look.add(&chrome);
     const BLURS: Text = gettext_noop(
         "What shows through the background is blurred, on desktops that can, such as GNOME 51, KDE \
-                         Plasma 6.7 and niri 26.04",
+                         Plasma 6.7, and niri 26.04",
     );
     let blur_behind = switch(&gettext("Blur behind the window"), &BLURS.get(), |l| &mut l.blur_behind);
     // It only blurs while something shows through, which the Terminals
@@ -1311,7 +1311,7 @@ fn window_page(app: &Rc<App>, profile: &Rc<Profile>) -> (adw::PreferencesPage, a
     look.add(&blur_behind);
     look.add(&switch(
         &gettext("Blur behind dialogs"),
-        &gettext("The panes behind the palette, Go To, a peek, a preview, a dialog and the expo are blurred"),
+        &gettext("The panes behind the palette, Go To, a peek, a preview, a dialog, and the expo are blurred"),
         |l| &mut l.blur_dialogs,
     ));
     // A length in pixels, from none to `most`.
@@ -1468,7 +1468,7 @@ fn window_page(app: &Rc<App>, profile: &Rc<Profile>) -> (adw::PreferencesPage, a
     let gliding = switch(
         &gettext("Panes glide"),
         // Translators: Under "Panes glide", which goes before it.
-        &gettext("To their places as they open, close, move and change size"),
+        &gettext("To their places as they open, close, move, and change size"),
         |l| &mut l.animate_panes,
     );
     motion.add(&gliding);
@@ -1603,9 +1603,9 @@ fn other_hosts_group(app: &Rc<App>, profile: &Rc<Profile>) -> adw::PreferencesGr
         .description(gettext(
             // Translators: Host is the name of the entry for this computer,
             // which stays as it is, and Resource Usage a window. Their is the
-            // other machines'. sh, ssh devbox sh and docker exec -i box sh are
-            // commands.
-            "Their memory, CPU and disk show under Host, at the bottom of the sidebar and in Resource Usage. Each \
+            // other machines'. sh, ssh devbox sh, and docker exec -i box sh
+            // are commands.
+            "Their memory, CPU, and disk show under Host, at the bottom of the sidebar and in Resource Usage. Each \
              command runs sh on the host, reading what to run from its input, such as ssh devbox sh or docker exec \
              -i box sh. A connection that reports its usage from inside shows there too while it does.",
         ))
@@ -2104,7 +2104,7 @@ fn profile_pages(app: &Rc<App>, profile: &Rc<Profile>, prefs: &Prefs) -> (Vec<ad
     background.add(&blur);
 
     // Pasting, and typing secrets.
-    let pasting = adw::PreferencesGroup::builder().title(gettext("Typing, pasting and copying")).build();
+    let pasting = adw::PreferencesGroup::builder().title(gettext("Typing, pasting, and copying")).build();
     let edit_check = edit.clone();
     pasting.add(&choice_row(
         &gettext("Ask before pasting"),
@@ -2455,7 +2455,7 @@ fn profile_pages(app: &Rc<App>, profile: &Rc<Profile>, prefs: &Prefs) -> (Vec<ad
                     &row,
                     // Translators: Other is what the setting can be, for a
                     // browser of your own. Firefox and Chromium are programs.
-                    &gettext("Firefox, Chromium and Other run in application panes"),
+                    &gettext("Firefox, Chromium, and Other run in application panes"),
                     fallbacks(&settings).browser,
                 );
             }
@@ -2693,7 +2693,7 @@ fn profile_pages(app: &Rc<App>, profile: &Rc<Profile>, prefs: &Prefs) -> (Vec<ad
     custom_editor.connect_changed(move |_| show_editor(Editor::Custom));
     let editor_profile_row = profile_choice(
         &gettext("Editor data directory"),
-        &gettext("For VS Code, VSCodium and Zed. Only one editor instance can use each at a time"),
+        &gettext("For VS Code, VSCodium, and Zed. Only one editor instance can use each at a time"),
         // Translators: The editor's own data directory.
         &gettext("The editor's own, as outside Insulr"),
         profile.settings.borrow().editor_profile,
@@ -2875,7 +2875,7 @@ fn agents_page(
     let state_rows: [StateRow; 5] = [
         (
             &pgettext("a state of agents", "Needs you"),
-            &gettext("Waiting for permission, an answer or a sign-in"),
+            &gettext("Waiting for permission, an answer, or a sign-in"),
             Some((|s| &mut s.agents.blocked_color, rgba("#e5a50a"))),
             None,
         ),
@@ -3137,9 +3137,9 @@ fn notifications_page(
     let edit_programs = edit.clone();
     terminals.add(&choice_row(
         &gettext("Programs' own notifications"),
-        // Translators: OSC 9, 99 and 777 are what terminals call these
+        // Translators: OSC 9, 99, and 777 are what terminals call these
         // notifications.
-        &gettext("OSC 9, 99 and 777, such as Claude Code's"),
+        &gettext("OSC 9, 99, and 777, such as Claude Code's"),
         &[
             // Translators: What becomes of programs' own notifications:
             // they're only kept.
@@ -3224,7 +3224,7 @@ fn notifications_page(
         &[
             (OutputMark::Immediate, &gettext("As soon as a terminal out of sight shows something")),
             (OutputMark::Settled, &gettext("Once its output stops for a while, as when an AI agent waits for input")),
-            (OutputMark::Off, &gettext("Never: only agents, bells and triggers mark panes")),
+            (OutputMark::Off, &gettext("Never: only agents, bells, and triggers mark panes")),
         ],
         now.terminal_mark,
         move |mark: OutputMark| {
@@ -4123,7 +4123,7 @@ pub fn shortcuts_page(app: &Weak<App>) -> (adw::PreferencesPage, gtk::SearchEntr
     let refresh_later = refreshing.clone();
     let (presets, pick_preset) = key_presets_group(
         app,
-        &gettext("A set of keys for the shortcuts used most, in place of Page Up, Page Down and the function keys."),
+        &gettext("A set of keys for the shortcuts used most, in place of Page Up, Page Down, and the function keys."),
         Rc::new(move || {
             if let Some(refresh) = refresh_later.get().and_then(Weak::upgrade) {
                 refresh();
@@ -4798,14 +4798,18 @@ const PANE_KINDS: [(&str, Text, Text); 3] = [
     ("app", gettext_noop("Application panes"), pgettext_noop("Left to {names}", "application panes")),
 ];
 
-/// "a", "a and b", "a, b and c".
+/// "a", "a and b", "a, b, and c".
 pub fn and_list(items: &[String]) -> String {
     match items {
         [] => String::new(),
         [one] => one.clone(),
-        // Translators: The end of a list, whose other items are {items},
-        // with commas between them.
-        [rest @ .., last] => gettext!("{items} and {last}", items = i18n::list(rest), last),
+        // Translators: A list of two things: {items} is the first, and {last}
+        // the second.
+        [first, last] => gettext!("{items} and {last}", items = first, last),
+        // Translators: The end of a list of three things or more, whose other
+        // items are {items}, with commas between them. Leave out the comma
+        // before "and" where your language has none there.
+        [rest @ .., last] => gettext!("{items}, and {last}", items = i18n::list(rest), last),
     }
 }
 
@@ -4894,7 +4898,7 @@ pub fn ask_shortcut(app: &Rc<App>, shortcut: &'static Shortcut, parent: &gtk::Wi
         }
         let digit = shortcut.digits.then(|| shortcuts::digit_accel_of(&event)).flatten();
         let Some(accel) = digit.or_else(|| shortcuts::accel_of(&event)) else {
-            note.set_label(&gettext("Use Ctrl, Alt or Super with that key, so typing still works."));
+            note.set_label(&gettext("Use Ctrl, Alt, or Super with that key, so typing still works."));
             note.set_visible(true);
             dialog.set_response_enabled("replace", false);
             pending_key.take();
@@ -5375,7 +5379,7 @@ fn profile_dialog(app: &Rc<App>, editing: Option<String>) {
     }
 
     let (heading, text, action) = match &editing {
-        // Translators: {name} is a profile, a program or a pane type.
+        // Translators: {name} is a profile, a program, or a pane type.
         Some(_) => (said!("Edit {name}", name), Said::default(), said!("Save")),
         None => (
             said!("New profile"),
@@ -5383,7 +5387,7 @@ fn profile_dialog(app: &Rc<App>, editing: Option<String>) {
                 // Translators: Host is the name of the entry for this
                 // computer, which stays as it is. A workplace is a job or an
                 // employer. "It's shown" is said of the profile.
-                "A profile has its own workspaces, Host view and preferences, such as one for each workplace. Its \
+                "A profile has its own workspaces, Host view, and preferences, such as one for each workplace. Its \
                  color tints the window while it's shown."
             ),
             said!("Create"),
@@ -6713,7 +6717,7 @@ fn integration_note(found: Option<&Path>) -> String {
     match found {
         Some(path) => {
             gettext!(
-                // Translators: bash, zsh and fish are shells.
+                // Translators: bash, zsh, and fish are shells.
                 "The built-in terminal's bash and zsh load {path}, fish Insulr's own. Applies to new terminals",
                 path = path.display()
             )
@@ -6805,7 +6809,7 @@ impl Patterns {
             PatternList::Links => (
                 gettext("Links"),
                 gettext(
-                    // Translators: $0, $1 and $9 stay as they are.
+                    // Translators: $0, $1, and $9 stay as they are.
                     "Ctrl+click on text matching a regular expression opens a URL or runs a command. $0 is the match, \
                  $1 to $9 its groups.",
                 ),
@@ -6813,7 +6817,7 @@ impl Patterns {
             PatternList::Triggers => (
                 gettext("Triggers"),
                 gettext(
-                    // Translators: $0, $1 and $9 stay as they are.
+                    // Translators: $0, $1, and $9 stay as they are.
                     "Act when a line of output matches a regular expression. $0 is the match, $1 to $9 its groups.",
                 ),
             ),
@@ -6977,7 +6981,7 @@ impl Patterns {
         };
         let explained = if links {
             gettext!(
-                // Translators: sh is a command, and $0, $9 and "$1" are typed
+                // Translators: sh is a command, and $0, $9, and "$1" are typed
                 // as they are.
                 "For example, {pattern} with {url}. Anything that isn't a URL runs with sh, which gets $0 to $9 as its \
                  own parameters: write \"$1\" to keep one a single word.",
@@ -6986,10 +6990,10 @@ impl Patterns {
             )
         } else {
             gettext(
-                // Translators: Listening on :(\d+), $1, $0, $9 and \n stay as
+                // Translators: Listening on :(\d+), $1, $0, $9, and \n stay as
                 // they are.
                 "For example, Listening on :(\\d+) can notify with Up on port $1. The parameter is the notification's \
-             text, the pane's name, the text to type (\\n is Enter) or the command, which sh runs with $0 to $9 \
+             text, the pane's name, the text to type (\\n is Enter), or the command, which sh runs with $0 to $9 \
              as its own parameters.",
             )
         };
@@ -7077,7 +7081,7 @@ pub fn rename_tab(app: &Rc<App>, page: &adw::TabPage, parent: &gtk::Widget, at: 
     let about = gettext(
         // Translators: The names after a $ stay as they are.
         "${title} is its active pane's title. In a terminal, ${directory}, ${directory_name}, ${branch}, \
-         ${host}, ${program}, ${agent_state} and ${agent_said} are filled in too.",
+         ${host}, ${program}, ${agent_state}, and ${agent_said} are filled in too.",
     );
     a11y::describe(&entry, &about);
     let hint = gtk::Label::builder()
@@ -7229,7 +7233,7 @@ fn ask_pane_name(app: &Rc<App>, leaf: &gtk::Widget) {
     let about = gettext(
         // Translators: The names after a $ stay as they are.
         "Empty goes back to its own title. ${title}, and in a terminal ${directory}, ${directory_name}, \
-         ${branch}, ${host}, ${program}, ${agent_state} and ${agent_said}, are filled in.",
+         ${branch}, ${host}, ${program}, ${agent_state}, and ${agent_said}, are filled in.",
     );
     a11y::describe(&entry, &about);
     let hint = gtk::Label::builder()
@@ -7360,6 +7364,16 @@ mod tests {
         let found = integration_note(Some(Path::new("/etc/profile.d/vte-2.91.sh")));
         assert!(found.contains("bash and zsh load /etc/profile.d/vte-2.91.sh"), "{found}");
         assert_eq!(integration_note(None), "vte.sh wasn't found, so only fish has it");
+    }
+
+    #[test]
+    fn a_list_has_a_comma_before_its_last_from_three() {
+        let list = |items: &[&str]| and_list(&items.iter().map(|item| item.to_string()).collect::<Vec<_>>());
+        assert_eq!(list(&[]), "");
+        assert_eq!(list(&["a"]), "a");
+        assert_eq!(list(&["a", "b"]), "a and b");
+        assert_eq!(list(&["a", "b", "c"]), "a, b, and c");
+        assert_eq!(list(&["a", "b", "c", "d"]), "a, b, c, and d");
     }
 
     #[test]

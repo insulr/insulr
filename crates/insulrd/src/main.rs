@@ -39,7 +39,7 @@ use tokio::signal::unix::{SignalKind, signal};
 use tracing_subscriber::EnvFilter;
 
 const USAGE: &str = "\
-insulrd keeps Insulr's workspaces, profiles and secrets, and the terminals
+insulrd keeps Insulr's workspaces, profiles, and secrets, and the terminals
 that keep running after their windows close. insulrd.socket starts it, or
 the app does while it's open.
 

@@ -6,7 +6,7 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 publish.workspace = true
-description = "What Insulr's programs share: its files, its daemon's protocol, workspaces and connections"
+description = "What Insulr's programs share: its files, its daemon's protocol, workspaces, and connections"
 
 [lints]
 workspace = true

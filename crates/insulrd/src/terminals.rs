@@ -771,7 +771,7 @@ impl Terminals {
         asker: Option<Asker>,
     ) -> Result<(Handle, bool)> {
         if !terminals::valid_id(id) {
-            let message = format!("{id:?} can't name a terminal: 1 to 64 letters, digits, dashes and underscores");
+            let message = format!("{id:?} can't name a terminal: 1 to 64 letters, digits, dashes, and underscores");
             bail!(Refused::new(code::BAD_REQUEST, message));
         }
         let claim = self.claim(id);

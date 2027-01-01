@@ -166,9 +166,9 @@ pub(super) fn components() -> Vec<Component> {
     vec![
         Component::new("Cues", "Mark", mark)
             .about(
-                "The mark for a pane's state, the same wherever a pane, tab or workspace shows one: a ring for an \
+                "The mark for a pane's state, the same wherever a pane, tab, or workspace shows one: a ring for an \
                  idle agent, a turning arc for one at work, an arc that fills for progress, an amber plate for what \
-                 an agent waits for, a red cross for failed and a tick for done. 16 px, or 12 in tight spots.",
+                 an agent waits for, a red cross for failed, and a tick for done. 16 px, or 12 in tight spots.",
             )
             .args(with(state_args(STATES), [switch("small", "12 px", false).under("Size")]))
             .frame(Frame::Centered)

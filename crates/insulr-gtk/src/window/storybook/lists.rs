@@ -16,7 +16,7 @@ pub(super) fn components() -> Vec<Component> {
     vec![
         Component::new("Lists", "Queue row", queue_row)
             .about(
-                "A pane in the queue the bell opens: its mark, its title, where it is, what its agent said and how \
+                "A pane in the queue the bell opens: its mark, its title, where it is, what its agent said, and how \
                  long it has waited. Panes at work and idle agents are folded under the rest. A neighbor that's \
                  done shows how rows line up.",
             )
@@ -115,7 +115,7 @@ pub(super) fn components() -> Vec<Component> {
             .story_by("A row of each kind", every_history_row),
         Component::new("Lists", "Switcher", switcher_card)
             .about(
-                "The panes, tabs, workspaces or profiles used last, the one in use first, while the keys that go \
+                "The panes, tabs, workspaces, or profiles used last, the one in use first, while the keys that go \
                  back to them are held. It shows once they're held a moment, with the one before picked; the keys \
                  again pick the next, a number goes straight to one, and letting go goes to the one picked. It \
                  lists twelve at most.",
