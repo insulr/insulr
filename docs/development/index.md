@@ -322,8 +322,10 @@ rpmbuild -ba --define "_sourcedir $PWD" insulr.spec
 
 | Program | Filter without `INSULR_LOG` | Where the log goes |
 |---|---|---|
-| `insulr-app` | `warn` | stderr |
+| `insulr-app` | `warn,smithay::backend::drm::device::fd=error` | stderr |
 | `insulrd` | `info` | the journal under the service, which `journalctl --user -u insulrd -f` follows |
+
+The app's leaves out one warning, which smithay gives for each compositor that opens the GPU: that it can't drive a screen with it, which Insulr never does.
 
 `INSULR_LOG=insulr_compositor=debug` logs what application panes' compositor does: windows, focus, clipboard, drags, input methods and popups.
 

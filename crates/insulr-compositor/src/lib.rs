@@ -61,7 +61,7 @@ mod view;
 pub use compositor::Compositor;
 pub use files::{FileMap, Mapped};
 pub use host::blurs;
-pub use insulr_keeper::Sandbox;
+pub use insulr_keeper::{LOG_FILTER, Sandbox};
 pub use link::Unattached;
 pub use listener::Listener;
 pub use scope::{Namer, start_in_scopes};
