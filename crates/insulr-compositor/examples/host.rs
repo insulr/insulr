@@ -26,7 +26,7 @@ fn main() -> glib::ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "insulr_compositor=info,smithay=warn".into()),
+                .unwrap_or_else(|_| "insulr_keeper=info,insulr_compositor=info,smithay=warn".into()),
         )
         .with_target(false)
         .init();

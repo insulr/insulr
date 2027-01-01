@@ -318,22 +318,23 @@ rpmbuild -ba --define "_sourcedir $PWD" insulr.spec
 
 ## Logging
 
-`INSULR_LOG` sets the log filter of the app and of insulrd, in the syntax of `tracing-subscriber`'s `EnvFilter`.
+`INSULR_LOG` sets the log filter of the app, insulr-keeper, and insulrd, in the syntax of `tracing-subscriber`'s `EnvFilter`.
 
 | Program | Filter without `INSULR_LOG` | Where the log goes |
 |---|---|---|
 | `insulr-app` | `warn,smithay::backend::drm::device::fd=error` | stderr |
+| `insulr-keeper` | the app's | the app's stderr, even once the app has closed |
 | `insulrd` | `info` | the journal under the service, which `journalctl --user -u insulrd -f` follows |
 
-The app's leaves out one warning, which smithay gives for each compositor that opens the GPU: that it can't drive a screen with it, which Insulr never does.
+The app's filter leaves out one warning, which smithay gives for each compositor that opens the GPU: that it can't drive a screen with it, which Insulr never does.
 
-`INSULR_LOG=insulr_compositor=debug` logs what application panes' compositor does: windows, focus, clipboard, drags, input methods and popups.
+`insulr_keeper=debug` logs what application panes' compositor does, in the app or in a keeper: programs, windows, focus, clipboard, and drags. `insulr_compositor=debug` logs what the widget that shows it does: popups, input methods, and what passes between its programs and the desktop.
 
 ```sh
-INSULR_LOG=insulr_compositor=debug cargo run --bin insulr-app
+INSULR_LOG=insulr_keeper=debug,insulr_compositor=debug cargo run --bin insulr-app
 ```
 
-The `host` example reads its filter from `RUST_LOG` instead, and uses `insulr_compositor=info,smithay=warn` without it.
+The `host` example reads its filter from `RUST_LOG` instead, and uses `insulr_keeper=info,insulr_compositor=info,smithay=warn` without it.
 
 ## Crash reports
 
