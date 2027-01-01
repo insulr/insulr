@@ -1484,7 +1484,7 @@ DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 MIT License, used by:
-  ammonia 4.2.7, https://github.com/rust-ammonia/ammonia
+  ammonia 4.2.9, https://github.com/rust-ammonia/ammonia
 
 Copyright (c) 2015-2022 The ammonia Developers
 
@@ -2987,9 +2987,9 @@ DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 MIT License, used by:
-  zbus 6.11.0, https://github.com/z-galaxy/zbus/
-  zbus_macros 6.11.0, https://github.com/z-galaxy/zbus/
-  zbus_utils 6.2.1, https://github.com/z-galaxy/zbus/
+  zbus 6.12.0, https://github.com/z-galaxy/zbus/
+  zbus_macros 6.12.0, https://github.com/z-galaxy/zbus/
+  zbus_utils 6.3.0, https://github.com/z-galaxy/zbus/
 
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 
@@ -3113,8 +3113,8 @@ DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 MIT License, used by:
-  zgvariant 2.0.0, https://github.com/z-galaxy/zgvariant/
-  zgvariant_derive 2.0.0, https://github.com/z-galaxy/zgvariant/
+  zgvariant 2.1.0, https://github.com/z-galaxy/zgvariant/
+  zgvariant_derive 2.1.0, https://github.com/z-galaxy/zgvariant/
 
 Copyright (c) 2026 Zeeshan Ali Khan & zgvariant contributors
 
