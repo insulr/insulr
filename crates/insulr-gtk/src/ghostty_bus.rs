@@ -74,7 +74,7 @@ impl Relay {
             // The bus sees who runs the relay, not who connects to it.
             let you = rustix::process::geteuid().as_raw();
             let yours = |end: &UnixStream| fds::peer(end).is_ok_and(|peer| peer.uid == you);
-            for ghostty in listener.incoming().map_while(Result::ok).filter(yours) {
+            for ghostty in fds::connections(listener.incoming()).filter(yours) {
                 if let Err(e) = connect(&bus).and_then(|bus| relay_between(ghostty, bus, asks.clone())) {
                     eprintln!("insulr: Ghostty can't reach the session bus: {e}");
                 }
