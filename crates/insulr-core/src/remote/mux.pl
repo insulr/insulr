@@ -53,6 +53,10 @@ my ($out, $taken) = ('', '');
 my (%channels, %ends);
 my $last = 0;
 my ($status, $drained, $stopping);
+# A connection couldn't be accepted, as when no more files can be opened. It
+# waits, so the listeners are left out of the next select, which would return
+# for it at once.
+my $resting = 0;
 
 sub end_all {
     kill $_[0], -$pid;
@@ -90,8 +94,10 @@ while (1) {
     my ($reads, $writes) = (IO::Select->new, IO::Select->new);
     $reads->add(\*STDIN) unless defined $stopping || $full;
     if (length($out) < $HIGH) {
-        $reads->add($_->[0]) for values %listeners, values %pipes, values %channels;
+        $reads->add($_->[0]) for values %pipes, values %channels;
+        $reads->add($_->[0]) for $resting ? () : values %listeners;
     }
+    $resting = 0;
     $writes->add(\*STDOUT) if length $out;
     for (values %channels) {
         $writes->add($_->[0]) if length $_->[1];
@@ -125,7 +131,11 @@ while (1) {
             }
         } elsif (exists $listeners{$fd}) {
             my ($listener, $which) = @{ $listeners{$fd} };
-            my $sock = $listener->accept or next;
+            my $sock = $listener->accept;
+            if (!$sock) {
+                $resting = 1;
+                next;
+            }
             $sock->blocking(0);
             $last++;
             $channels{$last} = [$sock, ''];

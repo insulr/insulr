@@ -36,6 +36,10 @@ last = 0
 status = None
 drained = None
 stopping = None
+# A connection couldn't be accepted, as when no more files can be opened. It
+# waits, so the listeners are left out of the next select, which would return
+# for it at once.
+resting = False
 
 
 def stop(*_):
@@ -77,7 +81,8 @@ while True:
     full = any(len(waiting) > HIGH for _, waiting in channels.values())
     reads = [] if stopping is not None or full else [0]
     if len(out) < HIGH:
-        reads += list(listeners) + list(pipes) + list(ends)
+        reads += ([] if resting else list(listeners)) + list(pipes) + list(ends)
+    resting = False
     writes = ([1] if out else []) + [sock.fileno() for sock, waiting in channels.values() if waiting]
     try:
         readable, writable, _ = select.select(reads, writes, [], 0.2)
@@ -112,6 +117,7 @@ while True:
             try:
                 sock, _ = listener.accept()
             except OSError:
+                resting = True
                 continue
             sock.setblocking(False)
             last += 1
