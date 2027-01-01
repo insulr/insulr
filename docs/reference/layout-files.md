@@ -48,8 +48,8 @@ A file has one `[[tab]]` or more, each with one `[[tab.pane]]` or more.
 | `name` | none | the tab's name |
 | `color` | none | the tab's color, as for a [pane](#panes) |
 | `under` | none | the tab it's under in the tab tree: the name of an earlier tab in the file or of one in the workspace, or an earlier tab's number in the file, from 1 |
-| `arrange` | none | how the tab [arranges its panes](/guide/tabs): `scroll`, `main_stack`, `deck`, `grid`, `monocle` or `manual`. Without it, panes go where each split puts them |
-| `main` | Preferences' | with `main_stack` or `deck`, the main pane's side: `left`, `top`, `right` or `bottom` |
+| `arrange` | none | how the tab [arranges its panes](/guide/tabs): `scroll`, `main_stack`, `deck`, `grid`, `monocle`, or `manual`. Without it, panes go where each split puts them |
+| `main` | Preferences' | with `main_stack` or `deck`, the main pane's side: `left`, `top`, `right`, or `bottom` |
 | `main_share` | Preferences' | with those, the main pane's share, from 10 to 90 percent |
 | `mains` | `1` | with those, how many panes are main, from 1 to 4 |
 | `grid_columns` | Preferences' | with `grid`, how many columns, from 1 to 8 |
@@ -59,10 +59,10 @@ A file has one `[[tab]]` or more, each with one `[[tab.pane]]` or more.
 
 | Field | Default | Which panes | What it is |
 |---|---|---|---|
-| `kind` | `terminal` | all | `terminal`, `browser`, `viewer`, `editor`, `connection` or `app` |
+| `kind` | `terminal` | all | `terminal`, `browser`, `viewer`, `editor`, `connection`, or `app` |
 | `type` | none | all | one of your own [pane types](/guide/panes), in place of `kind` |
 | `name` | none | all | the pane's name |
-| `color` | none | all | its header's color: `blue`, `teal`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `slate` or `#rrggbb` |
+| `color` | none | all | its header's color: `blue`, `teal`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `slate`, or `#rrggbb` |
 | `command` | none | `terminal`, `app` | what it runs, as `["npm", "run", "dev"]` or `"npm run dev"`. Without it, a terminal runs a shell, and an application pane shows its launcher |
 | `type_in` | none | `terminal` | a command typed into the shell, in place of `command` |
 | `directory` | the workspace's | all but `browser` | where it starts. A relative path is from the workspace's directory, or your home directory without one |
@@ -80,7 +80,7 @@ An agent's first prompt goes in its command: `["claude", "Fix the failing test"]
 
 ### In a tab that arranges its panes
 
-With `main_stack`, `deck`, `grid` or `monocle`, the panes go in the file's order, the main one first, and need no `split`. `split`, `of` and `share` do nothing there, except for `split = "stack"`:
+With `main_stack`, `deck`, `grid`, or `monocle`, the panes go in the file's order, the main one first, and need no `split`. `split`, `of`, and `share` do nothing there, except for `split = "stack"`:
 
 ```toml
 [[tab]]
@@ -102,15 +102,15 @@ With `scroll`, `right` and `left` make a new column, and `down` and `up` split o
 
 ## What is checked
 
-A file with a mistake opens nothing, and the message says where the mistake is, such as `tab "dev", pane 2: needs split: right, down, left, up or stack`. These are mistakes:
+A file with a mistake opens nothing, and the message says where the mistake is, such as `tab "dev", pane 2: needs split: right, down, left, up, or stack`. These are mistakes:
 
 - an unknown field, or one that the kind of pane doesn't take
 - a file without tabs, or a tab without panes
 - a value outside its range or its list, or a `color` that isn't one
-- a first pane with `split`, `of` or `front`, or with `share` in a tab that doesn't scroll sideways
+- a first pane with `split`, `of`, or `front`, or with `share` in a tab that doesn't scroll sideways
 - a later pane without `split`, unless its tab arranges its panes
 - `share` with `split = "stack"`
-- `main`, `main_share` or `mains` in a tab that isn't `main_stack` or `deck`
+- `main`, `main_share`, or `mains` in a tab that isn't `main_stack` or `deck`
 - both `kind` and `type`, or both `command` and `type_in`
 - an empty `command`
 - an `of` that isn't an earlier pane, or an `under` that isn't an earlier tab or one in the workspace

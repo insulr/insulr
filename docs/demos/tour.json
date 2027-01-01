@@ -67,7 +67,7 @@
       "frame": "second-profile",
       "label": "Another profile",
       "title": "Another profile, with workspaces of its own",
-      "hint": "Each profile has its own workspaces and preferences: this one the light theme, an orange accent, Solarized in its terminals and Chromium as its browser. The profile button goes on to the next profile.",
+      "hint": "Each profile has its own workspaces and preferences: this one the light theme, an orange accent, Solarized in its terminals, and Chromium as its browser. The profile button goes on to the next profile.",
       "links": [{ "tooltip": "Profile: *", "to": "third-profile" }]
     },
     {

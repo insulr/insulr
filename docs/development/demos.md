@@ -53,7 +53,7 @@ A step has these fields. Only `frame` is needed.
 
 A link has `to`, the step it leads to, and one of two ways to say where it is. `tooltip` is the tooltip of a widget in the frame, and a `*` at its end matches any tooltip starting with the text before it. When several widgets have that tooltip they all become links, unless `nth` picks one, counting from 1. `rect` is `[x, y, width, height]` for something with no tooltip, and `label` is what hovering over it shows.
 
-The build fails when a link, key or `back` names a step the demo doesn't have, and when a page names a demo or a frame that has no file.
+The build fails when a link, key, or `back` names a step the demo doesn't have, and when a page names a demo or a frame that has no file.
 
 ## Where frames come from
 
@@ -78,7 +78,7 @@ scripts/screencast/run.sh --reuse   # write the SVG from the last recording
 scripts/screencast/run.sh --video   # write the videos from the SVG as well
 ```
 
-The script builds the app with the `capture` feature into `target/screencast`. It runs it on mutter's headless desktop, in a bwrap sandbox with a network of its own, a home at `/home/dev` and the recipe-box project, all from `scripts/screencast`. The `ssh`, `pnpm` and other commands in `scripts/screencast/bin` print what the real ones would. `agent` there is made up: it does what a coding agent does, a step each time `scene.py` tells it to go on.
+The script builds the app with the `capture` feature into `target/screencast`. It runs it on mutter's headless desktop, in a bwrap sandbox with a network of its own, a home at `/home/dev`, and the recipe-box project, all from `scripts/screencast`. The `ssh`, `pnpm`, and other commands in `scripts/screencast/bin` print what the real ones would. `agent` there is made up: it does what a coding agent does, a step each time `scene.py` tells it to go on.
 
 `scene.py` presses keys and clicks through the desktop's interface for remote control. At each step the app saves GTK's render nodes for its window, or each frame of it as panes move. To draw enough of those, the app moves its panes at a quarter of their speed, and the recording plays them four times as fast. `animate.py` turns the nodes into one SVG that cuts from one to the next at the times `scene.py` gives, with the pointer, and the keys under the window as they're pressed.
 
@@ -88,7 +88,7 @@ The arc that turns in the mark of an agent at work is at another angle in each s
 
 With `--video`, `video.py` plays that SVG in headless Chromium a frame at a time, at 60 frames a second and twice the SVG's size. ffmpeg encodes the frames over each theme's page color, as `public/screencast-light.mp4` and `public/screencast-dark.mp4`, and the first frame of each is saved as a `.webp` of the same name. On the home page, `<Screencast>` plays the video for the page's theme, and shows its first frame until it plays.
 
-It needs bwrap, mutter, git, jq, Chromium, Firefox, waypipe, GNOME's text editor, rsvg-convert, and Python with PyGObject, fontTools and Pillow. `--video` also needs ffmpeg with libx264, and Python's playwright. Each run keeps its frames in `target/screencast/runs`, and `target/screencast/recording` links to the last run's.
+It needs bwrap, mutter, git, jq, Chromium, Firefox, waypipe, GNOME's text editor, rsvg-convert, and Python with PyGObject, fontTools, and Pillow. `--video` also needs ffmpeg with libx264, and Python's playwright. Each run keeps its frames in `target/screencast/runs`, and `target/screencast/recording` links to the last run's.
 
 The SVG and the videos [aren't in git](./docs#recordings). Without the videos the home page shows the first frame. They can be made from the SVG, without a recording:
 

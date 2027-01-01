@@ -13,7 +13,7 @@ The first time, Insulr asks how it should look and work:
 | Look | light or dark, animations, and the terminals' colors and font |
 | Keys | a [set of keys](/reference/shortcuts) for a full or a compact keyboard, or a prefix as in tmux |
 | Layout | how a tab arranges its panes, and where tabs are listed |
-| Programs | the terminal, browser and editor, from those you have |
+| Programs | the terminal, browser, and editor, from those you have |
 | Agents | what Insulr shows of AI agents in your terminals |
 
 Each step starts with Insulr's own choice, so you can skip any of them or close the setup. Set Up Insulr, in the main menu, opens it again, and [Preferences](/guide/preferences) has all of it and more.
@@ -24,7 +24,7 @@ The setup ends with the offer of a tour, a card in the corner that shows you aro
 
 - The sidebar on the left lists Host and your workspaces. Host is for terminals and browsers that belong to no project, and Insulr starts there. <kbd>F9</kbd> makes the sidebar compact, then hides it.
 - The tab sidebar on the right lists the tabs of the workspace shown. <kbd>Shift+F9</kbd> hides it.
-- The header bar has buttons to open a tab, split the pane, arrange the tab's panes and find text. At its end are the bell, which opens the [queue](/guide/notifications) of panes that need you, the [profile](/guide/profiles) menu and the main menu.
+- The header bar has buttons to open a tab, split the pane, arrange the tab's panes, and find text. At its end are the bell, which opens the [queue](/guide/notifications) of panes that need you, the [profile](/guide/profiles) menu, and the main menu.
 
 ## Make a workspace
 
@@ -69,7 +69,7 @@ A split to the right adds a column, and the tab scrolls sideways when the column
 | Keys | What they open |
 |---|---|
 | <kbd>Ctrl+Shift+P</kbd> | the command palette, which finds every command by its name |
-| <kbd>Ctrl+Alt+G</kbd> | Go To, which finds any pane, workspace or profile |
+| <kbd>Ctrl+Alt+G</kbd> | Go To, which finds any pane, workspace, or profile |
 | <kbd>Ctrl+Alt+E</kbd> | the expo, with every tab drawn small |
 | <kbd>Ctrl+?</kbd> | the main keys, for as long as you hold it. Tapped, it stays until <kbd>Escape</kbd> |
 

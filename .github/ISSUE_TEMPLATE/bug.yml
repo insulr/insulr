@@ -17,7 +17,7 @@ body:
     id: debug-info
     attributes:
       label: Debug info
-      description: Paste what Copy Debug Info in the main menu copies, or what `insulr debug info` prints. It has the versions, the distribution and the desktop, and names no workspace, file or secret.
+      description: Paste what Copy Debug Info in the main menu copies, or what `insulr debug info` prints. It has the versions, the distribution, and the desktop, and names no workspace, file, or secret.
       render: text
     validations:
       required: true
@@ -25,7 +25,7 @@ body:
     id: gpu
     attributes:
       label: GPU and driver
-      description: For a problem with drawing, application panes or a crash.
+      description: For a problem with drawing, application panes, or a crash.
       placeholder: NVIDIA RTX 4070, proprietary driver 580
   - type: input
     id: installed

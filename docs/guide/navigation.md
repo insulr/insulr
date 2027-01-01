@@ -6,7 +6,7 @@ You can get to any pane by typing a few letters of its name, by picking it from 
 
 | Keys | What they open |
 |---|---|
-| <kbd>Ctrl+Alt+G</kbd> | [Go To](#go-to), which finds panes, workspaces and profiles |
+| <kbd>Ctrl+Alt+G</kbd> | [Go To](#go-to), which finds panes, workspaces, and profiles |
 | <kbd>Ctrl+Shift+P</kbd> | the [command palette](#the-command-palette), which finds those and every command |
 | <kbd>Ctrl+Alt+E</kbd> | the [expo](#the-expo), with every tab drawn small, as above |
 | <kbd>Ctrl+Alt+P</kbd> | a [peek](#peeks), a new pane over the window |
@@ -14,9 +14,9 @@ You can get to any pane by typing a few letters of its name, by picking it from 
 
 ## Go To
 
-<kbd>Ctrl+Alt+G</kbd> lists the panes, workspaces and profiles you used last. Type to find one by name, in any window, and press <kbd>Enter</kbd> to go there. Beside the list is a picture of the pane picked, and <kbd>Shift+Enter</kbd> [previews](#previews) it.
+<kbd>Ctrl+Alt+G</kbd> lists the panes, workspaces, and profiles you used last. Type to find one by name, in any window, and press <kbd>Enter</kbd> to go there. Beside the list is a picture of the pane picked, and <kbd>Shift+Enter</kbd> [previews](#previews) it.
 
-Go To, the expo and the [queue](/guide/notifications#the-queue) list the panes of the window's profile. <kbd>Ctrl+Alt+A</kbd>, or All profiles at the top, lists every profile's.
+Go To, the expo, and the [queue](/guide/notifications#the-queue) list the panes of the window's profile. <kbd>Ctrl+Alt+A</kbd>, or All profiles at the top, lists every profile's.
 
 ## The command palette
 
@@ -30,7 +30,7 @@ It also changes most [preferences](/guide/preferences) that are on or off, or on
 
 ## Previews
 
-A preview shows one of your panes over the window, so that you can answer an agent or glance at a page without leaving where you are. It's the pane itself, and you can type in it. <kbd>Shift+Enter</kbd> on a pane in Go To, the command palette or the queue opens one.
+A preview shows one of your panes over the window, so that you can answer an agent or glance at a page without leaving where you are. It's the pane itself, and you can type in it. <kbd>Shift+Enter</kbd> on a pane in Go To, the command palette, or the queue opens one.
 
 | Keys | What they do |
 |---|---|

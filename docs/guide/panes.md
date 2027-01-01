@@ -1,6 +1,6 @@
 # Panes
 
-A pane is one terminal, browser, application, viewer, editor or connection in a [tab](/guide/tabs). A tab can show several, side by side and one above another, or stacked in one place.
+A pane is one terminal, browser, application, viewer, editor, or connection in a [tab](/guide/tabs). A tab can show several, side by side and one above another, or stacked in one place.
 
 <AppDemo frame="grid" />
 
@@ -22,7 +22,7 @@ While you hold the keys, a card shows where the pane will go. Press <kbd>R</kbd>
 
 With the mouse, the split buttons in the header bar open a terminal, and offer the other kinds when you hold them or right-click them. The split button in a pane's own header has every kind and every side.
 
-A new terminal, viewer or editor starts in the directory of the pane it was split from. Where the pane goes also depends on the tab's [arrangement](/guide/tabs#arranging-panes). In a new tab, a split to the right adds a column, and the tab scrolls sideways when the columns don't fit.
+A new terminal, viewer, or editor starts in the directory of the pane it was split from. Where the pane goes also depends on the tab's [arrangement](/guide/tabs#arranging-panes). In a new tab, a split to the right adds a column, and the tab scrolls sideways when the columns don't fit.
 
 A split of a connection connects to the same place, unless you pick a kind. Splitting, on a profile's Arrangements page in Preferences, has other kinds of pane do the same, such as a browser that opens another at the same page.
 
@@ -32,7 +32,7 @@ Click a pane, or use the keys. Panes are numbered from left to right and top to 
 
 | Keys | Where they go |
 |---|---|
-| <kbd>Alt</kbd> and an arrow, or <kbd>Alt</kbd> and <kbd>H</kbd>, <kbd>J</kbd>, <kbd>K</kbd> or <kbd>L</kbd> | the pane that way |
+| <kbd>Alt</kbd> and an arrow, or <kbd>Alt</kbd> and <kbd>H</kbd>, <kbd>J</kbd>, <kbd>K</kbd>, or <kbd>L</kbd> | the pane that way |
 | <kbd>Alt+1</kbd> to <kbd>Alt+9</kbd> | the pane with that number |
 | <kbd>Ctrl+Tab</kbd>, <kbd>Ctrl+Shift+Tab</kbd> | the next or the previous pane. Application panes keep these keys for their program |
 | <kbd>Alt+Shift+Space</kbd> | the pane you used last |
@@ -113,7 +113,7 @@ Down a side, the tabs are a tree. <kbd>Ctrl+Alt+Shift+S</kbd> stacks a new pane 
 
 ## The pane's header
 
-The header has the pane's number and title, and marks for what goes on in it, such as an [agent](/automation/agents) at work or [a terminal's modes](/panes/terminals#marks-in-the-header). It can also show the pane's [resource usage](/guide/resources). The buttons that split, maximize and close it are on the pane you're in and on the one under the pointer, with the ⋮ menu, which <kbd>Alt+Shift+M</kbd> also opens.
+The header has the pane's number and title, and marks for what goes on in it, such as an [agent](/automation/agents) at work or [a terminal's modes](/panes/terminals#marks-in-the-header). It can also show the pane's [resource usage](/guide/resources). The buttons that split, maximize, and close it are on the pane you're in and on the one under the pointer, with the ⋮ menu, which <kbd>Alt+Shift+M</kbd> also opens.
 
 To name a pane, double-click its title or press <kbd>Shift+F2</kbd>. An empty name brings back its own title. A terminal's name can [fill in its directory or git branch](/panes/terminals#titles-and-names).
 
@@ -144,7 +144,7 @@ The first pane keeps running, [stacked](#stacks) behind the new one. Tap <kbd>Al
 You can add kinds of pane that run a command you use often. This one opens lazygit when you press <kbd>Ctrl+Alt+R</kbd>, then <kbd>G</kbd>:
 
 1. Open Pane types, on a profile's Apps page in Preferences, and add one.
-2. Give it the name Lazygit, the command line `lazygit` and the key <kbd>G</kbd>.
+2. Give it the name Lazygit, the command line `lazygit`, and the key <kbd>G</kbd>.
 3. Leave Runs in a terminal on, as lazygit is a terminal program. Off, the command runs in an application pane.
 
 Its key works wherever you hold keys to pick a kind of pane, such as for a tab or a [peek](/guide/navigation#peeks), but not to change a pane to another kind. The built-in kinds keep their own letters. It's also in the menus of the header bar's new tab and split buttons, and in the command palette.
@@ -157,4 +157,4 @@ The command starts in the directory of the pane it's split from, with the worksp
 
 Insulr asks first while a terminal runs something other than its shell, and lists what would end. <kbd>Enter</kbd>, or <kbd>Ctrl+Shift+W</kbd> again, closes it. An application pane closes once its program has, which can [ask whether to save](/panes/applications#closing) first.
 
-Quitting Insulr is different. Terminals, viewers and application panes come back when you start it again, with their programs still running, as [Terminals](/panes/terminals#when-insulr-closes) explains.
+Quitting Insulr is different. Terminals, viewers, and application panes come back when you start it again, with their programs still running, as [Terminals](/panes/terminals#when-insulr-closes) explains.

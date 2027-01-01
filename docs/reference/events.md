@@ -27,7 +27,7 @@ Text is on one line, without control characters. It's cut at 4,096 bytes for eve
 |---|---|---|
 | `workspace.created` | a workspace is created | |
 | `workspace.deleted` | a workspace is deleted | |
-| `workspace.changed` | its name, profile, directory, connection or variables change | `renamed_from`, its key before, when that changed |
+| `workspace.changed` | its name, profile, directory, connection, or variables change | `renamed_from`, its key before, when that changed |
 
 ## Terminals
 
@@ -43,7 +43,7 @@ These come from terminals that insulrd keeps, which takes Keep panes when Insulr
 | `terminal.bell` | its bell rings, one a second at most | |
 | `terminal.state` | its [agent's state](#agents-states) changes | below |
 | `terminal.hidden_input` | a password prompt or the like starts or ends | `hidden_input`, `true` or `false` |
-| `terminal.progress` | a program says how far it is, one a second at most | `state`: `running`, `paused`, `failed`, `indeterminate` or `none`. `progress`, from 0 to 100, when known |
+| `terminal.progress` | a program says how far it is, one a second at most | `state`: `running`, `paused`, `failed`, `indeterminate`, or `none`. `progress`, from 0 to 100, when known |
 | `command.finished` | a command ends at the shell's prompt, eight a second at most | `command`, the program's name, and `line`, the command line, when known. `status`, when the shell says it. `duration`, in seconds |
 
 `command.finished` needs [shell integration](/panes/terminals). `terminal.hidden_input` can't see a prompt on another machine or in tmux.
@@ -58,23 +58,23 @@ These come from terminals that insulrd keeps, which takes Keep panes when Insulr
 
 | Field | What it holds |
 |---|---|
-| `state` | `working`, `blocked`, `done`, `idle` or `error`, or `none` when the agent stops saying |
-| `waiting_for` | with `blocked`: `permission`, `question` or `auth` |
+| `state` | `working`, `blocked`, `done`, `idle`, or `error`, or `none` when the agent stops saying |
+| `waiting_for` | with `blocked`: `permission`, `question`, or `auth` |
 | `app` | the agent's name, such as `claude-code` |
 | `title` | what it's working on |
 | `message` | what it said last |
 | `progress` | how far it is, from 0 to 100 |
 | `since` | when it came to this state, in seconds since 1970 |
 
-`waiting_for`, `app`, `title`, `message` and `progress` are there only when the agent said them.
+`waiting_for`, `app`, `title`, `message`, and `progress` are there only when the agent said them.
 
 ```json
 {"v":1,"boot":"6f1c…","seq":431,"time":"2026-11-15T03:12:05Z","kind":"terminal.state","terminal":"9a3f…","workspace":"app1","app":"claude-code","message":"Bash(rm -rf build)","since":1794712325,"state":"blocked","waiting_for":"permission"}
 ```
 
-## Windows, panes and tabs
+## Windows, panes, and tabs
 
-These come only while Insulr is open. Every event about a pane has `pane`, its number, and `pane_kind`: `terminal`, `browser`, `app`, `viewer`, `editor` or `connection`. It has `terminal` too when the pane shows one that insulrd keeps.
+These come only while Insulr is open. Every event about a pane has `pane`, its number, and `pane_kind`: `terminal`, `browser`, `app`, `viewer`, `editor`, or `connection`. It has `terminal` too when the pane shows one that insulrd keeps.
 
 | Kind | When | Other fields |
 |---|---|---|
@@ -88,14 +88,14 @@ These come only while Insulr is open. Every event about a pane has `pane`, its n
 | `tab.opened`, `tab.closed` | a tab opens or closes | `tab`, which [`insulr tab list --json`](/reference/insulr#insulr-tab-list) has as `id` |
 | `tab.renamed` | a tab is named, or its name goes | `tab`, `name` unless it went |
 | `tab.colored` | a tab gets a color, or loses it | `tab`, `color` unless it went |
-| `tab.arranged` | its panes are split, moved, stacked, resized, maximized or closed | `tab`, `panes`, their numbers in reading order |
-| `trigger.matched` | a trigger matches a line, eight a second at most for a pane | `pattern`, `action`: `notify`, `rename`, `mark`, `send`, `run` or `secret`. The line isn't in it |
+| `tab.arranged` | its panes are split, moved, stacked, resized, maximized, or closed | `tab`, `panes`, their numbers in reading order |
+| `trigger.matched` | a trigger matches a line, eight a second at most for a pane | `pattern`, `action`: `notify`, `rename`, `mark`, `send`, `run`, or `secret`. The line isn't in it |
 | `connection.dropped` | a pane's connection drops, and Insulr starts to [make it again](/panes/connections) | `connection`, its name, and `why` |
 | `connection.back` | that connection is back | `connection`, `duration`, the seconds it was gone |
 | `connection.stopped` | Insulr stops trying | `connection`, `duration` |
 | `notification.sent` | Insulr notifies you about a pane, eight a second at most for a pane | `title`, `body`, in the window's language |
 
-Names, colors, focus and arrangements are reported once they've stayed the same for a quarter of a second, so dragging a divider sends one `tab.arranged`. A `name` is as it was typed, with `${title}` and the like in it. A new tab or pane sends only its `opened` event, whatever color or panes it opens with.
+Names, colors, focus, and arrangements are reported once they've stayed the same for a quarter of a second, so dragging a divider sends one `tab.arranged`. A `name` is as it was typed, with `${title}` and the like in it. A new tab or pane sends only its `opened` event, whatever color or panes it opens with.
 
 ```json
 {"v":1,"boot":"6f1c…","seq":452,"time":"2026-11-15T03:15:02Z","kind":"pane.renamed","terminal":"9a3f…","workspace":"app1","name":"server","pane":4,"pane_kind":"terminal"}
@@ -108,7 +108,7 @@ These come whatever `--kind` says. Their `seq` is the last event's.
 | Kind | When | Fields |
 |---|---|---|
 | `heartbeat` | following starts, and every 15 seconds after | |
-| `missed` | events were lost: the reader fell more than 4,096 behind, or `--after` names an event that insulrd no longer has | `workspaces`, a list of keys, and `terminals`, a list with each one's `terminal`, `title` and `workspace` |
+| `missed` | events were lost: the reader fell more than 4,096 behind, or `--after` names an event that insulrd no longer has | `workspaces`, a list of keys, and `terminals`, a list with each one's `terminal`, `title`, and `workspace` |
 
 ```json
 {"v":1,"boot":"6f1c…","seq":412,"time":"2026-11-15T03:20:00Z","kind":"missed","terminals":[{"terminal":"9a3f…","title":"vim notes.md","workspace":"app1"}],"workspaces":["app1","work/billing"]}

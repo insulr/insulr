@@ -29,11 +29,11 @@ Prefix sets a key to press before others, as in tmux, and what each key after it
 
 | Setting | What it does |
 |---|---|
-| Style | System, Light or Dark, for the whole app. The top of the main menu has it too |
+| Style | System, Light, or Dark, for the whole app. The top of the main menu has it too |
 | Interface font | the font of everything but terminals and pages |
 | Animations | System follows the desktop, which can ask for less motion. On and Off don't |
 
-The colors and font of terminals are on the Terminals page, and gaps, borders and opacity on the Window page.
+The colors and font of terminals are on the Terminals page, and gaps, borders, and opacity on the Window page.
 
 ### Window
 
@@ -68,7 +68,7 @@ The colors and font of terminals are on the Terminals page, and gaps, borders an
 | Session | Keep panes when Insulr closes, End what's left when a terminal closes |
 | Built-in terminal | Color scheme, Profile color in the background, Font, Scrollback, Cursor shape, Cursor blinking, Bell, Program background, Pane title, SIXEL images |
 | Background | Background image, Image fit, Image opacity, Image blur |
-| Typing, pasting and copying | Ask before pasting, Strip $ and # prompts, Trim trailing whitespace, Press Enter after a secret, Let programs copy to the clipboard, Pass on the click that activates a pane, Synchronize Input reaches |
+| Typing, pasting, and copying | Ask before pasting, Strip $ and # prompts, Trim trailing whitespace, Press Enter after a secret, Let programs copy to the clipboard, Pass on the click that activates a pane, Synchronize Input reaches |
 | Links, Triggers | patterns that make text a link, or that act when a line matches |
 
 [Terminals](/panes/terminals) explains them. The Session settings apply to terminals you open afterwards.
@@ -114,8 +114,8 @@ These are on the profile's Window page:
 | Setting | What it does | To begin with |
 |---|---|---|
 | Pane opacity, Header bar and sidebar opacity | below 100%, the desktop shows through | 100% |
-| Blur behind the window | blurs the desktop where an opacity below 100% shows it. It needs GTK 4.24, and GNOME 51, KDE Plasma 6.7 or niri 26.04 | on |
-| Blur behind dialogs | blurs the panes behind the palette, Go To, peeks and dialogs | off |
+| Blur behind the window | blurs the desktop where an opacity below 100% shows it. It needs GTK 4.24, and GNOME 51, KDE Plasma 6.7, or niri 26.04 | on |
+| Blur behind dialogs | blurs the panes behind the palette, Go To, peeks, and dialogs | off |
 | Gaps | the space between panes, in pixels. With none, a line parts them | 6 |
 | Rounded corners | how round panes are, when there are gaps | 8 |
 | Terminal padding | the space around a built-in terminal's text | 8 |
@@ -123,9 +123,9 @@ These are on the profile's Window page:
 | Gradient border | runs the border from the accent color into another | off |
 | Glow | how far the active pane glows into the gaps | 0 |
 | Border as the focus moves | glides from one pane to the other, fades, or moves at once | glides |
-| Dim, Fade and Desaturate unfocused panes | darken the other panes, turn them see-through, or take their color away | 0% |
+| Dim, Fade, and Desaturate unfocused panes | darken the other panes, turn them see-through, or take their color away | 0% |
 | Animation speed | 200% takes half as long | 100% |
-| Panes glide | panes slide to their new places as they open, close and move | on |
+| Panes glide | panes slide to their new places as they open, close, and move | on |
 | Stacks slide | the pane that comes to the front of a stack slides in | on |
 
 ## Picking the programs that panes run

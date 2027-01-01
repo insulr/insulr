@@ -4,7 +4,7 @@
 #   curl -fsSL https://insulr.dev/install.sh | sh
 #   wget -qO- https://insulr.dev/install.sh | sh
 #
-# On Debian, Ubuntu, Fedora, openSUSE and systems built on them, it adds
+# On Debian, Ubuntu, Fedora, openSUSE, and systems built on them, it adds
 # Insulr's repository, with the key that signs it, and installs the insulr
 # package, which the system's own updates then update. On Arch Linux it
 # installs the AUR's package. Anywhere else it changes nothing, and says

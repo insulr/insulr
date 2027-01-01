@@ -46,7 +46,7 @@ On Fedora 44 and 45, and systems built on them, such as Nobara 44:
 </Platform>
 <Platform name="Fedora Atomic">
 
-On Silverblue, Kinoite, Bazzite and the others that rpm-ostree updates. Restart the computer afterwards:
+On Silverblue, Kinoite, Bazzite, and the others that rpm-ostree updates. Restart the computer afterwards:
 
 <<< @/install/fedora-atomic.sh
 
@@ -156,7 +156,7 @@ Insulr uses these when they're installed:
 
 | Software | What for |
 |---|---|
-| GNOME Keyring, KWallet or another Secret Service | keeping [secrets](/guide/environment) in the desktop keyring rather than in files |
+| GNOME Keyring, KWallet, or another Secret Service | keeping [secrets](/guide/environment) in the desktop keyring rather than in files |
 | Firefox, Chromium | [application panes](/panes/applications), or as the browser of [browser panes](/panes/browsers) |
 | Ghostty, Kitty, Alacritty | the terminal of [terminal panes](/panes/terminals), in place of the built-in one |
 | Neovim, Vim, Helix, Emacs, Micro, Nano, VS Code, VSCodium, Zed, GNOME Text Editor | [editor panes](/panes/editors), which need one of them |
@@ -184,7 +184,7 @@ Build Insulr yourself on a system that has no package, or to run the main branch
 
 ### Dependencies
 
-Insulr needs GTK 4.18, libadwaita 1.7, VTE 0.80 and WebKitGTK 6.0, or later versions, and the stable Rust toolchain. Ubuntu 24.04's are too old.
+Insulr needs GTK 4.18, libadwaita 1.7, VTE 0.80, and WebKitGTK 6.0, or later versions, and the stable Rust toolchain. Ubuntu 24.04's are too old.
 
 On Arch Linux, install the packages, then choose the stable Rust toolchain:
 
@@ -220,7 +220,7 @@ sudo zypper install gcc make pkgconf rustup git gettext-tools gtk4-devel \
 rustup default stable
 ```
 
-On another distribution, install a C compiler, make, git, gettext, pkg-config, GStreamer's base, good and libav plugins, the development packages that give pkg-config `gtk4`, `libadwaita-1`, `vte-2.91-gtk4` and `webkitgtk-6.0`, and Rust from [rustup](https://rustup.rs).
+On another distribution, install a C compiler, make, git, gettext, pkg-config, GStreamer's base, good, and libav plugins, the development packages that give pkg-config `gtk4`, `libadwaita-1`, `vte-2.91-gtk4`, and `webkitgtk-6.0`, and Rust from [rustup](https://rustup.rs).
 
 ### Installing for yourself
 
@@ -273,7 +273,7 @@ Insulr starts its service as it opens. To have it ready from login, each user ru
 | `PREFIX` | where everything goes | `/usr/local` |
 | `DESTDIR` | a directory to install into as if it were `/`, for a package | none |
 | `BINDIR` | the programs | `$(PREFIX)/bin` |
-| `DATADIR` | the desktop entry, icons, search provider and completions | `$(PREFIX)/share` |
+| `DATADIR` | the desktop entry, icons, search provider, and completions | `$(PREFIX)/share` |
 | `MANDIR` | the manual pages | `$(DATADIR)/man` |
 | `LOCALEDIR` | the translations | `$(DATADIR)/locale` |
 | `LICENSEDIR` | the licenses | `$(DATADIR)/licenses/insulr` |

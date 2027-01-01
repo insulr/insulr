@@ -16,7 +16,7 @@ For NixOS there's a flake. The [Install page](/guide/install) has it, and the ot
 
 ## Tabs and panes
 
-A [tab](/guide/tabs) holds one [pane](/guide/panes) or several, which you split, move, resize, maximize and stack. New tabs scroll sideways: each split to the right adds a column, and the tab scrolls to it. A tab can also lay its panes out in a grid, with a main pane, or as you place them. A [layout](/guide/layouts) saves a tab to open again.
+A [tab](/guide/tabs) holds one [pane](/guide/panes) or several, which you split, move, resize, maximize, and stack. New tabs scroll sideways: each split to the right adds a column, and the tab scrolls to it. A tab can also lay its panes out in a grid, with a main pane, or as you place them. A [layout](/guide/layouts) saves a tab to open again.
 
 There are six kinds of pane:
 
@@ -25,9 +25,9 @@ There are six kinds of pane:
 | [Terminal](/panes/terminals) | a shell in the workspace's directory, with its variables |
 | [Browser](/panes/browsers) | web pages, with the workspace's own cookies and logins |
 | [Application](/panes/applications) | the windows of another program, such as Firefox |
-| [Viewer](/panes/viewers) | a Markdown or CSV file, an image, a video or a PDF, shown again as the file changes |
+| [Viewer](/panes/viewers) | a Markdown or CSV file, an image, a video, or a PDF, shown again as the file changes |
 | [Editor](/panes/editors) | a text editor, such as Neovim or VS Code |
-| [Connection](/panes/connections) | a shell on another machine, in a container or in a Kubernetes pod |
+| [Connection](/panes/connections) | a shell on another machine, in a container, or in a Kubernetes pod |
 
 You can pick [other programs](/guide/preferences) for some of them, such as Ghostty for terminals or Firefox for browsers.
 

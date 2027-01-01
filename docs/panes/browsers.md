@@ -2,7 +2,7 @@
 
 A browser pane shows web pages beside your terminals. Each workspace has its own cookies and logins, so two projects can be signed in to one site as different people, and links in a workspace's terminals open in its browser.
 
-This page is about the built-in browser, which uses WebKit. You can also have panes run [Firefox, Chromium or another browser](#using-firefox-chromium-or-another-browser).
+This page is about the built-in browser, which uses WebKit. You can also have panes run [Firefox, Chromium, or another browser](#using-firefox-chromium-or-another-browser).
 
 ## Opening a page
 
@@ -13,7 +13,7 @@ Split a pane and press <kbd>B</kbd>, as [Panes](/guide/panes#splitting) describe
 | `example.com/docs` | the page |
 | `:5173` or `:5173/api` | that port on this computer, such as a dev server |
 | words | a search |
-| `g`, `gh` or `w`, then words | a search of Google, GitHub or Wikipedia |
+| `g`, `gh`, or `w`, then words | a search of Google, GitHub, or Wikipedia |
 
 Search engine, on a profile's Browsers page in Preferences, picks where words go.
 
@@ -82,7 +82,7 @@ Forget, under Built-in browser profiles on the Browsers page in Preferences, tak
 
 ## Finding text in a page
 
-<kbd>Ctrl+F</kbd> finds what you type, marks every match and counts them. <kbd>Enter</kbd> goes to the next match, <kbd>Shift+Enter</kbd> to the previous one, and <kbd>Escape</kbd> closes the bar. The Aa button matches case.
+<kbd>Ctrl+F</kbd> finds what you type, marks every match, and counts them. <kbd>Enter</kbd> goes to the next match, <kbd>Shift+Enter</kbd> to the previous one, and <kbd>Escape</kbd> closes the bar. The Aa button matches case.
 
 A page that has a find of its own, such as an online editor, gets <kbd>Ctrl+F</kbd> instead. <kbd>Ctrl+Shift+F</kbd> opens Insulr's bar there too.
 
@@ -94,7 +94,7 @@ A download goes on when you close its tab. Quitting Insulr stops it.
 
 ## What pages can't use
 
-The built-in browser gives pages no camera, microphone, screen, location or notifications, and they can't read your clipboard. For a video call, open the page in your desktop's browser: Open in Your Browser, in the menu beside the address bar.
+The built-in browser gives pages no camera, microphone, screen, location, or notifications, and they can't read your clipboard. For a video call, open the page in your desktop's browser: Open in Your Browser, in the menu beside the address bar.
 
 A video that goes fullscreen fills the screen. Turn on Fullscreen Within the Pane, in the pane's ⋮ menu, to have it fill only the pane.
 
@@ -114,12 +114,12 @@ Browse through a workspace's connection, on a profile's Browsers page in Prefere
 
 ## Letting agents use a pane
 
-Let Agents Use This Pane, in the pane's ⋮ menu, lets agents in the workspace's terminals read the page, click, type and take screenshots. The page is signed in as you, so an agent can do there what you can. An icon in the pane's header shows that it's on, and clicking the icon turns it off.
+Let Agents Use This Pane, in the pane's ⋮ menu, lets agents in the workspace's terminals read the page, click, type, and take screenshots. The page is signed in as you, so an agent can do there what you can. An icon in the pane's header shows that it's on, and clicking the icon turns it off.
 
 It's off until you turn it on, for one pane at a time. Agents can use every browser pane, on a profile's Browsers page in Preferences, allows it for all of them. An agent can also ask you for a pane, and only you can answer. [Agents](/automation/agents) has the commands they use.
 
-## Using Firefox, Chromium or another browser
+## Using Firefox, Chromium, or another browser
 
-Browser, at the top of a profile's Browsers page in Preferences, picks what browser panes run: Built-in, Firefox, Chromium, or Other with a command such as `brave`. The browser then runs in an [application pane](/panes/applications#browser-profiles), with its own tabs, keys and extensions. Links from terminals open as tabs in it.
+Browser, at the top of a profile's Browsers page in Preferences, picks what browser panes run: Built-in, Firefox, Chromium, or Other with a command such as `brave`. The browser then runs in an [application pane](/panes/applications#browser-profiles), with its own tabs, keys, and extensions. Links from terminals open as tabs in it.
 
-By default Insulr gives it a browser profile for each workspace, apart from the one you use on the desktop. What this page says about tabs, logins, connections and letting agents in is about the built-in browser only, except that you can let agents take screenshots of any browser.
+By default Insulr gives it a browser profile for each workspace, apart from the one you use on the desktop. What this page says about tabs, logins, connections, and letting agents in is about the built-in browser only, except that you can let agents take screenshots of any browser.

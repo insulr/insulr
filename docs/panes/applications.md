@@ -1,12 +1,12 @@
 # Applications
 
-An application pane shows the windows of another program, such as Firefox, a file manager or the app you're building. The program runs as it does on your desktop, with its windows in the pane.
+An application pane shows the windows of another program, such as Firefox, a file manager, or the app you're building. The program runs as it does on your desktop, with its windows in the pane.
 
 Programs that use Wayland work without anything else. Those that only use X11 need [xwayland-satellite](#x11-programs).
 
 ## Starting a program
 
-Split a pane and press <kbd>A</kbd>, as [Panes](/guide/panes#splitting) describes. The pane opens on a launcher, which lists the programs you ran lately, those you've pinned and those you have installed.
+Split a pane and press <kbd>A</kbd>, as [Panes](/guide/panes#splitting) describes. The pane opens on a launcher, which lists the programs you ran lately, those you've pinned, and those you have installed.
 
 Type to find one, or type a command with its arguments, such as `firefox http://localhost:5173`, and press <kbd>Enter</kbd>.
 
@@ -40,7 +40,7 @@ Two variables say where the pane goes and what it's called:
 INSULR_OPEN_PLACE=down INSULR_OPEN_NAME=Plot python plot.py
 ```
 
-The places are `right`, `down`, `left`, `up`, `auto`, `tab` and `window`. For Chromium and Electron programs, give `insulr open app` the place instead, as in `insulr open app --split down --here -- chromium`.
+The places are `right`, `down`, `left`, `up`, `auto`, `tab`, and `window`. For Chromium and Electron programs, give `insulr open app` the place instead, as in `insulr open app --split down --here -- chromium`.
 
 These still open on the desktop, or don't work:
 
@@ -66,7 +66,7 @@ Insulr's shortcuts come first, such as <kbd>Alt+1</kbd> to go to a pane, and the
 
 ### Programs that ask for every key {#programs-that-ask-for-every-key}
 
-Remote desktops, virtual machines and games can ask for every key. The pane's header then shows ASKS. Click it, or press <kbd>Ctrl+Alt+Shift+K</kbd>, to give the program Insulr's shortcuts, and the desktop's too where the desktop allows it. The same keys take them back.
+Remote desktops, virtual machines, and games can ask for every key. The pane's header then shows ASKS. Click it, or press <kbd>Ctrl+Alt+Shift+K</kbd>, to give the program Insulr's shortcuts, and the desktop's too where the desktop allows it. The same keys take them back.
 
 To skip the question, turn on Programs can take Insulr's shortcuts, on the Apps page in Preferences.
 
@@ -91,7 +91,7 @@ If a program fails or doesn't open a window, the pane says how it ended, and sho
 
 ## Browsers and their profiles {#browser-profiles}
 
-Firefox, Chromium and browsers built on them get a browser profile for each workspace, apart from the one you use on the desktop. The launcher's Profile switch picks another:
+Firefox, Chromium, and browsers built on them get a browser profile for each workspace, apart from the one you use on the desktop. The launcher's Profile switch picks another:
 
 | Profile | Which panes share its logins |
 |---|---|
@@ -117,7 +117,7 @@ An X11 program that you start in a terminal opens on the desktop. Use the launch
 
 [Experimental](/reference/compatibility#experimental): this may change or go in any release, and the release notes say when.
 
-A pane can run its program on another machine and show the windows here. That works for any [connection](/panes/connections), such as an SSH host, a container or a pod.
+A pane can run its program on another machine and show the windows here. That works for any [connection](/panes/connections), such as an SSH host, a container, or a pod.
 
 1. Install [waypipe](https://gitlab.freedesktop.org/mstoeckl/waypipe) on both machines. One you don't reach over ssh also needs `python3` or `perl`.
 2. Split a connection's pane and pick an application, or pick the machine under Runs, at the foot of the launcher.
@@ -129,7 +129,7 @@ Or from a terminal here, with the connection's name:
 insulr open app --connection devbox -- gitg
 ```
 
-Copying, pasting and dragging work between the program and your desktop. A file is copied from one machine to the other, up to 64 MB at once and no directories. If the connection drops, the program ends.
+Copying, pasting, and dragging work between the program and your desktop. A file is copied from one machine to the other, up to 64 MB at once and no directories. If the connection drops, the program ends.
 
 | If | Do this |
 |---|---|

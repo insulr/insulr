@@ -18,13 +18,13 @@ Each starts with `version`, the format it's in. A file without one, such as one 
 
 `crates/insulr-core/src/formats.rs` has a `Format` for each kind of file, with the steps from each of its formats to the next, and everything that reads or writes these files goes through it: `formats::read` or `formats::lenient` to read one, `formats::text` or `formats::text_keeping` to write a value with `version` first, and `formats::write` to put it on disk.
 
-The strict kinds, those whose unknown keys are mistakes, have `deny_unknown_fields` on each of their structs, and so on each type they share. A misspelt key fails where it's read, naming the file, its line and the key, rather than being lost.
+The strict kinds, those whose unknown keys are mistakes, have `deny_unknown_fields` on each of their structs, and so on each type they share. A misspelt key fails where it's read, naming the file, its line, and the key, rather than being lost.
 
 The two `gui.toml`s are lenient. `formats::lenient` passes over a key the app doesn't know, and a key whose value it can't read, such as a choice it doesn't have, which leaves that key's default. It names each of the second kind in `skipped`, with its line, and the app says them once. What it passed over is in `kept`, and `formats::text_keeping` writes it back as it was, unless the app has set that key since. An older app saving a newer one's `gui.toml` keeps what it didn't know. Only a `gui.toml` that isn't TOML, or that a step refuses, is copied to `gui.toml.bad` and read as the defaults.
 
 ### An older file
 
-Both readers upgrade an older file each time they read it, with the format's steps from the file's version on, and write nothing. The file reaches the disk in the current format only when whatever owns it next saves it: insulrd for `config.toml`, `profile.toml` and the workspaces, the app for the rest, and `insulr connection` for `connections.toml` too. Nothing writes a file because it read one, since the reader may not be its owner, and another machine sharing the home directory may run an older Insulr.
+Both readers upgrade an older file each time they read it, with the format's steps from the file's version on, and write nothing. The file reaches the disk in the current format only when whatever owns it next saves it: insulrd for `config.toml`, `profile.toml`, and the workspaces, the app for the rest, and `insulr connection` for `connections.toml` too. Nothing writes a file because it read one, since the reader may not be its owner, and another machine sharing the home directory may run an older Insulr.
 
 Each time `formats::write` writes over a file in an older format, it copies it beside itself as `<name>.v<N>`, such as `config.toml.v1`, in place of any copy there, so the copy is what the older Insulr wrote last. That's the file to put back to go back to an older Insulr. Deleting a workspace deletes its copies too, and renaming it moves them.
 
@@ -32,7 +32,7 @@ A mistake in a file in the current format is told with its line and key. A mista
 
 ### A newer file
 
-`formats::read` refuses a file in a newer format than this Insulr's with `formats::Newer`, whose message names the file and both formats and says to upgrade Insulr on that machine. insulrd reads all of its configuration or none, so a newer `config.toml`, `profile.toml` or workspace file leaves it keeping its terminals running and refusing everything else with that message, as a mistake does.
+`formats::read` refuses a file in a newer format than this Insulr's with `formats::Newer`, whose message names the file and both formats and says to upgrade Insulr on that machine. insulrd reads all of its configuration or none, so a newer `config.toml`, `profile.toml`, or workspace file leaves it keeping its terminals running and refusing everything else with that message, as a mistake does.
 
 `formats::lenient` reads what it knows of a newer `gui.toml` and says it's newer in `newer`. `formats::write` refuses to write over a file in a newer format, as another machine or a newer Insulr may have written it since it was read. The app says so once, and `insulr preferences set`, and changing Preferences, fail with that reason each time rather than seeming to work.
 
@@ -46,7 +46,7 @@ A file is always saved with the current `version`, even when nothing in it needs
 
 In a strict file, every new key is a new format, and so is every new variant of an enum the file has, even with a default. An older Insulr would refuse a file that has it as a mistake, and with the version it says why instead.
 
-In a `gui.toml`, a new key or variant needs no new format: an older app passes over what it doesn't know, keeps it and says which values it couldn't read. A key renamed, moved or taken away does need one, with a step, because without one the old key's value is passed over and the new key has its default.
+In a `gui.toml`, a new key or variant needs no new format: an older app passes over what it doesn't know, keeps it, and says which values it couldn't read. A key renamed, moved, or taken away does need one, with a step, because without one the old key's value is passed over and the new key has its default.
 
 In either, never give a key a new meaning, or change what one of its values means. An older Insulr would read the new meaning as the old one. Rename it instead: the new meaning gets a new key, and a step turns the old key into it.
 
@@ -110,7 +110,7 @@ For each strict kind, `every_key_and_variant_is_in_the_current_version` builds a
 
 The sample, written with `formats::text`, must be the current format's `v<N>.toml` byte for byte. A new key or variant fails it until there's a new format: a step, and a `v<N+1>.toml` that is the sample as written, which the failure prints. Don't edit a released fixture to make the test pass.
 
-Types are shared between kinds, and with the protocol: `Launch` is in workspaces, the recent connections and requests, `EnvVar` in workspaces and requests, `Keep` in workspaces and `connections.toml`, and `Arrangement` and `MainSide` in layouts and `gui.toml`. A kind's sample reaches every type in it, so a change to a shared type fails the guard of each kind that has it, and each of those formats changes. The types a strict kind shares are strict wherever they're read, in a request or a reply too.
+Types are shared between kinds, and with the protocol: `Launch` is in workspaces, the recent connections, and requests, `EnvVar` in workspaces and requests, `Keep` in workspaces and `connections.toml`, and `Arrangement` and `MainSide` in layouts and `gui.toml`. A kind's sample reaches every type in it, so a change to a shared type fails the guard of each kind that has it, and each of those formats changes. The types a strict kind shares are strict wherever they're read, in a request or a reply too.
 
 Where a file has an enum only once, as `config.toml` has `secret_store`, the sample is several files, one for each variant, and the fixture has them all, each after a `# ---` line.
 
@@ -118,11 +118,11 @@ The `gui.toml`s have no sample, as a new key there needs no new format. Their `v
 
 ## The windows document
 
-`windows.<app id>.json`, the windows insulrd keeps for each app, is JSON and has its own scheme, in `crates/insulr-core/src/windows.rs`. Its `version` is `windows::VERSION`, and a document without one is version 0. An Insulr writes back what it read and doesn't know as it was: fields beside those it knows in a window, a view, a tab or a peek go in their `rest` maps, and a pane of a kind it doesn't know is a `Shape::Other`. Raise `VERSION` only for a change that an older Insulr would misread or lose windows over; it leaves a newer document alone rather than putting its own in its place.
+`windows.<app id>.json`, the windows insulrd keeps for each app, is JSON and has its own scheme, in `crates/insulr-core/src/windows.rs`. Its `version` is `windows::VERSION`, and a document without one is version 0. An Insulr writes back what it read and doesn't know as it was: fields beside those it knows in a window, a view, a tab, or a peek go in their `rest` maps, and a pane of a kind it doesn't know is a `Shape::Other`. Raise `VERSION` only for a change that an older Insulr would misread or lose windows over; it leaves a newer document alone rather than putting its own in its place.
 
 ## State files and runtime records
 
-State files, such as `recent-connections.json`, `recent-programs.json`, `notifications.jsonl`, the hosts' state and `secrets/*.json`, and runtime records, such as `terminals/<id>.json` and `apps/<id>.json`, have no version. Their fields are only ever added, each with a default, so every version of Insulr reads every one of them. A field isn't renamed or given a new meaning: a new field takes its place.
+State files, such as `recent-connections.json`, `recent-programs.json`, `notifications.jsonl`, the hosts' state, and `secrets/*.json`, and runtime records, such as `terminals/<id>.json` and `apps/<id>.json`, have no version. Their fields are only ever added, each with a default, so every version of Insulr reads every one of them. A field isn't renamed or given a new meaning: a new field takes its place.
 
 `recent-connections.json` holds `Launch`es, which are strict, as a workspace's connection is. An entry an Insulr can't read is kept as it was, after the rest, and written back with them.
 
@@ -134,8 +134,8 @@ insulrd's requests and replies are in `crates/insulr-core/src/api.rs`. What talk
 - An older insulrd ignores a field it doesn't know on a request's own fields, so add one only where ignoring it is harmless, and make a new request otherwise. Within the types a request shares with the strict files, as `Launch` and `EnvVar`, an unknown field or variant is refused with `bad_request`, as it would be in the file. A client that gets `bad_request` from an insulrd older than itself, by `Hello`, says insulrd is too old for what it asked, with `unknown_request`, rather than that the request is wrong.
 - `token`, beside the fields of a connection's first request, is the token of the terminal it comes from (`token_beside`), so no request has a field of that name. An older insulrd ignores it.
 - Reply types can be added. On a stream, an older reader skips a type it doesn't know (`Reply::Unknown`), and a single call that gets one fails, saying insulrd is newer. A request never changes which type of reply it gets.
-- A field, variant or reply type that an older reader needs is never taken away or renamed, and a field's JSON type never changes. A new field is optional for older readers, and `#[serde(default)]` for newer ones. `RELEASED_REPLIES` pins a line for each reply type, with every field, as `RELEASED` does for requests: a field added to either fails the test until a line has it.
-- An enum that an older app reads in a reply doesn't gain variants: use a string, as `kind`, `state` and the error codes are, or a new field. A workspace in `Status` is the exception. A workspace an app can't read, as one whose `EnvVar` or `Launch` has a field or a variant it doesn't know, is left out of the status it reads and named in `Status::unreadable`, with why, so the app and `insulr` leave that workspace alone and say so. Those types are what an app sends back whole, and because they're strict, an older app never sends one back without what it couldn't read.
+- A field, variant, or reply type that an older reader needs is never taken away or renamed, and a field's JSON type never changes. A new field is optional for older readers, and `#[serde(default)]` for newer ones. `RELEASED_REPLIES` pins a line for each reply type, with every field, as `RELEASED` does for requests: a field added to either fails the test until a line has it.
+- An enum that an older app reads in a reply doesn't gain variants: use a string, as `kind`, `state`, and the error codes are, or a new field. A workspace in `Status` is the exception. A workspace an app can't read, as one whose `EnvVar` or `Launch` has a field or a variant it doesn't know, is left out of the status it reads and named in `Status::unreadable`, with why, so the app and `insulr` leave that workspace alone and say so. Those types are what an app sends back whole, and because they're strict, an older app never sends one back without what it couldn't read.
 - Error codes only grow, and a reader takes a code it doesn't know as `failed`.
 - Event kinds can be added. insulrd passes over a kind it doesn't know in `follow_events`, so a newer client asking for one gets the others, and none when it asked for that kind alone.
 - Frame kinds can be added, and those there keep their meaning. The files in `crates/insulr-core/formats/frames/` pin each kind's bytes as released, and `released_frames_are_still_read_and_written` checks that each is still read as what it said and written byte for byte. A new kind goes in that test's list of kinds, which then fails until a file there has a frame of it. Put it in a new file, as `scripts/check-fixtures.sh` guards the released ones.
@@ -151,4 +151,4 @@ The messages between a keeper, the process that keeps an application pane's prog
 
 - `insulr script link`, which `hosts::FAR_LINK` runs there, keeps its name, and prints `hosts::Ready` as one line of JSON. `version` and `socket` are always in it, a field added later has a default, and a field it doesn't know is passed over.
 - A window here answers what's asked on the other machine of the terminals it shows there, so what it says back, `Said`, goes through that machine's insulrd, which hands on the fields it doesn't know (`Said::rest`) as they came.
-- A shell in a workspace of the other machine runs `insulr workspace shell` there, with `--directory`, `--login`, `--integration`, `--env` and `--no-env` (`far_words` in `crates/insulr-gtk/src/terminal.rs`). These keep their names and meanings. An option added later is given only to an insulr whose version, from `Hello`, has it, as an older one refuses an option it doesn't know.
+- A shell in a workspace of the other machine runs `insulr workspace shell` there, with `--directory`, `--login`, `--integration`, `--env`, and `--no-env` (`far_words` in `crates/insulr-gtk/src/terminal.rs`). These keep their names and meanings. An option added later is given only to an insulr whose version, from `Hello`, has it, as an older one refuses an option it doesn't know.

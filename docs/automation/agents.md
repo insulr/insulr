@@ -2,15 +2,15 @@
 
 Insulr shows what the AI agents in your terminals are doing, and tells you when one needs you. An agent can also use Insulr itself: open panes, run commands in other terminals, and use a browser pane that you let it into.
 
-Builds, deploys and other programs that take a while can [show their state](#builds-and-other-programs) the same way.
+Builds, deploys, and other programs that take a while can [show their state](#builds-and-other-programs) the same way.
 
 ## What you see
 
-An agent's pane, its tab and its workspace each get a mark for its state:
+An agent's pane, its tab, and its workspace each get a mark for its state:
 
 | State | When | Its mark |
 |---|---|---|
-| Needs you | it waits for permission, an answer or a sign-in | an amber plate with pause bars, a question mark or a key |
+| Needs you | it waits for permission, an answer, or a sign-in | an amber plate with pause bars, a question mark, or a key |
 | Failed | it stopped with an error | a red cross |
 | Done | it finished, and you haven't looked at its pane since | a tick |
 | Working | it's working | a ring with a turning arc |
@@ -77,7 +77,7 @@ The Agents page of Preferences sets these for a profile:
 |---|---|
 | Read agent status | shows agents' states at all |
 | States | sets the colors, and whether Done and Working show. Password prompts marks a terminal out of sight that asks for a password as needing you |
-| Where it shows | picks the places for the mark, the color and the agent's message: the pane header, the tab, the workspace list, the window title and the header bar |
+| Where it shows | picks the places for the mark, the color, and the agent's message: the pane header, the tab, the workspace list, the window title, and the header bar |
 | Messages while working | shows what an agent says while it works too, and not only once it stops |
 
 The desktop notifications and their sounds are on the Notifications page.
@@ -94,7 +94,7 @@ insulr agent guide --install
 
 It asks first, and writes to `~/.claude/skills/insulr` and `~/.agents/skills/insulr`. Run it again after an upgrade.
 
-The guide tells an agent to leave these alone unless you ask: secrets, workspaces, terminals it didn't open, its own hooks, and signing in, buying, sending or deleting in a browser pane.
+The guide tells an agent to leave these alone unless you ask: secrets, workspaces, terminals it didn't open, its own hooks, and signing in, buying, sending, or deleting in a browser pane.
 
 An agent opens panes, and reads and types into terminals, with the commands in [Scripting](/automation/scripting). `insulr` refuses to read or type into a terminal of another workspace. That keeps an agent from wandering, and [doesn't stop a program that means harm](/automation/scripting#which-terminals-a-command-reaches).
 
@@ -109,7 +109,7 @@ An agent can read this manual too: [`/llms.txt`](/llms.txt) lists its pages, `/l
 An agent can read and use a built-in browser pane of its workspace once you choose Let Agents Use This Pane in the pane's ⋮ menu. The pane is signed in as you, and an agent there can do what you can. Agents can use every browser pane, on the Browsers page of Preferences, lets them into all of a profile's.
 
 ```sh
-insulr browser read                      # the page's address, title and text
+insulr browser read                      # the page's address, title, and text
 insulr browser snapshot                  # what can be used on it, such as: - button "Save" [ref=e3]
 insulr browser click e3
 insulr browser fill e5 'ada@example.com'
@@ -126,7 +126,7 @@ An agent asks you for a pane with `insulr pane request-access`. Insulr asks you 
 
 ## Pictures of panes
 
-An agent can take a picture of its pane, others in its workspace or a whole tab:
+An agent can take a picture of its pane, others in its workspace, or a whole tab:
 
 ```sh
 insulr pane screenshot pane.png

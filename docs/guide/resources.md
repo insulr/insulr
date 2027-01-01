@@ -6,9 +6,9 @@ Insulr adds up the CPU and memory that each pane's programs use, and the ports t
 
 Press <kbd>Ctrl+Shift+Esc</kbd>, click the Host meter in the sidebar, or pick Resource Usage in the main menu. The dialog covers every window and profile:
 
-- a card for each machine, with its CPU, memory and disk
+- a card for each machine, with its CPU, memory, and disk
 - a treemap, where each pane is as large as its memory, and stronger in color the more CPU it uses
-- a tree of workspaces, tabs and panes, down to each process. Click a heading to sort by it
+- a tree of workspaces, tabs, and panes, down to each process. Click a heading to sort by it
 
 Double-click a pane in the treemap or the tree to go to it.
 
@@ -22,7 +22,7 @@ A pane counts the programs it started, and what those started. It doesn't count:
 
 ## The Host meter
 
-At the bottom of the sidebar are this computer's CPU, memory and disk, with any [other machines](#other-machines) under it. Disk is the root filesystem. Point at a bar for the amounts.
+At the bottom of the sidebar are this computer's CPU, memory, and disk, with any [other machines](#other-machines) under it. Disk is the root filesystem. Point at a bar for the amounts.
 
 Point at a machine's name for an × that hides it, and Show, on its card in Resource Usage, brings it back. Host usage, under Sidebars on a profile's Window page in Preferences, hides the whole meter.
 
@@ -37,7 +37,7 @@ The Resource usage group, on a profile's Window page in Preferences, shows the f
 | Workspace list | under each workspace's name |
 | Header bar | in the header bar, for the whole profile |
 
-Resource usage figures, under it, picks which figures those are: CPU, Memory, Processes and Listening ports. The workspace list and the header bar have only the CPU and memory. Tab figures on a second line puts a tab's figures under its name.
+Resource usage figures, under it, picks which figures those are: CPU, Memory, Processes, and Listening ports. The workspace list and the header bar have only the CPU and memory. Tab figures on a second line puts a tab's figures under its name.
 
 Rest the pointer on a pane's figures for a list of its processes. There you can stop a process, or kill it with <kbd>Shift</kbd> held, copy its command line, and open a port in a browser pane.
 
@@ -69,7 +69,7 @@ For a workspace whose [terminals connect elsewhere](/guide/workspaces#terminals-
 
 A connection picked from a list also reports what its shell runs, so its pane's figures are those of the programs there, after the machine's name. The machine shows under Host while it does.
 
-For a shell you got to another way, such as with `ssh` in a terminal, pick Report Usage From Here in the terminal's menu. It types a short script into the shell, which has to be bash, zsh or sh. To have a machine always do it, print the script, install it there, and run it as `insulr-usage &` in your shell's startup file:
+For a shell you got to another way, such as with `ssh` in a terminal, pick Report Usage From Here in the terminal's menu. It types a short script into the shell, which has to be bash, zsh, or sh. To have a machine always do it, print the script, install it there, and run it as `insulr-usage &` in your shell's startup file:
 
 ```sh
 insulr script usage-reporter > insulr-usage
@@ -79,4 +79,4 @@ This works in the built-in terminal, and not in others such as Kitty.
 
 ## From the command line
 
-`insulr pane list --usage` lists the CPU, memory and ports of each pane.
+`insulr pane list --usage` lists the CPU, memory, and ports of each pane.

@@ -60,7 +60,7 @@ Color, in a tab's menu, marks the tab with a color, such as red for one on a pro
 
 ## What a tab shows about its panes
 
-After its name, a tab has marks for what goes on in its panes, the most urgent first: an [agent](/automation/agents) that needs you, has failed, is done or is working, and a program's [progress](/panes/terminals#progress). A number says how many panes a mark is for. Point at the marks for all of them in words.
+After its name, a tab has marks for what goes on in its panes, the most urgent first: an [agent](/automation/agents) that needs you, has failed, is done, or is working, and a program's [progress](/panes/terminals#progress). A number says how many panes a mark is for. Point at the marks for all of them in words.
 
 A tab's name is bold while a terminal in it has [new output](/guide/notifications) you haven't seen. A tab with a [maximized pane](/guide/panes#maximizing) has an icon that brings back the panes it hides.
 
@@ -79,13 +79,13 @@ Each tab arranges its panes one of six ways. Hold <kbd>Alt+Shift+A</kbd> and pre
 
 Tap <kbd>Alt+Shift+A</kbd> to go back to the arrangement the tab had before. Arrange, in a tab's menu, has them too. Arrangement, on a profile's Arrangements page in Preferences, sets how new tabs start, and the rest of the page has the settings of each.
 
-In Main and Stack, Main and Deck, Grid and Monocle, the tab places its panes for you: a new pane goes after the one you're in, and the others make room.
+In Main and Stack, Main and Deck, Grid, and Monocle, the tab places its panes for you: a new pane goes after the one you're in, and the others make room.
 
 | To | Do this |
 |---|---|
 | make a pane the main one | swap it with the main pane: drop it on the middle, or tap <kbd>Alt+Shift</kbd> and an arrow |
 | move the main pane to another side | press <kbd>Alt+Shift+R</kbd>, or press an arrow while you hold <kbd>Alt+Shift+A</kbd> |
-| resize the main pane | drag its divider, or press <kbd>Alt+Shift+W</kbd> for a third, half or two thirds of the tab |
+| resize the main pane | drag its divider, or press <kbd>Alt+Shift+W</kbd> for a third, half, or two thirds of the tab |
 | have up to four main panes, or set a grid's columns | click the arrange button, which has them under the arrangements |
 | move every pane along one place, in Grid and Monocle | press <kbd>Alt+Shift+R</kbd> |
 
@@ -99,7 +99,7 @@ To scroll by hand, scroll sideways on a touchpad, or turn the mouse wheel with <
 
 | To | Do this |
 |---|---|
-| step a column through a third, half, two thirds and all of the tab | press <kbd>Alt+Shift+W</kbd> |
+| step a column through a third, half, two thirds, and all of the tab | press <kbd>Alt+Shift+W</kbd> |
 | resize a column | drag the gap beside it, or hold <kbd>Alt+Shift+S</kbd> and press <kbd>←</kbd> or <kbd>→</kbd> |
 | give it the width of a new column | double-click the gap after it |
 | fit every column in the tab | tap <kbd>Alt+Shift+S</kbd> |

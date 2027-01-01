@@ -4,20 +4,20 @@ How Insulr compares with a window manager, what it keeps and sends, and what it 
 
 ## Why not use a tiling window manager?
 
-You may be better off with one. Sway, Hyprland, niri and others tile every program you run. If a workspace there for each project suits you, Insulr may not add much.
+You may be better off with one. Sway, Hyprland, niri, and others tile every program you run. If a workspace there for each project suits you, Insulr may not add much.
 
 Insulr is a window on the desktop you already have, and what it adds is about the project:
 
 - A [workspace](/guide/workspaces) has a directory, and [variables and secrets](/guide/environment) that its terminals start with.
 - Two projects can be signed in to one site as different people, as each workspace's [browser panes](/panes/browsers) have their own cookies.
 - [Terminals](/panes/terminals) keep running when the window closes, and come back in their places.
-- A [queue](/guide/notifications) lists the panes that need you, and [scripts](/automation/scripting) and [agents](/automation/agents) can open panes, read them and type into them.
+- A [queue](/guide/notifications) lists the panes that need you, and [scripts](/automation/scripting) and [agents](/automation/agents) can open panes, read them, and type into them.
 
 You can use both. To a window manager, Insulr is a window like any other.
 
 ## Does it isolate my projects from each other?
 
-No. A workspace's programs run on this computer as you, and see the same files, network and ports as the rest of your desktop. Workspaces keep variables, browser logins and tabs apart. To run something in a container, a virtual machine or on another computer, use a [connection](/panes/connections).
+No. A workspace's programs run on this computer as you, and see the same files, network, and ports as the rest of your desktop. Workspaces keep variables, browser logins, and tabs apart. To run something in a container, a virtual machine, or on another computer, use a [connection](/panes/connections).
 
 ## Why is it only for Linux?
 
@@ -63,7 +63,7 @@ Your shell and your agents keep histories of their own, which Insulr leaves alon
 
 ## Which languages does it have?
 
-Insulr's windows show in your desktop's language when Insulr has a translation into it, and in English otherwise. The command palette also finds a command by its English name. The `insulr` command, its manual pages and these docs are in English.
+Insulr's windows show in your desktop's language when Insulr has a translation into it, and in English otherwise. The command palette also finds a command by its English name. The `insulr` command, its manual pages, and these docs are in English.
 
 The translations were made by a machine. When one is wrong or reads badly, say so in the [issue tracker](https://github.com/insulr/insulr/issues). [Translations](/development/translations) has what to put in it.
 

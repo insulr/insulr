@@ -1,6 +1,6 @@
 # Viewers
 
-A viewer shows a file beside your terminals: Markdown as GitHub renders it, a CSV file as a table, code with its colors, or an image, video, audio file or PDF. When the file changes, the viewer shows it again, so you can watch a README as you or an agent write it.
+A viewer shows a file beside your terminals: Markdown as GitHub renders it, a CSV file as a table, code with its colors, or an image, video, audio file, or PDF. When the file changes, the viewer shows it again, so you can watch a README as you or an agent write it.
 
 ## Opening a file
 
@@ -17,7 +17,7 @@ You can also split a pane and press <kbd>V</kbd>, as [Panes](/guide/panes#splitt
 |---|---|
 | open the first one | press <kbd>Enter</kbd> |
 | find another file in the directory | type a few letters of its path |
-| go somewhere else | type a path from `/`, `~`, `./` or `../`. <kbd>Tab</kbd> fills in the one picked |
+| go somewhere else | type a path from `/`, `~`, `./`, or `../`. <kbd>Tab</kbd> fills in the one picked |
 | use the desktop's file chooser | click Browse… |
 
 You can also drop a file on the pane. To open another file later, press <kbd>Ctrl+O</kbd>.
@@ -26,17 +26,17 @@ Finding a file leaves out hidden ones, and directories such as `node_modules` an
 
 ### Editing keys {#editing-keys}
 
-Where you type to find a file, a command or a connection, a shell's editing keys work, such as <kbd>Ctrl+W</kbd> to delete back to the last slash or space, <kbd>Ctrl+U</kbd> to delete to the start and <kbd>Alt+B</kbd> to go back a word. <kbd>Ctrl+A</kbd> selects everything.
+Where you type to find a file, a command, or a connection, a shell's editing keys work, such as <kbd>Ctrl+W</kbd> to delete back to the last slash or space, <kbd>Ctrl+U</kbd> to delete to the start, and <kbd>Alt+B</kbd> to go back a word. <kbd>Ctrl+A</kbd> selects everything.
 
 ## What it shows
 
 | File | How it shows |
 |---|---|
-| Markdown | as on GitHub, with Mermaid diagrams, math, task lists and alerts |
-| CSV and TSV | as a table, with the first row as its header. Commas, semicolons, tabs or bars can separate the fields. It shows the first 5,000 rows |
+| Markdown | as on GitHub, with Mermaid diagrams, math, task lists, and alerts |
+| CSV and TSV | as a table, with the first row as its header. Commas, semicolons, tabs, or bars can separate the fields. It shows the first 5,000 rows |
 | an image | fitted to the pane. Click it to see it at its own size |
 | video and audio | in a player. If a file can't be played, your distribution's GStreamer plugins may be missing, such as gst-libav |
-| PDF | with a toolbar for its pages, search and zoom |
+| PDF | with a toolbar for its pages, search, and zoom |
 | a directory | its files, with its README under them |
 | another text file | its text, with line numbers |
 
@@ -44,13 +44,13 @@ Of a Markdown or CSV file over 4 MB, only the start is rendered. Show Source sho
 
 A link to another file opens in the same pane, and Back and Forward buttons in the header go between them. A web link opens in a [browser pane](/panes/browsers).
 
-Beside an image, a video or an audio file, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> show the previous and the next one in the directory. For a video, <kbd>Space</kbd> plays and pauses, and <kbd>←</kbd> and <kbd>→</kbd> go back and on by 5 seconds.
+Beside an image, a video, or an audio file, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> show the previous and the next one in the directory. For a video, <kbd>Space</kbd> plays and pauses, and <kbd>←</kbd> and <kbd>→</kbd> go back and on by 5 seconds.
 
 A PDF you've drawn or written on isn't changed. Save, in its toolbar, puts a copy with what you added in your Downloads directory.
 
 ## Moving through a page
 
-The keys of less and Vim work on Markdown, tables, directories and text:
+The keys of less and Vim work on Markdown, tables, directories, and text:
 
 | Keys | What they do |
 |---|---|
@@ -73,7 +73,7 @@ These are in the pane's ⋮ menu, and change that pane alone:
 
 | Command | Keys | What it does |
 |---|---|---|
-| Show Source | <kbd>Alt+U</kbd> | shows the text of a Markdown, CSV or TSV file, or renders it again |
+| Show Source | <kbd>Alt+U</kbd> | shows the text of a Markdown, CSV, or TSV file, or renders it again |
 | Wrap Long Lines | <kbd>Alt+Z</kbd> | wraps long lines of code, instead of scrolling sideways |
 | Full Width | <kbd>Alt+W</kbd> | fills the pane, instead of stopping at 980 pixels |
 | Reload | <kbd>F5</kbd> | loads the file again |

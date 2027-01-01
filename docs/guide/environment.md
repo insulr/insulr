@@ -16,7 +16,7 @@ Terminals you open from then on get it. Turn off Set in new terminals for one th
 | Its value | Use it for | Where it's kept |
 |---|---|---|
 | Plain text | what anyone may see, such as `debug` for `RUST_LOG` | in the workspace's settings file |
-| A secret, stored apart | passwords, tokens and keys | in your desktop keyring (see [Where values are kept](#where-values-are-kept)). Its settings never show it again: type a new value to replace it |
+| A secret, stored apart | passwords, tokens, and keys | in your desktop keyring (see [Where values are kept](#where-values-are-kept)). Its settings never show it again: type a new value to replace it |
 | From a command | a value another program keeps, such as `gh auth token` | nowhere. The command runs on this computer each time a terminal starts, and has 30 seconds |
 
 When a secret has no value yet, or a command fails, the terminal doesn't start, and its pane says why.
@@ -41,7 +41,7 @@ For tools that read a `.env` file, tick Also write them to a .env file in the sa
 The file has the values as plain text, those of secrets too, until you delete it. Add it to `.gitignore`.
 :::
 
-Insulr makes the file readable only by you. It refuses a path with `..` in it, a file that's read-only, belongs to another user or isn't text, and a link that git tracks. The terminal doesn't start then.
+Insulr makes the file readable only by you. It refuses a path with `..` in it, a file that's read-only, belongs to another user, or isn't text, and a link that git tracks. The terminal doesn't start then.
 
 ## Typing a secret
 

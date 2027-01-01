@@ -4,7 +4,7 @@ The `insulr` command does from a script what you do in the window: it opens pane
 
 Run in one of Insulr's terminals, a command acts on that pane. Run anywhere else, it acts on the active pane of the window used last. `--pane` picks another, by its number or its terminal's id.
 
-Commands about terminals, workspaces, variables, connections and events work [with no window open](/reference/insulr#with-no-window-open) too.
+Commands about terminals, workspaces, variables, connections, and events work [with no window open](/reference/insulr#with-no-window-open) too.
 
 ## Opening panes
 
@@ -20,7 +20,7 @@ insulr open connection --tab devbox                # a connection, by name
 insulr layout apply dev                            # a saved layout, as new tabs
 ```
 
-A pane opens to the right of the one you're in, unless `--split`, `--stack`, `--tab`, `--window` or `--peek` says where. A terminal closes when its command ends well, and stays open when it fails.
+A pane opens to the right of the one you're in, unless `--split`, `--stack`, `--tab`, `--window`, or `--peek` says where. A terminal closes when its command ends well, and stays open when it fails.
 
 `--reuse` shows a page or a file in a pane that's open already, when there's one:
 
@@ -95,7 +95,7 @@ It exits with 4 when the agent needs you, and with 5 when no agent runs there.
 ## Finding and closing panes
 
 ```sh
-insulr pane list                        # every pane, with its number, terminal and title
+insulr pane list                        # every pane, with its number, terminal, and title
 insulr pane list --json | jq -r '.[] | select(.kind == "browser") | .url'
 insulr terminal list                    # every terminal, in a window or not
 insulr pane focus 4
@@ -107,7 +107,7 @@ A pane that a script opened for a command runs something until the command ends,
 
 [Labels](/reference/insulr#insulr-pane-label) mark panes for a script to find again, and show nowhere in the window.
 
-## Changing panes, tabs and preferences
+## Changing panes, tabs, and preferences
 
 ```sh
 insulr pane rename --pane 4 build
@@ -136,7 +136,7 @@ This keeps an agent from wandering into another workspace, whose screens can sho
 
 ## Exit codes
 
-A command exits with 0 when it worked, 1 for an error and 2 when it's written wrong. These are worth telling apart in a script:
+A command exits with 0 when it worked, 1 for an error, and 2 when it's written wrong. These are worth telling apart in a script:
 
 | Code | Meaning |
 |---|---|

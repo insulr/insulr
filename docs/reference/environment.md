@@ -75,7 +75,7 @@ Terminals have these while Terminals show the programs they start in panes, on t
 | `DISPLAY` | the desktop's, so an X11 program opens on the desktop | the pane's own, `:32` or later, while [X11 programs run in panes](/panes/applications). Unset otherwise, and with `--here` |
 | `WAYLAND_SOCKET` | | the program's connection to the pane, except for Ghostty and Kitty |
 
-An application pane's program has no `XAUTHORITY` or `DESKTOP_STARTUP_ID`. It has an `XDG_ACTIVATION_TOKEN` only when it asks a running browser, editor or Kitty for a new window in the pane. What you start in a Ghostty, Kitty or Alacritty pane has the terminal's column.
+An application pane's program has no `XAUTHORITY` or `DESKTOP_STARTUP_ID`. It has an `XDG_ACTIVATION_TOKEN` only when it asks a running browser, editor, or Kitty for a new window in the pane. What you start in a Ghostty, Kitty, or Alacritty pane has the terminal's column.
 
 ### On another machine
 
@@ -94,15 +94,15 @@ To load its [shell integration](/panes/terminals), the built-in terminal sets on
 | zsh | `ZDOTDIR` | `INSULR_SAVED_ZDOTDIR` |
 | fish | `XDG_DATA_DIRS` | `INSULR_SAVED_XDG_DATA_DIRS` |
 
-bash starts with `--posix` and leaves that mode at once. With `POSIXLY_CORRECT` set, it starts without the integration. In your shell, the integration then changes `PROMPT_COMMAND`, `PS1` and `PS0` in bash, or the hook arrays and `PS1` in zsh, and adds `__insulr_status` and `__insulr_last`.
+bash starts with `--posix` and leaves that mode at once. With `POSIXLY_CORRECT` set, it starts without the integration. In your shell, the integration then changes `PROMPT_COMMAND`, `PS1`, and `PS0` in bash, or the hook arrays and `PS1` in zsh, and adds `__insulr_status` and `__insulr_last`.
 
 ### Left out
 
 Insulr drops these from its own environment, so that its panes don't take themselves for the terminal you started it from:
 
-- `TERM_PROGRAM`, `TERM_PROGRAM_VERSION`, `TERM_SESSION_ID`, `TMUX`, `TMUX_PANE` and `STY`
-- those that start with `KITTY_`, `GHOSTTY_`, `WEZTERM_`, `ITERM_`, `KONSOLE_` or `ZELLIJ`
-- another Insulr's `INSULR_PANE`, `INSULR_TERMINAL`, `INSULR_TERMINAL_TOKEN`, `INSULR_WORKSPACE` and `INSULR_APP_ID`
+- `TERM_PROGRAM`, `TERM_PROGRAM_VERSION`, `TERM_SESSION_ID`, `TMUX`, `TMUX_PANE`, and `STY`
+- those that start with `KITTY_`, `GHOSTTY_`, `WEZTERM_`, `ITERM_`, `KONSOLE_`, or `ZELLIJ`
+- another Insulr's `INSULR_PANE`, `INSULR_TERMINAL`, `INSULR_TERMINAL_TOKEN`, `INSULR_WORKSPACE`, and `INSULR_APP_ID`
 
 ## Set by you, for one program
 
@@ -110,7 +110,7 @@ A program with windows that you start in a terminal reads these from its environ
 
 | Variable | Value | What it does |
 |---|---|---|
-| `INSULR_OPEN_PLACE` | `tab`, `window`, `right`, `down`, `left`, `up` or `auto` | where its pane opens. To the right of the terminal by default |
+| `INSULR_OPEN_PLACE` | `tab`, `window`, `right`, `down`, `left`, `up`, or `auto` | where its pane opens. To the right of the terminal by default |
 | `INSULR_OPEN_NAME` | a name | names the pane |
 | `INSULR_OPEN_FOCUS` | `yes` or `no` | whether the pane takes the focus |
 | `INSULR_OPEN_LABELS` | `KEY=VALUE` lines | gives the pane [labels](/reference/insulr#insulr-pane-label) |
@@ -140,7 +140,7 @@ Set these before Insulr starts, or on an `insulr` command.
 | `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`, `XDG_RUNTIME_DIR` | where Insulr's [directories](/reference/files) are, as absolute paths |
 | `HOME` | your home directory |
 
-insulrd reads `JOURNAL_STREAM`, `NOTIFY_SOCKET` and `FDSTORE`, which systemd sets for its service.
+insulrd reads `JOURNAL_STREAM`, `NOTIFY_SOCKET`, and `FDSTORE`, which systemd sets for its service.
 
 These change how application panes draw, to find what's wrong with them. [Any release can change them](/reference/compatibility#outside-the-promise).
 

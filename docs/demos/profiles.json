@@ -11,7 +11,7 @@
       "frame": "second-profile",
       "label": "Second profile",
       "title": "Another profile, with workspaces of its own",
-      "hint": "Its own workspaces and preferences: the light theme, an orange accent, Solarized in its terminals and Chromium as its browser.",
+      "hint": "Its own workspaces and preferences: the light theme, an orange accent, Solarized in its terminals, and Chromium as its browser.",
       "links": [{ "tooltip": "Profile: *", "to": "third-profile" }]
     },
     {

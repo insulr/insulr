@@ -4,7 +4,7 @@ You can use all of Insulr from the keyboard, and with a screen reader. It's test
 
 ## Getting out of a pane
 
-A terminal takes every key that isn't one of Insulr's shortcuts, <kbd>Tab</kbd> included. Move the focus out of the pane is the command that leaves it. It goes to the sidebar, and pressed again, on to the tabs, the header bar and back to the pane.
+A terminal takes every key that isn't one of Insulr's shortcuts, <kbd>Tab</kbd> included. Move the focus out of the pane is the command that leaves it. It goes to the sidebar, and pressed again, on to the tabs, the header bar, and back to the pane.
 
 It has no keys until you give it some:
 
@@ -19,7 +19,7 @@ It has no keys until you give it some:
 | <kbd>Tab</kbd> | goes on to the buttons |
 | <kbd>Escape</kbd> | goes back to the pane |
 
-You seldom need it, as the palette runs any command, <kbd>Ctrl+Alt+G</kbd> finds any pane by name, and [shortcuts](/reference/shortcuts) go to panes, tabs and workspaces.
+You seldom need it, as the palette runs any command, <kbd>Ctrl+Alt+G</kbd> finds any pane by name, and [shortcuts](/reference/shortcuts) go to panes, tabs, and workspaces.
 
 ## In place of dragging
 
@@ -40,8 +40,8 @@ insulr preferences set layout.tab_sidebar_width 240
 
 ## What Orca says
 
-- Going to a pane says its number and title, and whether it's read-only, maximized or has its input synchronized. Going to a tab or a workspace says its name too.
-- An agent that needs you, is done or fails is said as it happens, whichever pane it's in. <kbd>Ctrl+Alt+Q</kbd> lists the panes that wait for you.
+- Going to a pane says its number and title, and whether it's read-only, maximized, or has its input synchronized. Going to a tab or a workspace says its name too.
+- An agent that needs you, is done, or fails is said as it happens, whichever pane it's in. <kbd>Ctrl+Alt+Q</kbd> lists the panes that wait for you.
 - A bell in another pane is said once you set Bell, on a profile's Terminals page in Preferences, to Mark or Sound.
 - Toasts are said as they show. You can't move to one with the keyboard, but <kbd>Ctrl+Alt+H</kbd> lists the notifications, to go to their panes.
 - Holding a shortcut that offers choices, such as <kbd>Ctrl+Alt+R</kbd> for a split, says the keys to pick with after a moment.
@@ -52,7 +52,7 @@ Orca uses <kbd>Alt+Shift</kbd> and an arrow itself, to move through tables, and 
 
 ## Reading a terminal
 
-Orca says what you type, what <kbd>Tab</kbd> completes, the line that <kbd>Up</kbd> recalls and what programs print. Two things don't work yet:
+Orca says what you type, what <kbd>Tab</kbd> completes, the line that <kbd>Up</kbd> recalls, and what programs print. Two things don't work yet:
 
 - Once the screen is full, Orca says only the end of what a program prints. Press <kbd>Ctrl+L</kbd> before a command to clear the screen for its output.
 - Orca can't read what has scrolled out of sight.

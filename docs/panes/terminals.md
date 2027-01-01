@@ -2,11 +2,11 @@
 
 A terminal pane runs your shell in the workspace's directory, with the workspace's [variables](/guide/environment). What runs in it keeps running when you close Insulr, and the pane is back in its place when you start Insulr again.
 
-This page is about the built-in terminal. You can also have panes run [Ghostty, Kitty, Alacritty or another terminal](#using-ghostty-kitty-alacritty-or-another-terminal). In a workspace whose terminals [connect elsewhere](/guide/workspaces#terminals-that-connect-elsewhere), a new terminal is a [connection](/panes/connections).
+This page is about the built-in terminal. You can also have panes run [Ghostty, Kitty, Alacritty, or another terminal](#using-ghostty-kitty-alacritty-or-another-terminal). In a workspace whose terminals [connect elsewhere](/guide/workspaces#terminals-that-connect-elsewhere), a new terminal is a [connection](/panes/connections).
 
 ## When Insulr closes
 
-Your terminals keep running when you quit Insulr, when you close its last window and when it crashes, as they do under tmux. The next time you start it, they're in the same tabs, splits and stacks, with their scrollback. A full-screen program such as Vim is where you left it, but images that programs had drawn are gone. Viewers and application panes come back too. Browsers don't.
+Your terminals keep running when you quit Insulr, when you close its last window, and when it crashes, as they do under tmux. The next time you start it, they're in the same tabs, splits, and stacks, with their scrollback. A full-screen program such as Vim is where you left it, but images that programs had drawn are gone. Viewers and application panes come back too. Browsers don't.
 
 These end what runs in a terminal:
 
@@ -52,18 +52,18 @@ A terminal shown in two places has the size of the one you typed in last. The ot
 | paste what you selected last, without copying it | press <kbd>Shift+Insert</kbd>, or middle-click if your desktop has middle-click paste on |
 | copy without the mouse | press <kbd>Ctrl+Shift+M</kbd> for [copy mode](#copy-mode) |
 | copy what the last command printed | pick Copy Last Output, under Output in the pane's ⋮ menu. Copy Last Command and Output adds the command line |
-| copy with colors | select text, right-click it and pick Copy as HTML |
+| copy with colors | select text, right-click it, and pick Copy as HTML |
 | change text before it's pasted | press <kbd>Ctrl+Alt+Shift+V</kbd>. It can also turn tabs into spaces and fix Windows line endings |
 
 In a program that reads the mouse, such as Vim or htop, hold <kbd>Shift</kbd> to select text or to paste with the middle button.
 
 ### What happens to pasted text
 
-Insulr asks before it pastes text with `sudo` in it, and shows you the text to change or cancel. These settings are under Typing, pasting and copying, on a profile's Terminals page in Preferences:
+Insulr asks before it pastes text with `sudo` in it, and shows you the text to change or cancel. These settings are under Typing, pasting, and copying, on a profile's Terminals page in Preferences:
 
 | Setting | What it does |
 |---|---|
-| Ask before pasting | With sudo, Several lines or Never. Several lines also asks about lines that would run as they're pasted. Most shells and agents wait for <kbd>Enter</kbd> instead, and it doesn't ask there |
+| Ask before pasting | With sudo, Several lines, or Never. Several lines also asks about lines that would run as they're pasted. Most shells and agents wait for <kbd>Enter</kbd> instead, and it doesn't ask there |
 | Strip $ and # prompts | drops the `$ ` or `# ` that instructions put before commands |
 | Trim trailing whitespace | drops spaces and line breaks at the end, so that a copied line waits for <kbd>Enter</kbd> |
 
@@ -86,11 +86,11 @@ Programs in a terminal can copy to your clipboard, over ssh too, as Neovim and t
 | <kbd>0</kbd> <kbd>^</kbd> <kbd>$</kbd> | go to the row's start, its first character, its end |
 | <kbd>f</kbd> <kbd>F</kbd> <kbd>t</kbd> <kbd>T</kbd> and a character | go to that character, or just before it. <kbd>;</kbd> and <kbd>,</kbd> repeat |
 | <kbd>gg</kbd>, <kbd>G</kbd> | go to the first or the last row |
-| <kbd>H</kbd> <kbd>M</kbd> <kbd>L</kbd> | go to the top, middle or bottom of what shows |
+| <kbd>H</kbd> <kbd>M</kbd> <kbd>L</kbd> | go to the top, middle, or bottom of what shows |
 | <kbd>Ctrl+U</kbd> <kbd>Ctrl+D</kbd>, <kbd>PgUp</kbd> <kbd>PgDn</kbd> | move half a page, or a page |
 | <kbd>Ctrl+Y</kbd>, <kbd>Ctrl+E</kbd> | scroll by a row |
 | <kbd>/</kbd> <kbd>?</kbd>, then <kbd>n</kbd> <kbd>N</kbd> | search forward or back, and go on to the other matches. A capital makes it match case |
-| <kbd>v</kbd> <kbd>V</kbd> <kbd>Ctrl+V</kbd> | select characters, rows or a block |
+| <kbd>v</kbd> <kbd>V</kbd> <kbd>Ctrl+V</kbd> | select characters, rows, or a block |
 | <kbd>o</kbd> | go to the selection's other end |
 | <kbd>y</kbd> or <kbd>Enter</kbd> | copy the selection, or the row without one, and leave |
 | <kbd>Y</kbd> | copy the row and leave |
@@ -101,7 +101,7 @@ A number before a key repeats it, as in `3w`.
 
 ### Sending a selection
 
-To show an agent part of a build's output, select the text, right-click it and pick Send Selection to a Terminal…, then the agent's terminal. The text is pasted there, for you to add to before you press <kbd>Enter</kbd>. Viewers have it too.
+To show an agent part of a build's output, select the text, right-click it, and pick Send Selection to a Terminal…, then the agent's terminal. The text is pasted there, for you to add to before you press <kbd>Enter</kbd>. Viewers have it too.
 
 Search in the same menu looks the text up in a browser pane.
 
@@ -134,7 +134,7 @@ Instead of a URL, it can have a command, which runs with `sh` in the terminal's 
 
 ## Marks in the header
 
-A terminal's header has its number, the program it runs and its directory. These can show beside them. A narrow pane shows the chips as icons.
+A terminal's header has its number, the program it runs, and its directory. These can show beside them. A narrow pane shows the chips as icons.
 
 | Mark | What it means | Click it to |
 |---|---|---|
@@ -157,7 +157,7 @@ Read-Only and the rest of a terminal's commands are under Terminal and Output in
 
 ### Progress
 
-Some programs report how far they've got, with the sequence OSC 9;4. While one does, a thin bar under the header and a ring on the pane, its tab and its workspace fill up. They turn amber when it's paused and red when it fails.
+Some programs report how far they've got, with the sequence OSC 9;4. While one does, a thin bar under the header and a ring on the pane, its tab, and its workspace fill up. They turn amber when it's paused and red when it fails.
 
 ## Titles and names
 
@@ -180,7 +180,7 @@ Pane title, on a profile's Terminals page in Preferences, sets the title of term
 
 Type a Secret…, in the pane's ⋮ menu, types one of the workspace's [secrets](/guide/environment#typing-a-secret) for a program that asks for a password.
 
-When a program in a terminal out of sight asks for one, as `sudo`, `ssh` and `gpg` do, the pane is marked as needing you and joins the [queue](/guide/notifications#the-queue). Insulr can't see a prompt on another machine or inside tmux. Password prompts, on a profile's Agents page in Preferences, turns the marks off.
+When a program in a terminal out of sight asks for one, as `sudo`, `ssh`, and `gpg` do, the pane is marked as needing you and joins the [queue](/guide/notifications#the-queue). Insulr can't see a prompt on another machine or inside tmux. Password prompts, on a profile's Agents page in Preferences, turns the marks off.
 
 ## Typing into several terminals at once
 
@@ -231,17 +231,17 @@ Whatever prints the line sets off the trigger, a file you `cat` or a machine you
 
 ## Shell integration
 
-Shell integration tells Insulr when a command starts and ends, where the prompts are and which directory the shell is in. Copying the last output, moving between prompts and notifications of finished commands need it.
+Shell integration tells Insulr when a command starts and ends, where the prompts are, and which directory the shell is in. Copying the last output, moving between prompts, and notifications of finished commands need it.
 
-It's on for bash, zsh and fish, and adds nothing to your startup files. For bash and zsh it needs `vte.sh`, which most distributions install with the terminal library that Insulr uses. Shell integration, on a profile's Terminals page in Preferences, says whether it was found, and turns this off.
+It's on for bash, zsh, and fish, and adds nothing to your startup files. For bash and zsh it needs `vte.sh`, which most distributions install with the terminal library that Insulr uses. Shell integration, on a profile's Terminals page in Preferences, says whether it was found, and turns this off.
 
 ### Login shells
 
 A shell doesn't read `~/.profile` when it starts, as in GNOME Terminal. If something you set there is missing in Insulr, turn on Login shells, on the same page.
 
-## Colors, font and cursor
+## Colors, font, and cursor
 
-These are on a profile's Terminals page in Preferences. [Preferences](/guide/preferences) has the gaps, borders and corners of panes.
+These are on a profile's Terminals page in Preferences. [Preferences](/guide/preferences) has the gaps, borders, and corners of panes.
 
 | Setting | What it does |
 |---|---|
@@ -250,7 +250,7 @@ These are on a profile's Terminals page in Preferences. [Preferences](/guide/pre
 | Font | the desktop's monospace font, unless you pick one |
 | Scrollback | how many lines each terminal keeps, 4096 to begin with. At most 100,000 of them come back after Insulr closes |
 | Bell | what happens when a program rings the bell: Off, to begin with, Mark to mark the pane, or Sound to play a sound too |
-| Cursor shape, Cursor blinking | Block, I-beam or Underline, blinking as the desktop says, or always or never |
+| Cursor shape, Cursor blinking | Block, I-beam, or Underline, blinking as the desktop says, or always or never |
 | Program background | extends the background of a program such as Neovim to the edges of the pane, and to its header if you like |
 | SIXEL images | shows images from programs such as chafa and yazi, if your distribution's VTE library can. Preferences says when it can't. For programs that use Kitty's graphics, use Ghostty or Kitty |
 
@@ -266,11 +266,11 @@ To see the desktop through your terminals instead, lower Pane opacity, on the Wi
 
 The first click on a terminal you aren't in only selects its pane, so that Vim or an agent doesn't move its cursor. Pass on the click that activates a pane, on the Terminals page, sends it to the program too.
 
-## Using Ghostty, Kitty, Alacritty or another terminal
+## Using Ghostty, Kitty, Alacritty, or another terminal
 
 Terminal, at the top of a profile's Terminals page in Preferences, picks what new terminal panes run. For Other, give the command that starts it, such as `foot`, and what goes before a command it should run, such as `-e`, or nothing for `foot`.
 
-The terminal then uses its own configuration for colors, fonts and keys. Its shells keep running when Insulr closes, and Insulr's shortcuts work as in the built-in terminal. In a workspace, links to web pages and to files that a [viewer](/panes/viewers) shows open in panes.
+The terminal then uses its own configuration for colors, fonts, and keys. Its shells keep running when Insulr closes, and Insulr's shortcuts work as in the built-in terminal. In a workspace, links to web pages and to files that a [viewer](/panes/viewers) shows open in panes.
 
 These need the built-in terminal:
 
@@ -278,7 +278,7 @@ These need the built-in terminal:
 - marks for new output, and notifications of finished commands
 - <kbd>Ctrl</kbd>+click on a file and a line
 - links of your own, and triggers
-- copy mode, timestamps and the rest of the terminal menus
+- copy mode, timestamps, and the rest of the terminal menus
 
 Only the shell that the pane opens with is kept, and not those in tabs you open inside the terminal.
 
@@ -298,7 +298,7 @@ insulr --workspace app1 -- htop
 
 The last two open a new window, and a tab in the workspace `app1`.
 
-The pane closes when the command ends, unless it failed. `insulr open terminal` prints the terminal's id, which `insulr terminal read`, `send` and `wait` take. [Scripting](/automation/scripting) shows how to use them, and [insulr](/reference/insulr) has every option.
+The pane closes when the command ends, unless it failed. `insulr open terminal` prints the terminal's id, which `insulr terminal read`, `send`, and `wait` take. [Scripting](/automation/scripting) shows how to use them, and [insulr](/reference/insulr) has every option.
 
 Desktops that let you choose a default terminal can use Insulr, as can programs that run `xdg-terminal-exec`.
 

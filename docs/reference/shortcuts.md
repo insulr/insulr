@@ -8,7 +8,7 @@ A shortcut marked none has no keys until you give it some. The name is for [`gui
 
 ### Splitting and stacking
 
-Tap the keys for a terminal. For another kind of pane, hold them and press <kbd>B</kbd> for a browser, <kbd>A</kbd> for an application, <kbd>V</kbd> for a viewer, <kbd>E</kbd> for an editor or <kbd>C</kbd> for a connection. <kbd>R</kbd> or <kbd>D</kbd> splits once more.
+Tap the keys for a terminal. For another kind of pane, hold them and press <kbd>B</kbd> for a browser, <kbd>A</kbd> for an application, <kbd>V</kbd> for a viewer, <kbd>E</kbd> for an editor, or <kbd>C</kbd> for a connection. <kbd>R</kbd> or <kbd>D</kbd> splits once more.
 
 | Keys | What it does | Name |
 |---|---|---|
@@ -33,7 +33,7 @@ Tap the keys for a terminal. For another kind of pane, hold them and press <kbd>
 | <kbd>Alt+Shift+Space</kbd> | Go to the pane used last. Hold the keys and press <kbd>Space</kbd> again to go further back | `recent-pane` |
 | <kbd>Alt+[</kbd> | Go back to where the focus was, in any tab or workspace | `focus-back` |
 | <kbd>Alt+]</kbd> | Go forward again | `focus-forward` |
-| none | Move the focus out of the pane, to the sidebar, the tabs and the header bar | `leave-pane` |
+| none | Move the focus out of the pane, to the sidebar, the tabs, and the header bar | `leave-pane` |
 | <kbd>Alt+Left</kbd>, <kbd>Alt+H</kbd> | Go to the pane on the left | `focus-left` |
 | <kbd>Alt+Right</kbd>, <kbd>Alt+L</kbd> | Go to the pane on the right | `focus-right` |
 | <kbd>Alt+Up</kbd>, <kbd>Alt+K</kbd> | Go to the pane above | `focus-up` |
@@ -52,7 +52,7 @@ Tap the keys for a terminal. For another kind of pane, hold them and press <kbd>
 | none | Pop the pane out to a window of its own | `pop-out-pane` |
 | <kbd>Alt+Shift+S</kbd> | Give the tab's panes equal shares. Hold the keys to resize the pane with the arrows | `resize-pane` |
 | none | Give the tab's panes equal shares | `equalize-panes` |
-| <kbd>Alt+Shift+W</kbd> | Step the pane's column through a third, half, two thirds and all of a tab that scrolls sideways, or the main pane's share in a tab that has one | `column-width` |
+| <kbd>Alt+Shift+W</kbd> | Step the pane's column through a third, half, two thirds, and all of a tab that scrolls sideways, or the main pane's share in a tab that has one | `column-width` |
 | <kbd>Alt+Shift+R</kbd> | Turn the tab's panes a quarter turn clockwise, or in an arranged tab, move the main pane to the next side or each pane along one place | `rotate-tab` |
 | none | The same, the other way | `rotate-tab-back` |
 | none | Make the pane its tab's main pane | `promote-pane` |
@@ -68,7 +68,7 @@ Tap the keys for a terminal. For another kind of pane, hold them and press <kbd>
 | <kbd>Ctrl+Shift+W</kbd> | Close the pane | `close-pane` |
 | <kbd>Shift+F2</kbd> | Rename the pane | `rename-pane` |
 | <kbd>Alt+Shift+M</kbd> | Open the pane's ⋮ menu | `pane-menu` |
-| <kbd>Alt+Shift+C</kbd> | Change the pane back to the kind it was. Hold the keys and press <kbd>T</kbd>, <kbd>B</kbd>, <kbd>A</kbd>, <kbd>V</kbd>, <kbd>E</kbd> or <kbd>C</kbd> for another kind | `change-pane-kind` |
+| <kbd>Alt+Shift+C</kbd> | Change the pane back to the kind it was. Hold the keys and press <kbd>T</kbd>, <kbd>B</kbd>, <kbd>A</kbd>, <kbd>V</kbd>, <kbd>E</kbd>, or <kbd>C</kbd> for another kind | `change-pane-kind` |
 | <kbd>Alt+Shift+E</kbd> | Switch a viewer to an editor on its file, or back | `edit-or-view` |
 | none | Copy the pane's ID, for commands | `copy-pane-reference` |
 | none | Paste the selection into another terminal, picked from a list | `send-selection` |
@@ -85,7 +85,7 @@ New tabs open a terminal when you tap the keys, or another kind while you hold t
 | <kbd>Ctrl+Shift+&gt;</kbd> | New tab under this one, in the tab sidebar | `new-child-tab` |
 | <kbd>Ctrl+Shift+&lt;</kbd> | New tab beside this one | `new-sibling-tab` |
 | <kbd>Ctrl+Shift+B</kbd> | New browser tab | `new-browser-tab` |
-| none | New application, viewer, editor or connection tab | `new-app-tab`, `new-viewer-tab`, `new-editor-tab`, `new-connection-tab` |
+| none | New application, viewer, editor, or connection tab | `new-app-tab`, `new-viewer-tab`, `new-editor-tab`, `new-connection-tab` |
 | <kbd>Ctrl+PgUp</kbd> | Previous tab | `previous-tab` |
 | <kbd>Ctrl+PgDn</kbd> | Next tab | `next-tab` |
 | <kbd>Ctrl+Shift+1</kbd> to <kbd>Ctrl+Shift+9</kbd> | Go to tab 1 to 9. The tab sidebar shows the numbers while you hold the modifiers | `go-to-tab` |
@@ -131,9 +131,9 @@ New tabs open a terminal when you tap the keys, or another kind while you hold t
 | Keys | What it does | Name |
 |---|---|---|
 | <kbd>Ctrl+Shift+P</kbd> | [Command palette](/guide/navigation) | `palette` |
-| <kbd>Ctrl+Alt+G</kbd> | Go to a pane, workspace or profile by name | `go-to` |
+| <kbd>Ctrl+Alt+G</kbd> | Go to a pane, workspace, or profile by name | `go-to` |
 | <kbd>Ctrl+Alt+E</kbd> | Expo: every pane of the open workspaces, drawn small | `expo` |
-| <kbd>Ctrl+Alt+A</kbd> | In Go To, the queue or the expo: list every profile's panes, or only this one's | `all-profiles` |
+| <kbd>Ctrl+Alt+A</kbd> | In Go To, the queue, or the expo: list every profile's panes, or only this one's | `all-profiles` |
 | <kbd>Ctrl+?</kbd> | [The cheatsheet](#the-cheatsheet) | `cheatsheet` |
 | <kbd>Ctrl+Alt+N</kbd> | Go to the next pane in the [queue](/guide/notifications) | `next-new-output` |
 | <kbd>Ctrl+Alt+Q</kbd> | List the queue | `attention-queue` |
@@ -176,7 +176,7 @@ New tabs open a terminal when you tap the keys, or another kind while you hold t
 
 | Keys | What it does | Name |
 |---|---|---|
-| <kbd>Ctrl+Shift+F</kbd> | Find in a terminal, a page or a viewer | `find` |
+| <kbd>Ctrl+Shift+F</kbd> | Find in a terminal, a page, or a viewer | `find` |
 | <kbd>Ctrl+=</kbd>, <kbd>Ctrl++</kbd> | Larger text, or zoom in | `zoom-in` |
 | <kbd>Ctrl+-</kbd> | Smaller text, or zoom out | `zoom-out` |
 | <kbd>Ctrl+0</kbd> | Reset the text size | `zoom-reset` |
@@ -229,7 +229,7 @@ These work in a viewer.
 | <kbd>F11</kbd> | Fullscreen | `fullscreen` |
 | <kbd>Shift+F11</kbd> | Keep the header bar in fullscreen, or show it only at the top edge | `fullscreen-header` |
 | none | Keep the header bar, or show it only at the top edge | `header-bar` |
-| <kbd>F9</kbd> | Sidebar: full, compact or hidden | `sidebar` |
+| <kbd>F9</kbd> | Sidebar: full, compact, or hidden | `sidebar` |
 | none | Sidebar on the left or the right | `sidebar-right` |
 | none | Host usage at the bottom of the sidebar | `sidebar-meter` |
 | none | The queue in the sidebar | `sidebar-queue` |
@@ -248,7 +248,7 @@ These work in a viewer.
 | none | Preferences | `preferences` |
 | none | Keyboard shortcuts, in Preferences | `shortcuts` |
 | none | The tour | `tour` |
-| none | The setup: look, keys, layout, programs and agents | `setup` |
+| none | The setup: look, keys, layout, programs, and agents | `setup` |
 | none | Restart insulrd | `restart-daemon` |
 | none | Copy Debug Info | `copy-debug-info` |
 | none | About Insulr | `about` |
@@ -272,7 +272,7 @@ Show or hide Insulr, at the top of the Shortcuts page, gives Insulr keys that wo
 |---|---|
 | <kbd>Ctrl</kbd>+click | In a terminal: open the link, or show the file whose path it is |
 | <kbd>Ctrl</kbd>+scroll | Text size |
-| <kbd>Shift+Enter</kbd> | In Go To, the command palette or the queue: preview the pane |
+| <kbd>Shift+Enter</kbd> | In Go To, the command palette, or the queue: preview the pane |
 | <kbd>Ctrl+Enter</kbd> | In the command palette: set the command's keys |
 | <kbd>Space</kbd> | In the expo: preview the pane |
 | <kbd>Ctrl+Tab</kbd> | In the queue's list: switch to the notification history |
@@ -281,13 +281,13 @@ Show or hide Insulr, at the top of the Shortcuts page, gives Insulr keys that wo
 
 ## The cheatsheet
 
-<kbd>Ctrl+?</kbd> shows a card with your keys for moving between panes, tabs, workspaces and profiles, while you hold it. Tap it to leave the card open until <kbd>Escape</kbd>.
+<kbd>Ctrl+?</kbd> shows a card with your keys for moving between panes, tabs, workspaces, and profiles, while you hold it. Tap it to leave the card open until <kbd>Escape</kbd>.
 
 ## Changing shortcuts
 
 Keyboard Shortcuts in the main menu opens the Shortcuts page. Type to find a shortcut by its name or its keys, such as `ctrl+tab`, or `off` for those without keys. Then choose it and press the new keys. <kbd>Backspace</kbd> turns the shortcut off, and <kbd>Escape</kbd> leaves it as it is.
 
-- Keys need <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Super</kbd>, except for function keys.
+- Keys need <kbd>Ctrl</kbd>, <kbd>Alt</kbd>, or <kbd>Super</kbd>, except for function keys.
 - When another shortcut has the keys, Replace takes them from it.
 - For a shortcut with a digit, press the keys for 1. The same modifiers then go with 2 to 9.
 - The undo button on a shortcut's row sets it back to its default.
@@ -301,7 +301,7 @@ Keys, at the top of the Shortcuts page, changes several shortcuts at once. [`ins
 | Set | What it's for |
 |---|---|
 | Full keyboard | the keys on this page |
-| Compact keyboard | keyboards without <kbd>Page Up</kbd>, <kbd>Page Down</kbd> or function keys, or with those behind <kbd>Fn</kbd>. The keys below take their place |
+| Compact keyboard | keyboards without <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, or function keys, or with those behind <kbd>Fn</kbd>. The keys below take their place |
 | Prefix | the keys on this page, and <kbd>Ctrl+B</kbd> as [the prefix](#a-prefix-as-tmux-has) |
 
 | Compact keyboard | What it does | Shortcut |
@@ -316,7 +316,7 @@ A set takes its keys from any other shortcut you gave them to.
 
 ### Leaving keys to kinds of pane
 
-Each shortcut's menu on the Shortcuts page can leave its keys to terminals, built-in browsers or other application panes. The program in such a pane then gets the keys while it has the focus. An editor counts as the terminal or application pane it runs in. The shortcuts for browsers and viewers have no such menu.
+Each shortcut's menu on the Shortcuts page can leave its keys to terminals, built-in browsers, or other application panes. The program in such a pane then gets the keys while it has the focus. An editor counts as the terminal or application pane it runs in. The shortcuts for browsers and viewers have no such menu.
 
 ### Escape in a peek or preview
 
@@ -370,4 +370,4 @@ The other shortcuts keep their keys.
 
 Send Shortcuts to Every Pane, in the main menu, does the first for all of them.
 
-A remote desktop, a virtual machine or a game in an application pane can ask for every key. The header then shows ASKS, and <kbd>Ctrl+Alt+Shift+K</kbd> or a click on it gives the program Insulr's shortcuts and the desktop's while the pane has the focus.
+A remote desktop, a virtual machine, or a game in an application pane can ask for every key. The header then shows ASKS, and <kbd>Ctrl+Alt+Shift+K</kbd> or a click on it gives the program Insulr's shortcuts and the desktop's while the pane has the focus.

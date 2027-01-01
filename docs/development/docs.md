@@ -18,7 +18,7 @@ This site is built with [VitePress](https://vitepress.dev) from the `docs` direc
 |---|---|
 | `index.md` | the home page |
 | `guide/`, `panes/`, `automation/` | the guide, which shares one sidebar |
-| `reference/` | every command, shortcut, setting, file and variable |
+| `reference/` | every command, shortcut, setting, file, and variable |
 | `development/` | these pages |
 | `demos/` | what each [demo](./demos) shows, as JSON |
 | `install/` | the commands that install Insulr on each system, which `scripts/check-install.sh --write` writes from `public/install.sh` |
@@ -27,7 +27,7 @@ This site is built with [VitePress](https://vitepress.dev) from the `docs` direc
 | `public/screencast-light.webp`, `public/screencast-dark.webp` | the first frame of the home page's recording in each theme, to show until its video plays. [`scripts/screencast`](./demos#the-screencast) makes them, and the recordings, which [aren't in git](#recordings) |
 | `.vitepress/config.ts` | the navigation bar and the sidebars |
 | `.vitepress/check-demos.ts` | the build's check that each demo a page names has its files |
-| `.vitepress/llms.ts` | the build step that writes `llms.txt`, `llms-full.txt` and the pages' Markdown copies |
+| `.vitepress/llms.ts` | the build step that writes `llms.txt`, `llms-full.txt`, and the pages' Markdown copies |
 | `.vitepress/theme/` | the theme |
 | `wrangler.jsonc` | the Cloudflare Worker that serves the site |
 | `public/_redirects`, `public/_headers` | where the Worker sends `/download`, and the headers it adds |
@@ -53,6 +53,8 @@ Create the Markdown file, then add it to a sidebar in `.vitepress/config.ts`. Vi
 The build fails on a link to a page that isn't there. It doesn't check the heading a link goes to.
 
 Write keys as `<kbd>Ctrl+Alt+R</kbd>`, which shows as <kbd>Ctrl+Alt+R</kbd>.
+
+Put a comma before the last item of a list of three or more, as in "terminals, browsers, and apps".
 
 ## A choice of system
 

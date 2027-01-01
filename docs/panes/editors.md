@@ -35,7 +35,7 @@ insulr open editor --reuse +42 src/main.rs  # the same
 
 ## Using it for git commit
 
-Turn on Workspace terminals edit files in an editor pane, on the Apps page in Preferences. In terminals that you open afterwards, `git commit`, `crontab -e` and other programs that start your editor then open the file in a pane beside the terminal, and wait until you close it. It's off to begin with. If your shell's startup files set `EDITOR`, they win.
+Turn on Workspace terminals edit files in an editor pane, on the Apps page in Preferences. In terminals that you open afterwards, `git commit`, `crontab -e`, and other programs that start your editor then open the file in a pane beside the terminal, and wait until you close it. It's off to begin with. If your shell's startup files set `EDITOR`, they win.
 
 To do it for one program, give it this editor:
 
@@ -47,7 +47,7 @@ To abandon a commit in Vim or Neovim, quit with `:cq`.
 
 ## Settings and sign-ins of VS Code and Zed
 
-VS Code, VSCodium and Zed run apart from the one on your desktop, with sign-ins and recent directories for each workspace. They use your own settings, keybindings, tasks and snippets, and a change in one applies to all. VS Code and VSCodium also share your extensions, while Zed's are installed for each.
+VS Code, VSCodium, and Zed run apart from the one on your desktop, with sign-ins and recent directories for each workspace. They use your own settings, keybindings, tasks, and snippets, and a change in one applies to all. VS Code and VSCodium also share your extensions, while Zed's are installed for each.
 
 Editor data directory, on the Apps page in Preferences, changes that:
 

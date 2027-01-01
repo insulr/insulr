@@ -74,6 +74,6 @@ It opens a tab with the dev server on the left, its page on the right, and an ag
 
 ## Secrets in layouts
 
-Insulr doesn't save a workspace's variables. It also leaves what looks like a secret out of the commands and addresses it saves, such as `--api-key KEY`, `GITHUB_TOKEN=…` and the password in `https://me:password@example.com`. It goes by the name before the value, so it does save a secret that stands alone or follows an option with one dash, such as `-p`. Look through a layout before you share it.
+Insulr doesn't save a workspace's variables. It also leaves what looks like a secret out of the commands and addresses it saves, such as `--api-key KEY`, `GITHUB_TOKEN=…`, and the password in `https://me:password@example.com`. It goes by the name before the value, so it does save a secret that stands alone or follows an option with one dash, such as `-p`. Look through a layout before you share it.
 
 An agent that [reports what it's doing](/automation/agents) is saved without its prompt, so that it doesn't start the same task again.

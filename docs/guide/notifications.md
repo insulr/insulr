@@ -58,12 +58,12 @@ If that's too much, change it under New output on the profile's Notifications pa
 
 | Setting | What it does |
 |---|---|
-| Mark new output | At once, Once it settles or Off. Once it settles waits until the output has stopped, which suits programs that draw all the time they work |
+| Mark new output | At once, Once it settles, or Off. Once it settles waits until the output has stopped, which suits programs that draw all the time they work |
 | Joins the queue | off, panes with new output are marked but aren't in the queue |
 
 ### On the desktop
 
-- Docks that show counts on icons, such as Dash to Dock, Ubuntu's dock and Plasma's task manager, show how many panes are in the queue.
+- Docks that show counts on icons, such as Dash to Dock, Ubuntu's dock, and Plasma's task manager, show how many panes are in the queue.
 - Where the panel has a tray, Insulr has an icon there, with a dot while panes need you. GNOME needs the AppIndicator extension for it. Click it to go to Insulr, middle-click it for the first pane in the queue, or open its menu for the list.
 
 Both count every profile, and the General page of Preferences turns them off.
@@ -95,13 +95,13 @@ These are on a profile's Notifications page in Preferences:
 | | Once it has run for | 10 seconds |
 | | When a program rings the bell | off |
 | | Quiet for, which is for Notify When Quiet | 10 seconds |
-| | Programs' own notifications: Kept, Said or Ignored | Kept |
+| | Programs' own notifications: Kept, Said, or Ignored | Kept |
 | New output | Mark new output | At once |
 | | Settles after | 2 seconds |
 | | Ignore output after hiding, as programs often redraw then | 2 seconds |
 | | Joins the queue | on |
-| Queue | Beside the bell in the header bar: Marks, Count or Hidden | Marks |
-| While Insulr is in use | Notifications: History only, Toast or Desktop | History only |
+| Queue | Beside the bell in the header bar: Marks, Count, or Hidden | Marks |
+| While Insulr is in use | Notifications: History only, Toast, or Desktop | History only |
 | | Toasts stay for | 3 seconds |
 | History | Latest unread under workspace names | on |
 | | Keep after closing | on |

@@ -1,16 +1,16 @@
 # Files and directories
 
-Where Insulr's programs are, and where it keeps your settings, data and logs. Installed for yourself, it writes only in your home directory and `$XDG_RUNTIME_DIR`.
+Where Insulr's programs are, and where it keeps your settings, data, and logs. Installed for yourself, it writes only in your home directory and `$XDG_RUNTIME_DIR`.
 
 | Directory | What's in it | Moved by |
 |---|---|---|
-| [`~/.config/insulr`](#configuration) | settings, workspaces and layouts | `XDG_CONFIG_HOME` |
+| [`~/.config/insulr`](#configuration) | settings, workspaces, and layouts | `XDG_CONFIG_HOME` |
 | [`~/.local/share/insulr`](#data) | browser profiles and stored secrets | `XDG_DATA_HOME` |
-| [`~/.local/state/insulr`](#state) | history, logs and crash reports | `XDG_STATE_HOME` |
+| [`~/.local/state/insulr`](#state) | history, logs, and crash reports | `XDG_STATE_HOME` |
 | [`~/.cache/insulr`](#cache) | what can be made again | `XDG_CACHE_HOME` |
 | [`$XDG_RUNTIME_DIR/insulr`](#runtime) | what lasts until you log out | `XDG_RUNTIME_DIR` |
 
-Other accounts on the computer can't open the data, state and runtime directories.
+Other accounts on the computer can't open the data, state, and runtime directories.
 
 ## Configuration
 
@@ -36,7 +36,7 @@ Other accounts on the computer can't open the data, state and runtime directorie
 | `browser/<workspace>/` | the built-in browser's sign-ins and data for a workspace |
 | `browser/@host/` | those for the Host view |
 | `browser/profiles/<name>/` | those of a shared browser profile |
-| `apps/<program>/<workspace>/` | the profile of Firefox, Chromium, VS Code, VSCodium or Zed for a workspace. `<workspace>-2` and on are for more of them at once |
+| `apps/<program>/<workspace>/` | the profile of Firefox, Chromium, VS Code, VSCodium, or Zed for a workspace. `<workspace>-2` and on are for more of them at once |
 | `apps/<program>/host/` | that for the Host view |
 | `apps/<program>/@profile/` | that for a whole Insulr profile |
 | `profiles/<id>/` | the same `browser/` and `apps/` for every profile but the default one. It stays when the profile is deleted |
@@ -46,7 +46,7 @@ Other accounts on the computer can't open the data, state and runtime directorie
 
 | Path in `~/.local/state/insulr` | What it is |
 |---|---|
-| `machines/<host name>/windows.dev.insulr.Insulr.json` | the windows, tabs and panes to open again |
+| `machines/<host name>/windows.dev.insulr.Insulr.json` | the windows, tabs, and panes to open again |
 | `machines/<host name>/notifications.jsonl` | the notification history: a week, and up to 200 for each profile. It has command names and what agents and programs said |
 | `machines/<host name>/notifications-cursor.json` | how far the history has got |
 | `machines/<host name>/insulrd.log` | insulrd's log, when it doesn't run as a service and `insulr daemon start` started it |
@@ -57,7 +57,7 @@ Other accounts on the computer can't open the data, state and runtime directorie
 | `crashes/<program>-<time>-<pid>-<n>.txt` | crash reports, the newest 20 |
 | `crashes/told` | which of those Insulr has told you about |
 
-A debug build has files of its own: `windows.dev.insulr.Insulr.Devel.json`, `notifications.devel.jsonl`, `notifications-cursor.devel.json` and `crashes/told.devel`.
+A debug build has files of its own: `windows.dev.insulr.Insulr.Devel.json`, `notifications.devel.jsonl`, `notifications-cursor.devel.json`, and `crashes/told.devel`.
 
 Machines that share a home directory each have their own windows and notifications, under their host names. They share everything else, and they can have [different versions](/reference/configuration#going-back-to-an-older-insulr) of Insulr only with care.
 
@@ -76,8 +76,8 @@ Machines that share a home directory each have their own windows and notificatio
 | `sessions/<id>.env` | a terminal's variables, deleted as its shell starts |
 | `terminals/<id>.json`, `terminals/<id>.screen` | the terminals insulrd keeps, and what they showed when it stopped |
 | `choices/<id>` | what you chose after a connection failed in another terminal than the built-in one |
-| `bin/<application id>/` | `xdg-open`, `insulr-browse` and `insulr-edit`, for [workspaces' terminals](/reference/environment#pages-and-files) |
-| `shell/<hash>/` | the scripts for [shell integration](/reference/environment#shell-integration): `start`, `bash/insulr.bash`, `zsh/.zshenv` and `fish/vendor_conf.d/insulr.fish` |
+| `bin/<application id>/` | `xdg-open`, `insulr-browse`, and `insulr-edit`, for [workspaces' terminals](/reference/environment#pages-and-files) |
+| `shell/<hash>/` | the scripts for [shell integration](/reference/environment#shell-integration): `start`, `bash/insulr.bash`, `zsh/.zshenv`, and `fish/vendor_conf.d/insulr.fish` |
 | `nvim/<id>.sock` | the socket of an editor pane's Neovim |
 | `screenshots/` | screenshots saved without a file name |
 | `pasted/pasted-<date>-<time>.png` | pictures you pasted into a terminal, which got their paths |
@@ -85,7 +85,7 @@ Machines that share a home directory each have their own windows and notificatio
 | `output/<id>.log` | the last megabyte an application pane's programs printed |
 | `hosts/<name>/` | a [host's](/reference/insulr#insulr-host) link: its sockets and record |
 | `reconnects/<id>.json`, `<id>.sock` | how a connection stands that Insulr makes again when it drops |
-| `typing-<pid>` | the socket for synchronized input in Ghostty, Kitty and Alacritty panes |
+| `typing-<pid>` | the socket for synchronized input in Ghostty, Kitty, and Alacritty panes |
 | `insulrd.lock`, `start.lock` | locks, so that one insulrd runs |
 | `agent.sock` | the ssh agent for terminals opened from another machine |
 | `icons/hicolor/scalable/` | Insulr's own icons, in `actions/` and `apps/` |
@@ -131,7 +131,7 @@ Without `XDG_RUNTIME_DIR`, Insulr uses `insulr-<uid>` in the temporary directory
 | `~/.local/share/bash-completion/completions/insulr` | completions for bash |
 | `~/.local/share/zsh/site-functions/_insulr` | completions for zsh |
 | `~/.local/share/fish/vendor_completions.d/insulr.fish` | completions for fish |
-| `~/.local/share/licenses/insulr/` | `LICENSE-MIT`, `LICENSE-APACHE` and `THIRD-PARTY-NOTICES` |
+| `~/.local/share/licenses/insulr/` | `LICENSE-MIT`, `LICENSE-APACHE`, and `THIRD-PARTY-NOTICES` |
 | `~/.local/share/systemd/user/insulrd.service`, `insulrd.socket` | [insulrd's service](#services), unless you gave `--no-service` or there's no systemd on the session bus |
 
 With `BINDIR` set, the script puts the programs there.

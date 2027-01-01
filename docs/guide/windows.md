@@ -18,7 +18,7 @@ Pop Out to a Window, in the same menus, gives a tab or a pane a window of its ow
 
 ## What windows share
 
-Each window has its own tabs and shows its own workspace. The shortcuts are the same in all of them, and the style, the interface font and animations follow the profile of the window you used last.
+Each window has its own tabs and shows its own workspace. The shortcuts are the same in all of them, and the style, the interface font, and animations follow the profile of the window you used last.
 
 The sidebars, and the rest of the [preferences](/guide/preferences) on the Window and Arrangements pages, are the profile's. When you change a sidebar in one window, such as with <kbd>F9</kbd>, other windows keep theirs until they next switch to the profile.
 
@@ -26,7 +26,7 @@ The sidebars, and the rest of the [preferences](/guide/preferences) on the Windo
 
 Insulr can have keys that work whichever app you're in. They bring its window to you, and hide it when it already has the focus. Its panes keep running while it's hidden.
 
-Turn on Show or hide Insulr, on the Shortcuts page of Preferences. Your desktop then asks which keys to use, and Change Keys, under the setting, opens the desktop's settings for them. This works on GNOME 48 or later, KDE Plasma and Hyprland. Other desktops don't have the setting.
+Turn on Show or hide Insulr, on the Shortcuts page of Preferences. Your desktop then asks which keys to use, and Change Keys, under the setting, opens the desktop's settings for them. This works on GNOME 48 or later, KDE Plasma, and Hyprland. Other desktops don't have the setting.
 
 On those, such as Sway, bind keys in the desktop's own configuration to this command, which does the same:
 

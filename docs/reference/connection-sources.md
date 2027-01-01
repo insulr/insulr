@@ -1,6 +1,6 @@
 # Connection sources
 
-A connection source is a command that lists machines, containers or anything else to open a shell in, and says how to connect to each. [Connection panes](/panes/connections) list what a profile's sources print. This page is for changing the built-in sources and writing your own.
+A connection source is a command that lists machines, containers, or anything else to open a shell in, and says how to connect to each. [Connection panes](/panes/connections) list what a profile's sources print. This page is for changing the built-in sources and writing your own.
 
 The sources and saved connections are in `~/.config/insulr/profiles/<id>/connections.toml`. Sources…, in a connection pane, and the Connections page of Preferences change them in the window. This adds a source by hand:
 
@@ -24,7 +24,7 @@ Each `[[connection]]` is a saved connection. <kbd>Ctrl+E</kbd>'s dialog in a con
 | Field | Default | What it is |
 |---|---|---|
 | `name` | required | the connection's name |
-| `command` | required | the command line, which sh runs. It can have `{env}`, `{shell}` and `{login-shell}` |
+| `command` | required | the command line, which sh runs. It can have `{env}`, `{shell}`, and `{login-shell}` |
 | `detail` | its command | what shows under its name |
 | `color` | none | the color of its panes' headers: a color's name, such as `teal`, or `#rrggbb` |
 | `env` | none | what `{env}` gives for each variable, such as `-e {name}` |
@@ -34,7 +34,7 @@ Each `[[connection]]` is a saved connection. <kbd>Ctrl+E</kbd>'s dialog in a con
 
 ## Sources
 
-Each `[[source]]` is a source. All fields are text but `report`, `sound` and `enabled`, which are `true` or `false`, and `list_timeout_seconds`, a number.
+Each `[[source]]` is a source. All fields are text but `report`, `sound`, and `enabled`, which are `true` or `false`, and `list_timeout_seconds`, a number.
 
 | Field | Default | What it is |
 |---|---|---|
@@ -54,7 +54,7 @@ Each `[[source]]` is a source. All fields are text but `report`, `sound` and `en
 | `forward`, `waypipe` | none | how [programs there](#programs-on-the-machine) show their windows here |
 | `sound` | `false` | programs there play their sound here |
 | `host` | none | a template for what ssh calls the machine, for Insulr there to [keep the shells](/panes/connections) |
-| `file_links` | the profile's | what <kbd>Ctrl</kbd>+click on a file's path does: `"ask"`, `"fetch"` a copy, open the path `"here"` or `"copy"` it |
+| `file_links` | the profile's | what <kbd>Ctrl</kbd>+click on a file's path does: `"ask"`, `"fetch"` a copy, open the path `"here"`, or `"copy"` it |
 | `list_timeout_seconds` | `15` | how long `list` may take, up to 600 |
 | `enabled` | `true` | the source is on |
 
@@ -95,7 +95,7 @@ Each line has these fields, for your templates:
 
 Every `name` is `{1}`. `ssh` also has `{1}` as its `host`, and `ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -R {remote}:{local} {1}` as its `forward`.
 
-`ssh` has no `list`: Insulr reads `~/.ssh/config` itself, unless you give it one. The commands that list Docker, Podman, Docker Sandboxes and Kubernetes are:
+`ssh` has no `list`: Insulr reads `~/.ssh/config` itself, unless you give it one. The commands that list Docker, Podman, Docker Sandboxes, and Kubernetes are:
 
 ```sh
 # docker, and podman with podman in its place

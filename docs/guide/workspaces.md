@@ -6,7 +6,7 @@ A workspace holds what belongs to one project: a directory its terminals start i
 
 Host, above them, is for terminals and browsers outside any workspace.
 
-A workspace's programs run on this computer as you, and see the same files, network and ports as the rest of your desktop. A workspace has nothing to start or stop.
+A workspace's programs run on this computer as you, and see the same files, network, and ports as the rest of your desktop. A workspace has nothing to start or stop.
 
 ## Creating a workspace
 
@@ -14,7 +14,7 @@ Click + at the top of the sidebar, then New Workspace… in its menu. Only the n
 
 | Row | What it sets |
 |---|---|
-| Name | up to 64 characters, without a `/`, and not starting with `-`, `@` or `.`. No two workspaces of a profile can have the same name |
+| Name | up to 64 characters, without a `/`, and not starting with `-`, `@`, or `.`. No two workspaces of a profile can have the same name |
 | Profile | the profile it's in |
 | Source directory | where its panes start, instead of your home directory. If Name is empty, choosing a directory fills it in |
 | Terminals connect to | what new terminals run instead of a shell on this computer (see [Terminals that connect elsewhere](#terminals-that-connect-elsewhere)) |
@@ -38,7 +38,7 @@ Right-click its row in the sidebar, or click its ⋮:
 | Save Tabs as Startup Layout | has it open with the tabs and panes it has now (see [Layouts](/guide/layouts)) |
 | Delete… | [deletes it](#deleting) |
 
-To rename a workspace, close its panes first, then change Name in its settings. Its secrets, browser data, look and startup layout go with it.
+To rename a workspace, close its panes first, then change Name in its settings. Its secrets, browser data, look, and startup layout go with it.
 
 ### Archiving
 
@@ -53,7 +53,7 @@ Delete… closes what's open in the workspace and ends what runs there, after as
 
 ## The sidebar
 
-<kbd>F9</kbd> steps the sidebar through full, compact and hidden. Compact shows each workspace as its icon, or its initials. While it's hidden, point at the sidebar button in the header bar to see it over the panes. Drag its edge to resize it. Workspace list, on a profile's Window page in Preferences, puts it on the left or the right.
+<kbd>F9</kbd> steps the sidebar through full, compact, and hidden. Compact shows each workspace as its icon, or its initials. While it's hidden, point at the sidebar button in the header bar to see it over the panes. Drag its edge to resize it. Workspace list, on a profile's Window page in Preferences, puts it on the left or the right.
 
 | To | Do this |
 |---|---|
@@ -66,7 +66,7 @@ Delete… closes what's open in the workspace and ends what runs there, after as
 
 A row's name is bold when a terminal there has shown something new since you last looked. Beside it are marks for the states of its panes, such as an [agent](/automation/agents) that waits for you, and [Notifications](/guide/notifications) explains them.
 
-At the bottom, the Host meter shows this computer's CPU, memory and disk (see [Resource usage](/guide/resources)).
+At the bottom, the Host meter shows this computer's CPU, memory, and disk (see [Resource usage](/guide/resources)).
 
 ## Terminals that connect elsewhere
 
@@ -94,4 +94,4 @@ insulr workspace archive shop                                 # unarchive puts i
 insulr workspace delete shop                                  # --everything for its browser data and secrets too
 ```
 
-`rename`, `move` and `delete` stop if anything is open in the workspace, and say what. With `--yes` they close it first. [insulr](/reference/insulr) has every command and option.
+`rename`, `move`, and `delete` stop if anything is open in the workspace, and say what. With `--yes` they close it first. [insulr](/reference/insulr) has every command and option.

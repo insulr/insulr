@@ -1,6 +1,6 @@
 # Building and debugging
 
-Insulr is a Cargo workspace of six crates that build four programs: `insulr`, `insulr-app`, `insulrd` and `insulr-keeper`. A debug build opens its own window, even while an installed Insulr is open.
+Insulr is a Cargo workspace of six crates that build four programs: `insulr`, `insulr-app`, `insulrd`, and `insulr-keeper`. A debug build opens its own window, even while an installed Insulr is open.
 
 ## Building
 
@@ -14,7 +14,7 @@ Install [the dependencies](/guide/install#dependencies) first. Then, from the re
 | `make hosts` | builds static programs [for other machines](/guide/install#for-other-machines) |
 | `scripts/install.sh` | builds release binaries and installs them [for your user](/guide/install) |
 
-With Nix, `nix develop` opens a shell that has the dependencies, Rust and the tools [the checks](#checks) use. `nix build` builds the package. `nix flake check` builds it with the tests, and tries it in a NixOS virtual machine, which needs KVM. `flake.lock` pins the nixpkgs they come from, and `nix flake update` moves it to the newest.
+With Nix, `nix develop` opens a shell that has the dependencies, Rust, and the tools [the checks](#checks) use. `nix build` builds the package. `nix flake check` builds it with the tests, and tries it in a NixOS virtual machine, which needs KVM. `flake.lock` pins the nixpkgs they come from, and `nix flake update` moves it to the newest.
 
 The app runs the `insulr` beside its own binary in its terminals, or the one on `PATH` when there's none there, and `insulr` finds `insulr-app` the same way. So `target/debug/insulr` opens the debug build of the app, which uses the debug build of `insulr`.
 
@@ -47,7 +47,7 @@ A pane's programs have the application id in `INSULR_APP_ID`, so `insulr` in a d
 
 ## The sandbox
 
-`scripts/sandbox` runs a debug build with its own insulrd, configuration, data and state, in a scratch directory.
+`scripts/sandbox` runs a debug build with its own insulrd, configuration, data, and state, in a scratch directory.
 
 ```sh
 scripts/sandbox [--keep] [--copy-config] [--root DIR] [-- insulr args...]
@@ -61,7 +61,7 @@ scripts/sandbox --prune
 | `--root DIR` | uses `DIR` instead of a new scratch directory, and keeps it as `--keep` does |
 | `--prune` | ends what this checkout's kept sandboxes left running, except in one Insulr is open on, and deletes the scratch directories the script made. A directory you gave with `--root` stays. It also ends what's left in any checkout's sandbox that has none of Insulr's programs in it |
 
-The script runs `cargo build --workspace`, makes `run`, `config`, `data` and `state` in the scratch directory, and points `XDG_RUNTIME_DIR`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME` at them. There it starts `target/debug/insulrd --sidecar`, unless one from an earlier run is still up, and then `target/debug/insulr` with the arguments after `--`. When the app exits, it ends every process whose `XDG_RUNTIME_DIR` is the sandbox's and deletes the directory, unless you gave `--keep` or `--root`.
+The script runs `cargo build --workspace`, makes `run`, `config`, `data`, and `state` in the scratch directory, and points `XDG_RUNTIME_DIR`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, and `XDG_STATE_HOME` at them. There it starts `target/debug/insulrd --sidecar`, unless one from an earlier run is still up, and then `target/debug/insulr` with the arguments after `--`. When the app exits, it ends every process whose `XDG_RUNTIME_DIR` is the sandbox's and deletes the directory, unless you gave `--keep` or `--root`.
 
 It prints `sandbox: DIR` once it has made the directory, and `ready` once the app answers commands. `DIR/insulr` runs the checkout's `insulr` in the sandbox, with the sandbox's XDG directories and without the `INSULR_*` variables of the terminal it's run in, so a script or an agent outside the sandbox can drive it:
 
@@ -77,7 +77,7 @@ Run in an Insulr terminal, the sandbox opens on the desktop and not in a pane.
 
 `insulr-app --storybook` opens Insulr's widgets one at a time, outside its windows, as [Storybook](https://storybook.js.org) does for a web app's components. It never starts insulrd, and its state is its own: `~/.local/state/insulr/storybook.json` keeps what it showed last.
 
-The list on the left has the components by section. A component, such as a tab's row or a pane's header, opens on a page with all its stories, and its stories are listed under it. A story is one state worth seeing again: a few of the component's args set, such as an agent's state, a title or how many panes wait. The panel on the right has the story's controls, which change its args, the Actions it took, such as a click on its close button, and the Log of what GTK said while it showed. The toolbar sets what every story is shown with: light or dark, animations, the backdrop, the width and zoom, outlines round each widget, measuring the widget under the pointer, and the preferences that change how panes and agents' marks look. A change to `crates/insulr-gtk/src/style.css` shows at once.
+The list on the left has the components by section. A component, such as a tab's row or a pane's header, opens on a page with all its stories, and its stories are listed under it. A story is one state worth seeing again: a few of the component's args set, such as an agent's state, a title, or how many panes wait. The panel on the right has the story's controls, which change its args, the Actions it took, such as a click on its close button, and the Log of what GTK said while it showed. The toolbar sets what every story is shown with: light or dark, animations, the backdrop, the width and zoom, outlines round each widget, measuring the widget under the pointer, and the preferences that change how panes and agents' marks look. A change to `crates/insulr-gtk/src/style.css` shows at once.
 
 | Command | What it does |
 |---|---|
@@ -134,8 +134,8 @@ CI runs these on every push (`.github/workflows/ci.yml`), and each runs from the
 |---|---|
 | `cargo fmt --all --check` | the formatting |
 | `cargo clippy --workspace --all-targets -- -D warnings` | clippy's lints, failing on any warning |
-| `cargo test --workspace` | the tests. Those that start bash, zsh or fish skip a shell that isn't installed, and those that open windows are skipped unless `INSULR_TEST_DISPLAY` is set, as it is in CI. `INSULR_TEST_DISPLAY=1 GDK_BACKEND=x11 xvfb-run -a cargo test --workspace` runs them too, away from your desktop |
-| `scripts/check-generated.sh` | that groff reads each manual page `insulr generate` writes without a warning, and that bash, zsh and fish parse its completions |
+| `cargo test --workspace` | the tests. Those that start bash, zsh, or fish skip a shell that isn't installed, and those that open windows are skipped unless `INSULR_TEST_DISPLAY` is set, as it is in CI. `INSULR_TEST_DISPLAY=1 GDK_BACKEND=x11 xvfb-run -a cargo test --workspace` runs them too, away from your desktop |
+| `scripts/check-generated.sh` | that groff reads each manual page `insulr generate` writes without a warning, and that bash, zsh, and fish parse its completions |
 | `scripts/translations.sh --check` | that `po/insulr.pot` has the texts the source has now, and that no translation has a mistake (see [Translations](./translations)) |
 | `scripts/check-marked.py` | that the texts the windows show are marked for translation, and in `po/insulr.pot` (see [Translations](./translations#marking-a-text)) |
 | `scripts/check-translated.sh` | that every story of the storybook shows in a made-up language, but for its data. It needs a display |
@@ -144,28 +144,28 @@ CI runs these on every push (`.github/workflows/ci.yml`), and each runs from the
 | `scripts/check-fixtures.sh` | that no fixture of a released file format has changed (see [Changing a file format](./formats)) |
 | `scripts/check-install.sh` | that [the install script](#the-deb-and-rpm-packages) shows the right commands on each system, that cut off it runs nothing, and that the docs show the same commands. It installs nothing, and needs shellcheck |
 | `scripts/check-vte-sh.sh` | [the shell integration with each distribution's `vte.sh`](#shell-integration-on-other-distributions) |
-| `cargo deny check` | the licenses, security advisories and sources of the dependencies, against `deny.toml` |
+| `cargo deny check` | the licenses, security advisories, and sources of the dependencies, against `deny.toml` |
 | `scripts/notices.sh --check` | that `THIRD-PARTY-NOTICES` has the licenses of the dependencies and vendored files as they are now, and that Rust's standard library has no crate that the script doesn't name. It needs cargo-about |
 | `pnpm build` in `docs` | that the docs build. An error in a page or component fails it |
 
-CI runs clippy, the tests and `check-generated.sh` in a container of Arch Linux, which has the newest GTK, libadwaita and VTE, and in one of Debian 13, which has the oldest Insulr supports. `notices.sh` and the checks of the translations run in the first alone: their answers don't depend on the distribution, and `translations.sh` needs a newer gettext than Debian 13 has. Ubuntu's runners have too old a GTK to build Insulr.
+CI runs clippy, the tests, and `check-generated.sh` in a container of Arch Linux, which has the newest GTK, libadwaita, and VTE, and in one of Debian 13, which has the oldest Insulr supports. `notices.sh` and the checks of the translations run in the first alone: their answers don't depend on the distribution, and `translations.sh` needs a newer gettext than Debian 13 has. Ubuntu's runners have too old a GTK to build Insulr.
 
 Insulr takes no dependency under the GPL or another copyleft license. The one exception is MPL-2.0, whose terms bind only its own files, for a crate used unmodified. `deny.toml` lists the licenses it allows, and names each MPL-2.0 crate, so check a crate's license, and those of the crates it brings in, before adding it. `scripts/vendor.sh` updates the files in `crates/insulr-gtk/vendor` to the versions its README names, and with `--check` lists newer versions and known advisories. After a change to the dependencies or to `crates/insulr-gtk/vendor`, `scripts/notices.sh` writes `THIRD-PARTY-NOTICES` again, with the license of everything Insulr's programs are built from. It needs cargo-about at the version CI has, which `cargo install cargo-about@0.9.3 --locked --features cli` installs.
 
 ## Shell integration on other distributions
 
-[Shell integration](/panes/terminals) loads each distribution's own `vte.sh` and changes a little of what it does, so a new VTE can change what it fits. `scripts/check-vte-sh.sh` tries it with the `vte.sh` and shells of every distribution Insulr targets and of their development branches (Debian sid, Ubuntu's next release and Fedora rawhide), in containers, with podman or docker:
+[Shell integration](/panes/terminals) loads each distribution's own `vte.sh` and changes a little of what it does, so a new VTE can change what it fits. `scripts/check-vte-sh.sh` tries it with the `vte.sh` and shells of every distribution Insulr targets and of their development branches (Debian sid, Ubuntu's next release, and Fedora rawhide), in containers, with podman or docker:
 
 ```sh
 scripts/check-vte-sh.sh
 scripts/check-vte-sh.sh docker.io/library/fedora:rawhide
 ```
 
-In each container, bash and zsh, as login shells and not, and fish start with the distribution's own startup files and a fresh home, once as Insulr's built-in terminal starts them and once as a terminal without Insulr would. Each runs `true`, `false` and `cd /tmp`, and the script checks what it said: that a command started, `false`'s exit status, and the new directory. Each case is ok, WARN when it works but something changed, such as a `vte.sh` whose `__vte_precmd` Insulr's tweak no longer fits, or FAIL. The script exits with 1 when any case isn't ok, and keeps the logs in the directory it prints. Run it before a release, and when a distribution moves to a new VTE.
+In each container, bash and zsh, as login shells and not, and fish start with the distribution's own startup files and a fresh home, once as Insulr's built-in terminal starts them and once as a terminal without Insulr would. Each runs `true`, `false`, and `cd /tmp`, and the script checks what it said: that a command started, `false`'s exit status, and the new directory. Each case is ok, WARN when it works but something changed, such as a `vte.sh` whose `__vte_precmd` Insulr's tweak no longer fits, or FAIL. The script exits with 1 when any case isn't ok, and keeps the logs in the directory it prints. Run it before a release, and when a distribution moves to a new VTE.
 
 ## Trying it on other distributions
 
-`scripts/vms.py` tests Insulr in throwaway virtual machines of the distributions it supports. It needs QEMU with KVM, `genisoimage` and the network, and no root:
+`scripts/vms.py` tests Insulr in throwaway virtual machines of the distributions it supports. It needs QEMU with KVM, `genisoimage`, and the network, and no root:
 
 ```sh
 scripts/vms.py list
@@ -175,7 +175,7 @@ scripts/vms.py smoke fedora45
 
 `prepare` starts from the distribution's cloud image. It installs GNOME, then the dependencies with the commands [Install](/guide/install) gives, then the checkout, uncommitted changes and all, with `scripts/install.sh`. With `--package FILE` it installs that deb or rpm in place of the last two. `smoke` starts a machine on a new layer over that disk, logs in to the desktop, and tries the first start, a terminal, a viewer, a browser pane, Firefox in an application pane, a connection, a notification, and a restart that keeps a terminal. It exits with 1 when any of them fails, and leaves pictures and the log in the directory it prints.
 
-To try something by hand, `up` starts such a machine and leaves it running. `ssh` runs a command in its session, `key`, `type` and `click` send input as a keyboard and a mouse would, `shot` takes a picture of its screen, and `down` stops it and throws its layer away. `up --session NAME` logs in to another session that's installed there. One machine runs at a time.
+To try something by hand, `up` starts such a machine and leaves it running. `ssh` runs a command in its session, `key`, `type`, and `click` send input as a keyboard and a mouse would, `shot` takes a picture of its screen, and `down` stops it and throws its layer away. `up --session NAME` logs in to another session that's installed there. One machine runs at a time.
 
 The images and disks are in `~/.cache/insulr-vms`, or `$INSULR_VMS`. A prepared disk takes several gigabytes, and `prepare` refuses to start once there are more than 40 in all. `clean` deletes a distribution's.
 
@@ -202,7 +202,7 @@ git push origin v0.1.0
 
 A version with a dash, such as `0.2.0-rc.1`, is a pre-release. Try the workflow with one after changing it.
 
-The packages and the crates come after the release: [Arch](#the-arch-packages), [Debian, Ubuntu, Fedora and openSUSE](#the-deb-and-rpm-packages), and crates.io, which takes all six crates in the order they need each other. `cargo publish --workspace --dry-run` builds them as it would and uploads nothing:
+The packages and the crates come after the release: [Arch](#the-arch-packages), [Debian, Ubuntu, Fedora, and openSUSE](#the-deb-and-rpm-packages), and crates.io, which takes all six crates in the order they need each other. `cargo publish --workspace --dry-run` builds them as it would and uploads nothing:
 
 ```sh
 cargo publish --workspace
@@ -241,7 +241,7 @@ namcap PKGBUILD insulr-*.pkg.tar.zst
 makepkg --printsrcinfo > .SRCINFO
 ```
 
-Then commit `PKGBUILD`, `insulr.install` and `.SRCINFO` there and push, and do the same for `insulr-bin`. `insulr-git` works its version out as it's built and has no checksum to fill in, so it only needs publishing again when its PKGBUILD changes.
+Then commit `PKGBUILD`, `insulr.install`, and `.SRCINFO` there and push, and do the same for `insulr-bin`. `insulr-git` works its version out as it's built and has no checksum to fill in, so it only needs publishing again when its PKGBUILD changes.
 
 To try a package without a release, use a directory of its own. makepkg takes a tarball beside the PKGBUILD in place of the one it would download. So does `updpkgsums`, which in the clone you publish from would write your tarball's checksum as the release's. This tries `insulr`, from the checkout's last commit:
 
@@ -271,7 +271,7 @@ The [openSUSE Build Service](https://build.opensuse.org) (OBS) builds and hosts 
 scripts/source-package.sh DIR v0.1.0
 ```
 
-It takes the version from `Cargo.toml` and writes it in the spec, the `.dsc` and the changelogs. Put all of `DIR` in the OBS package, in place of the last release's files:
+It takes the version from `Cargo.toml` and writes it in the spec, the `.dsc`, and the changelogs. Put all of `DIR` in the OBS package, in place of the last release's files:
 
 ```sh
 rm -f ~/obs/home:ScriptSmith:insulr/insulr/*
@@ -338,7 +338,7 @@ The `host` example reads its filter from `RUST_LOG` instead, and uses `insulr_ke
 
 ## Crash reports
 
-Each program's panic hook writes a report to `~/.local/state/insulr/crashes/<program>-<time>-<pid>-<n>.txt` with the message, the thread, where it happened and a backtrace, and keeps the newest 20. A release build's backtrace names the functions and leaves out their files and lines. The message still goes to stderr, followed by where the report is.
+Each program's panic hook writes a report to `~/.local/state/insulr/crashes/<program>-<time>-<pid>-<n>.txt` with the message, the thread, where it happened, and a backtrace, and keeps the newest 20. A release build's backtrace names the functions and leaves out their files and lines. The message still goes to stderr, followed by where the report is.
 
 The app puts each report of its own build, debug or release, in the notification history once (see [Notifications](/guide/notifications)).
 
@@ -346,8 +346,8 @@ The app puts each report of its own build, debug or release, in the notification
 
 | Crate | Builds | What's in it |
 |---|---|---|
-| `insulr-core` | a library | what the others share: configuration (`Config`, `Profile`, `Workspace`), connections, paths, the events' format, the panic hook and the daemon's control API |
-| `insulrd` | `insulrd` | the daemon: workspaces and their variables, profiles, stored secrets, the terminals it keeps running, the events and the API socket |
+| `insulr-core` | a library | what the others share: configuration (`Config`, `Profile`, `Workspace`), connections, paths, the events' format, the panic hook, and the daemon's control API |
+| `insulrd` | `insulrd` | the daemon: workspaces and their variables, profiles, stored secrets, the terminals it keeps running, the events, and the API socket |
 | `insulr`, in `crates/insulr-cli` | `insulr` | the command line, `terminal attach` and `workspace shell` included, which terminal panes run. It doesn't need GTK, and talks only to insulrd, which hands the window's commands to the app |
 | `insulr-keeper` | `insulr-keeper` | the Wayland compositor of application panes, built on smithay, without GTK. The app runs it as a library too |
 | `insulr-compositor` | a library | the GTK 4 widget that shows the windows of an `insulr-keeper` compositor. Application panes use it |
@@ -355,7 +355,7 @@ The app puts each report of its own build, debug or release, in the notification
 
 The crates share a version, and are published to crates.io [together](#making-a-release).
 
-The Rust code binds GTK, libadwaita, VTE and WebKitGTK with gtk4-rs (the `gtk4`, `libadwaita`, `vte4` and `webkit6` crates). Everything asynchronous runs on tokio, `clap` parses the command line, and `serde`, `serde_json` and `toml` carry the protocols and configuration files. insulrd follows what its terminals show with `vt100`, and talks to the service manager with `sd-notify`. `Cargo.lock` has the full list.
+The Rust code binds GTK, libadwaita, VTE, and WebKitGTK with gtk4-rs (the `gtk4`, `libadwaita`, `vte4`, and `webkit6` crates). Everything asynchronous runs on tokio, `clap` parses the command line, and `serde`, `serde_json`, and `toml` carry the protocols and configuration files. insulrd follows what its terminals show with `vt100`, and talks to the service manager with `sd-notify`. `Cargo.lock` has the full list.
 
 The app and `insulr` talk to insulrd over a unix socket, whose requests and replies are in `crates/insulr-core/src/api.rs`. The socket takes connections only from processes of insulrd's own user, which it checks with `SO_PEERCRED`.
 
@@ -365,7 +365,7 @@ A request insulrd refuses gets an `error` reply with a `message` for a person an
 |---|---|
 | `bad_request` | it can't be read, or a value in it can't be: a name with a character names can't have, a path that isn't a full one |
 | `unknown_request` | insulrd is older than what asked, and doesn't know the request |
-| `not_found` | there's no workspace, profile, terminal or variable of that name |
+| `not_found` | there's no workspace, profile, terminal, or variable of that name |
 | `ended` | the terminal has ended |
 | `exists` | a workspace or profile of that name is there already |
 | `conflict` | it can't be done as things are, as deleting the default profile or a profile that has workspaces can't |
@@ -376,7 +376,7 @@ A request insulrd refuses gets an `error` reply with a `message` for a person an
 | `failed` | something else went wrong, such as a file that couldn't be written or the keyring |
 | `unread_config` | insulrd couldn't read its configuration as it started, so it keeps its terminals running and does nothing else until it's restarted |
 
-An application pane's compositor listens on a socket of its own in `$XDG_RUNTIME_DIR` and starts the pane's program with a connection to it. The widget draws the program's buffers as GTK textures and passes input, focus, the clipboard, drags, input methods and popups between the program and GTK. Several widgets can show one compositor, each showing some of its windows, which is how one browser's windows spread over panes.
+An application pane's compositor listens on a socket of its own in `$XDG_RUNTIME_DIR` and starts the pane's program with a connection to it. The widget draws the program's buffers as GTK textures and passes input, focus, the clipboard, drags, input methods, and popups between the program and GTK. Several widgets can show one compositor, each showing some of its windows, which is how one browser's windows spread over panes.
 
 ## How the programs fit together
 
@@ -384,7 +384,7 @@ Nearly every module starts with a comment that says how it works. These are the 
 
 - A terminal pane's VTE runs `insulr terminal attach` (`crates/insulr-cli/src/attach.rs`), which asks insulrd for the terminal and copies bytes both ways. insulrd (`terminals.rs`) opens the pseudoterminal and starts the program on it, in a systemd scope of its own (`scopes.rs`). It follows what the program writes in a model of the screen (`screen.rs`), from which it redraws the terminal for whatever attaches next. A profile that doesn't keep its panes has VTE start the program itself.
 - A command for the window, such as `insulr open viewer`, goes to insulrd, which hands it to the open app. `crates/insulr-core/src/asked.rs` lists these commands, and the app answers them from `answers.rs`.
-- insulrd keeps each Insulr's windows, tabs and splits as a document (`crates/insulr-core/src/windows.rs`). The app changes its widgets first, puts what they then show in the document, and takes in what another Insulr changed (`window/follow.rs`). An app that starts builds its windows from the document.
+- insulrd keeps each Insulr's windows, tabs, and splits as a document (`crates/insulr-core/src/windows.rs`). The app changes its widgets first, puts what they then show in the document, and takes in what another Insulr changed (`window/follow.rs`). An app that starts builds its windows from the document.
 - The compositor of a kept application pane runs in an `insulr-keeper` process, one for each program, which the app attaches to over a socket. In a profile that doesn't keep its panes, the same code runs inside the app.
 - A link to another machine is one ssh connection that forwards that machine's insulrd socket to a socket here (`crates/insulr-core/src/hosts.rs`). Its terminals then take the same path as this computer's.
 
@@ -424,7 +424,7 @@ Each terminal's programs are in a scope of their own, so stopping the service en
 
 ### How shell integration starts
 
-The built-in terminal starts bash, zsh and fish through `$XDG_RUNTIME_DIR/insulr/shell/<hash>/start`. That script sets one variable, which has the shell read a script of Insulr's before your startup files. Insulr's script puts the variable back first, so your files and your shell see the environment they would have without Insulr. bash and zsh then read your startup files, and load the distribution's `vte.sh` after them unless your files did. fish gets a script of Insulr's in its place.
+The built-in terminal starts bash, zsh, and fish through `$XDG_RUNTIME_DIR/insulr/shell/<hash>/start`. That script sets one variable, which has the shell read a script of Insulr's before your startup files. Insulr's script puts the variable back first, so your files and your shell see the environment they would have without Insulr. bash and zsh then read your startup files, and load the distribution's `vte.sh` after them unless your files did. fish gets a script of Insulr's in its place.
 
 | Shell | Variable | What it holds as the shell starts | Your value meanwhile |
 |---|---|---|---|
@@ -434,7 +434,7 @@ The built-in terminal starts bash, zsh and fish through `$XDG_RUNTIME_DIR/insulr
 
 bash leaves POSIX mode at once, puts `HISTFILE` and `MAILCHECK` back to its own defaults unless your environment set them, and reads its usual startup files. With `POSIXLY_CORRECT` set, it starts without the integration.
 
-`vte.sh` changes `PROMPT_COMMAND`, `PS1` and `PS0` in bash, and the hook arrays and `PS1` in zsh. Insulr adds `__insulr_status` to the start of `PROMPT_COMMAND` or `precmd_functions`, which keeps the last command's exit status in `__insulr_last`. `crates/insulr-core/src/integration.rs` has all of it.
+`vte.sh` changes `PROMPT_COMMAND`, `PS1`, and `PS0` in bash, and the hook arrays and `PS1` in zsh. Insulr adds `__insulr_status` to the start of `PROMPT_COMMAND` or `precmd_functions`, which keeps the last command's exit status in `__insulr_last`. `crates/insulr-core/src/integration.rs` has all of it.
 
 ### The Wayland protocols of application panes
 
@@ -444,7 +444,7 @@ These are the globals that a pane's compositor has, which `wayland-info` lists w
 |---|---|---|
 | `wl_compositor`, `wl_subcompositor` | 6, 1 | |
 | `xdg_wm_base` | 6 | |
-| `wl_shm` | 2 | ARGB, XRGB, ABGR and XBGR 8888 |
+| `wl_shm` | 2 | ARGB, XRGB, ABGR, and XBGR 8888 |
 | `zwp_linux_dmabuf_v1` | 5 | the formats GTK can import, on the GPU that GTK draws with |
 | `wp_linux_drm_syncobj_manager_v1` | 1 | explicit sync, when that GPU has timeline syncobjs |
 | `wl_seat` | 9 | pointer, touch, and keyboard with the desktop's keymap |
@@ -461,16 +461,16 @@ These are the globals that a pane's compositor has, which `wayland-info` lists w
 | `wp_single_pixel_buffer_manager_v1` | 1 | |
 | `xdg_activation_v1`, `xdg_wm_dialog_v1` | 1, 1 | |
 | `zwp_idle_inhibit_manager_v1` | 1 | keeps the screen on |
-| `zwp_pointer_gestures_v1` | 3 | touchpad swipe, pinch and hold |
+| `zwp_pointer_gestures_v1` | 3 | touchpad swipe, pinch, and hold |
 | `zwp_keyboard_shortcuts_inhibit_manager_v1` | 1 | |
 | `zwp_pointer_constraints_v1`, `zwp_relative_pointer_manager_v1` | 1, 1 | on a Wayland desktop that has them |
 | `wp_security_context_manager_v1` | 1 | for Flatpak |
 
-A program in a sandbox doesn't see the data control, keyboard shortcuts and security context globals. The [threat model](./threat-model#wayland-clients) has the limits on what a program can ask for.
+A program in a sandbox doesn't see the data control, keyboard shortcuts, and security context globals. The [threat model](./threat-model#wayland-clients) has the limits on what a program can ask for.
 
 ### Stored secrets
 
-insulrd talks to the keyring over D-Bus. A value is an item in the default collection, labeled `insulr: <workspace> <name>`, with the attributes `app` (`insulr`), `workspace` and `name`. `secret-tool search app insulr` lists them. A prompt from the keyring times out after two minutes, and insulrd answers other requests meanwhile.
+insulrd talks to the keyring over D-Bus. A value is an item in the default collection, labeled `insulr: <workspace> <name>`, with the attributes `app` (`insulr`), `workspace`, and `name`. `secret-tool search app insulr` lists them. A prompt from the keyring times out after two minutes, and insulrd answers other requests meanwhile.
 
 With `secret_store = "auto"`, values in files move to the keyring as insulrd starts or when a terminal first needs one. A value leaves its file only once the keyring has it. When the keyring's item is newer than the file, the item stays.
 

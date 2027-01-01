@@ -17,7 +17,7 @@ insulr event list --follow --json --kind terminal.notification |
 | Option | Which events |
 |---|---|
 | `--kind KIND` | those of this kind. Give it again for more |
-| `--workspace NAME` | those of this workspace, its terminals, panes and tabs |
+| `--workspace NAME` | those of this workspace, its terminals, panes, and tabs |
 | `--where FIELD=VALUE` | those with this value. `FIELD!=VALUE` for any other |
 | `--after BOOT:SEQ` | those after this one |
 
@@ -27,9 +27,9 @@ In a script, use `--json`, which prints each event as an object:
 {"v":1,"boot":"6f1c…","seq":412,"time":"2026-11-15T03:10:22Z","kind":"terminal.exited","terminal":"9a3f…","workspace":"app1","status":0}
 ```
 
-Some come only from Insulr's windows, such as those about panes, tabs and triggers, so they stop while Insulr is closed. `command.finished` needs [shell integration](/panes/terminals).
+Some come only from Insulr's windows, such as those about panes, tabs, and triggers, so they stop while Insulr is closed. `command.finished` needs [shell integration](/panes/terminals).
 
-No event has a secret's value or a terminal's output, except for the line in which ssh says that a connection dropped. Titles, directories, command names and the text of notifications are in them.
+No event has a secret's value or a terminal's output, except for the line in which ssh says that a connection dropped. Titles, directories, command names, and the text of notifications are in them.
 
 ## Waiting for one event
 
@@ -61,4 +61,4 @@ Two kinds are about the stream itself, and come whatever `--kind` says:
 | `heartbeat` | the stream is alive. It comes every 15 seconds, with `--json` only |
 | `missed` | events were lost: the script fell more than 4,096 behind, or insulrd restarted. It lists the workspaces and terminals there are, to start again from |
 
-`--follow` goes on when insulrd restarts, and gives up when it has been gone for 30 seconds. Frequent events are held back: a terminal reports at most one bell, four notifications and eight finished commands a second, and its title once it has settled.
+`--follow` goes on when insulrd restarts, and gives up when it has been gone for 30 seconds. Frequent events are held back: a terminal reports at most one bell, four notifications, and eight finished commands a second, and its title once it has settled.

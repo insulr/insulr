@@ -1,20 +1,20 @@
 # insulr
 
-`insulr` alone opens Insulr, or brings its window forward. With a command it acts on what Insulr shows and keeps, and there's a command for everything the window's menus, dialogs and shortcuts do. [Scripting](/automation/scripting) shows them in use.
+`insulr` alone opens Insulr, or brings its window forward. With a command it acts on what Insulr shows and keeps, and there's a command for everything the window's menus, dialogs, and shortcuts do. [Scripting](/automation/scripting) shows them in use.
 
-`insulr --help` lists the commands, and `insulr pane close --help`, `insulr help pane close` or `man insulr-pane-close` describes one. `insulr --version`, or `-V`, prints the version of `insulr` and of the insulrd running, and any error insulrd has carried on from. <kbd>Tab</kbd> completes commands, options and the names of panes, workspaces, profiles, layouts and actions in bash, zsh and fish.
+`insulr --help` lists the commands, and `insulr pane close --help`, `insulr help pane close`, or `man insulr-pane-close` describes one. `insulr --version`, or `-V`, prints the version of `insulr` and of the insulrd running, and any error insulrd has carried on from. <kbd>Tab</kbd> completes commands, options, and the names of panes, workspaces, profiles, layouts, and actions in bash, zsh, and fish.
 
 ## What the commands take
 
-A noun alone does what its `list` command does and takes the same options, so `insulr pane --json` is `insulr pane list --json`. `insulr browser`, `agent`, `daemon`, `script`, `debug` and `layout startup` have no list, and need a command.
+A noun alone does what its `list` command does and takes the same options, so `insulr pane --json` is `insulr pane list --json`. `insulr browser`, `agent`, `daemon`, `script`, `debug`, and `layout startup` have no list, and need a command.
 
 | Written as | What it is |
 |---|---|
 | `PANE` | a pane's number, or the id of its terminal, as [`insulr pane list`](#insulr-pane-list) prints them |
 | `WORKSPACE` | a workspace's name, or its key, such as `work/app1`, when several profiles have one of that name |
 | `PROFILE` | a profile's id or its name |
-| `DURATION` | seconds, as `90` or `2.5`, or numbers with `ms`, `s`, `m` or `h`, as `500ms`, `10m` or `1h30m` |
-| `COLOR` | `blue`, `teal`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `slate` or `#rrggbb` |
+| `DURATION` | seconds, as `90` or `2.5`, or numbers with `ms`, `s`, `m`, or `h`, as `500ms`, `10m`, or `1h30m` |
+| `COLOR` | `blue`, `teal`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `slate`, or `#rrggbb` |
 | `BOOT:SEQ` | an [event](/reference/events), by its `boot` and `seq`, as `--cursor` prints it |
 
 A long option takes its value after a space or `=`. `--reuse=PANE` and `--xdg-open=PROGRAM` take theirs after `=` only. These go with many commands, and aren't explained again below:
@@ -30,7 +30,7 @@ A long option takes its value after a space or `=`. `--reuse=PANE` and `--xdg-op
 
 ### Where a command acts
 
-Run in a pane, a command acts on that pane, in its workspace. Run anywhere else, it acts on the active pane of the window used last. `insulr terminal read`, `send`, `wait`, `log` and `kill`, and `insulr agent state`, act on a terminal insulrd keeps, so outside Insulr's terminals they need `--pane`. `insulr terminal wait` always does.
+Run in a pane, a command acts on that pane, in its workspace. Run anywhere else, it acts on the active pane of the window used last. `insulr terminal read`, `send`, `wait`, `log`, and `kill`, and `insulr agent state`, act on a terminal insulrd keeps, so outside Insulr's terminals they need `--pane`. `insulr terminal wait` always does.
 
 A command run in one of Insulr's terminals reads and types only in [terminals of the same workspace](/automation/scripting#which-terminals-a-command-reaches).
 
@@ -41,15 +41,15 @@ A command run in one of Insulr's terminals reads and types only in [terminals of
 | a pipe or a file | a line for each row, with tabs between its fields | on one line |
 | a terminal | columns lined up under headings | indented, and colored unless `NO_COLOR` is set |
 
-A field with nothing to say is `-` in `pane list`, `tab list`, `window list` and `queue list`. A later release can [add columns](/reference/compatibility) at the end of a line.
+A field with nothing to say is `-` in `pane list`, `tab list`, `window list`, and `queue list`. A later release can [add columns](/reference/compatibility) at the end of a line.
 
 ### With no window open
 
 | Works with no window open | Needs Insulr open |
 |---|---|
-| `pane list`, `tab list`, `window list`, which list what shows when Insulr opens again | the rest of `pane`, `tab` and `window`, but for `window toggle`, which opens a window |
+| `pane list`, `tab list`, `window list`, which list what shows when Insulr opens again | the rest of `pane`, `tab`, and `window`, but for `window toggle`, which opens a window |
 | `terminal`, except `paste` | `terminal paste` |
-| `workspace`, except `show`, `archive` and `unarchive` | `workspace show`, `archive`, `unarchive` |
+| `workspace`, except `show`, `archive`, and `unarchive` | `workspace show`, `archive`, `unarchive` |
 | `profile`, except `show` | `profile show` |
 | `layout list` | the rest of `layout` |
 | `env`, `connection`, `event`, `app`, `agent`, `host`, `daemon`, `script`, `debug` | `browser`, `queue`, `notification`, `action`, `preferences` |
@@ -68,7 +68,7 @@ insulr terminal attach work --host devbox
 INSULR_HOST=devbox insulr workspace list
 ```
 
-`insulr daemon`, `connection`, `layout list` and `workspace shell` refuse it, and `host`, `script`, `agent guide` and `help` are about this machine always. While the link is down a command fails, except `insulr terminal attach`, which makes the link.
+`insulr daemon`, `connection`, `layout list`, and `workspace shell` refuse it, and `host`, `script`, `agent guide`, and `help` are about this machine always. While the link is down a command fails, except `insulr terminal attach`, which makes the link.
 
 ## Exit codes
 
@@ -89,7 +89,7 @@ INSULR_HOST=devbox insulr workspace list
 | 127 | the program couldn't be run | `open app --here` |
 | 255 | the link to the host was lost or couldn't be made | `terminal attach --host` |
 
-These exit as the program they waited for did, or with 128 and the number of the signal that stopped it: `open terminal --wait`, `open app --here`, `terminal attach`, `terminal read --follow`, `terminal send --wait` and `terminal wait --exit`. `agent state` exits with 0 except for a mistake in how it's written.
+These exit as the program they waited for did, or with 128 and the number of the signal that stopped it: `open terminal --wait`, `open app --here`, `terminal attach`, `terminal read --follow`, `terminal send --wait`, and `terminal wait --exit`. `agent state` exits with 0 except for a mistake in how it's written.
 
 ### When Insulr asks a person
 
@@ -140,11 +140,11 @@ Every kind takes these too:
 | `--focus`, `--no-focus` | gives it the focus, or doesn't, whatever runs the command |
 | `--json` | prints `{"pane": N, "terminal": ID}`, where `ID` can be `null` |
 
-`browser`, `viewer` and `editor` take `--reuse`, which shows the page or file in a pane that's open already, and opens a new one only when none can show it. `--reuse=PANE` names the pane. Neither goes with a place, `--workspace`, `-w` or `-t`, and they print nothing without `--json`.
+`browser`, `viewer`, and `editor` take `--reuse`, which shows the page or file in a pane that's open already, and opens a new one only when none can show it. `--reuse=PANE` names the pane. Neither goes with a place, `--workspace`, `-w`, or `-t`, and they print nothing without `--json`.
 
 ### Where the focus goes
 
-A new pane takes the focus when you run `insulr open` at a prompt, in a script or outside Insulr. Run by a program in a terminal, such as an agent or a background job, or while an agent there is working, it leaves the focus where it is: a new tab isn't shown, and a stacked pane goes behind.
+A new pane takes the focus when you run `insulr open` at a prompt, in a script, or outside Insulr. Run by a program in a terminal, such as an agent or a background job, or while an agent there is working, it leaves the focus where it is: a new tab isn't shown, and a stacked pane goes behind.
 
 | Always | |
 |---|---|
@@ -171,7 +171,7 @@ The pane closes when the command ends well. One that fails stays open and says h
 
 `COMMAND` gets the workspace's environment, and not that of the shell you run this in. What it prints shows only in its pane, and [`insulr terminal read`](#insulr-terminal-read) can't read it once the command has ended. [`insulr pane screenshot`](#insulr-pane-screenshot) shows it while the pane of one that failed is open. To have the output, open a shell and run the command there with [`insulr terminal send --wait`](#insulr-terminal-send). That shell has the workspace's environment too.
 
-`insulr` with `--pane`, `--workspace`, `-w`, `-t`, `-e`, `--wait` or `--` and no command name opens a terminal in a new tab. Insulr's desktop entry tells `xdg-terminal-exec` and other programs that open a terminal to use it like this.
+`insulr` with `--pane`, `--workspace`, `-w`, `-t`, `-e`, `--wait`, or `--` and no command name opens a terminal in a new tab. Insulr's desktop entry tells `xdg-terminal-exec` and other programs that open a terminal to use it like this.
 
 ```sh
 insulr open terminal --tab --name logs -e 'journalctl -f'
@@ -235,9 +235,9 @@ insulr open editor [OPTIONS] +LINE FILE
 |---|---|
 | `FILE` | the file, which needn't be there yet. Its directory has to be |
 | `FILE:LINE`, `FILE:LINE:COLUMN`, `+LINE FILE` | opens it at that line. The column isn't used |
-| `--reuse` | opens it in an editor pane of the workspace whose editor takes files: Neovim, VS Code, VSCodium or Zed |
+| `--reuse` | opens it in an editor pane of the workspace whose editor takes files: Neovim, VS Code, VSCodium, or Zed |
 | `--reuse=PANE` | opens it in that editor pane |
-| `--wait` | returns once the file is closed, as `EDITOR` needs, and exits with 1 when the editor failed. It opens beside the pane, so it takes no place, `--workspace`, `-w` or `-t` |
+| `--wait` | returns once the file is closed, as `EDITOR` needs, and exits with 1 when the editor failed. It opens beside the pane, so it takes no place, `--workspace`, `-w`, or `-t` |
 
 ### `insulr open app`
 
@@ -251,7 +251,7 @@ Runs `COMMAND` in an [application pane](/panes/applications). Without one, the p
 | Option | What it does |
 |---|---|
 | `--wait` | returns once the program ends or its pane closes: 0 when it ended well or the pane was closed, 1 otherwise |
-| `--here` | runs `COMMAND` in this terminal, with each window it opens in a pane beside it. It takes `--tab`, `--window` or `--split SIDE`, and no other place, `--workspace` or `--connection` |
+| `--here` | runs `COMMAND` in this terminal, with each window it opens in a pane beside it. It takes `--tab`, `--window`, or `--split SIDE`, and no other place, `--workspace`, or `--connection` |
 | `--connection NAME` | runs `COMMAND` on the machine that connection reaches, and `-w` is a directory there. Both machines need waypipe |
 | `--env` | prints `export` lines that show every program this shell starts in panes: `eval "$(insulr open app --env)"` |
 
@@ -287,20 +287,20 @@ Opens a pane of the pane type `NAME`, as Preferences lists it.
 | Command | What it does |
 |---|---|
 | [`insulr pane list`](#insulr-pane-list) | lists the panes of every window |
-| `insulr pane focus [PANE]` | goes to the pane, in whichever window, tab or stack it is |
+| `insulr pane focus [PANE]` | goes to the pane, in whichever window, tab, or stack it is |
 | [`insulr pane close`](#insulr-pane-close) | closes a pane, or the panes a terminal opened |
 | `insulr pane rename NAME` | names the pane. `NAME` can hold [`${title}` and the rest](/guide/tabs). `--clear` takes the name away |
 | [`insulr pane label`](#insulr-pane-label) | gives the pane labels, for scripts to find it by |
 | `insulr pane color COLOR` | gives the pane a color. `--clear` takes it away |
 | [`insulr pane move`](#insulr-pane-move) | moves the pane beside another, or to another tab or window |
-| `insulr pane resize SIDE [STEPS]` | moves the divider on that side of the pane, `right`, `down`, `left` or `up`, a step or `STEPS` steps |
+| `insulr pane resize SIDE [STEPS]` | moves the divider on that side of the pane, `right`, `down`, `left`, or `up`, a step or `STEPS` steps |
 | `insulr pane change-to KIND` | changes the pane to another kind that [`insulr open`](#insulr-open) takes, or to a pane type. The old one stays behind it, still running |
 | [`insulr pane reconnect`](#insulr-pane-reconnect) | tries a dropped connection again |
 | [`insulr pane output`](#insulr-pane-output) | prints what an application pane's program wrote |
 | [`insulr pane request-access`](#insulr-pane-request-access) | asks you to let agents use the pane |
 | [`insulr pane screenshot`](#insulr-pane-screenshot) | saves a picture of the pane |
 
-All but `list` take `--pane PANE`, and `focus`, `close`, `reconnect` and `output` take the pane as an argument too, as in `insulr pane focus 4`.
+All but `list` take `--pane PANE`, and `focus`, `close`, `reconnect`, and `output` take the pane as an argument too, as in `insulr pane focus 4`.
 
 In a tab that [arranges its panes](/guide/tabs), `resize` changes the main pane's share when it moves the divider beside it. Moving any other divider turns the tab Manual. In a tab that scrolls sideways, `right` and `left` change the width of the pane's column.
 
@@ -310,19 +310,19 @@ In a tab that [arranges its panes](/guide/tabs), `resize` changes the main pane'
 insulr pane list [--json [--cursor]] [--usage]
 ```
 
-Prints a line for each pane: its number, its terminal's id, its kind, its workspace (`Host` in a Host view), its tab's number, its number in the tab as its header shows it, its agent's state and its title. With no window open, panes have no numbers.
+Prints a line for each pane: its number, its terminal's id, its kind, its workspace (`Host` in a Host view), its tab's number, its number in the tab as its header shows it, its agent's state, and its title. With no window open, panes have no numbers.
 
 | Option | What it does |
 |---|---|
 | `--json` | prints one array of the objects below |
 | `--cursor` | with `--json`, prints an object of `cursor` and `panes`. `cursor` is the event to [follow from](/automation/events) |
-| `--usage` | adds the CPU, memory and listening ports of the pane's processes, before the title. It takes half a second |
+| `--usage` | adds the CPU, memory, and listening ports of the pane's processes, before the title. It takes half a second |
 
 | Field | What it holds |
 |---|---|
 | `pane` | the pane's number, which `--pane` takes. It stays the pane's as the pane moves |
 | `number` | its number in its tab, as its header shows it |
-| `kind` | `terminal`, `browser`, `app`, `viewer`, `editor` or `connection` |
+| `kind` | `terminal`, `browser`, `app`, `viewer`, `editor`, or `connection` |
 | `title` | its title |
 | `terminal` | the id of its terminal, or `null` |
 | `workspace` | its workspace's key, or `null` in a Host view |
@@ -337,14 +337,14 @@ Prints a line for each pane: its number, its terminal's id, its kind, its worksp
 | `labels` | its labels, as an object |
 | `opened_by` | the id of the terminal that opened it, or `null` |
 | `x`, `y`, `width`, `height` | where it is in its tab, as shares of the whole tab from 0 to 1, with the columns scrolled out of sight |
-| `neighbors` | the number of the pane to its `left`, `right`, `up` and `down`, or `null` |
+| `neighbors` | the number of the pane to its `left`, `right`, `up`, and `down`, or `null` |
 
 These are there only when they apply:
 
 | Field | What it holds |
 |---|---|
 | `url` | a browser pane's address |
-| `tabs` | a built-in browser pane's tabs, each with `url`, `title` and `selected` |
+| `tabs` | a built-in browser pane's tabs, each with `url`, `title`, and `selected` |
 | `agents` | `true` when agents can use this browser or application pane |
 | `file` | the file a viewer shows |
 | `agent` | what an agent there says it's doing, with its `state` |
@@ -352,10 +352,10 @@ These are there only when they apply:
 | `sandbox` | for an application from a sandbox such as Flatpak's: `engine` and `app_id` |
 | `connection` | the name of the connection the pane is on |
 | `host` | the [host](#insulr-host) that keeps its terminal. `terminal` and `directory` are then that machine's |
-| `reconnecting` | for a dropped connection: `trying`, `why`, `since` and `next`, times in seconds since 1970 |
-| `usage` | with `--usage`: `cpu` in percent of a core, `memory` in bytes, `processes`, `ports` (`port`, `address`, `protocol`, `pid`, `process`) and `tree` (`pid`, `name`, `command`, `cpu`, `memory`, `children`) |
+| `reconnecting` | for a dropped connection: `trying`, `why`, `since`, and `next`, times in seconds since 1970 |
+| `usage` | with `--usage`: `cpu` in percent of a core, `memory` in bytes, `processes`, `ports` (`port`, `address`, `protocol`, `pid`, `process`), and `tree` (`pid`, `name`, `command`, `cpu`, `memory`, `children`) |
 
-With no window open, `--json` has only `kind`, `title`, `terminal`, `workspace`, `profile`, `tab`, `tab_title`, `directory`, `opened_by` and `labels`, and `file` and `agent` when they apply.
+With no window open, `--json` has only `kind`, `title`, `terminal`, `workspace`, `profile`, `tab`, `tab_title`, `directory`, `opened_by`, and `labels`, and `file` and `agent` when they apply.
 
 ### `insulr pane close`
 
@@ -387,7 +387,7 @@ insulr pane label [--pane PANE] [KEY=VALUE ...] [--remove KEY ...]
 
 Sets and removes labels, or prints the pane's when given neither. Scripts mark panes with them. They show in `insulr pane list --json` and in the [`pane.opened`](/reference/events) event, and nowhere in the window.
 
-A key is 1 to 64 letters, digits and `-_./:`, a value is up to 1,024 bytes without control characters, and a pane has 64 labels at most.
+A key is 1 to 64 letters, digits, and `-_./:`, a value is up to 1,024 bytes without control characters, and a pane has 64 labels at most.
 
 ```sh
 insulr open terminal --label role=server -- npm run dev
@@ -479,12 +479,12 @@ Prints a line for each tab: its window's number, its workspace, its number in th
 | `color` | its color, or `null` |
 | `panes`, `active` | its panes' numbers, and its active pane's |
 | `selected`, `visible`, `maximized` | whether it's the workspace's selected tab, whether it shows, and whether one of its panes is maximized |
-| `arrangement` | `scroll`, `main_stack`, `deck`, `grid`, `monocle` or `manual` |
-| `main`, `main_share`, `mains` | with a main pane, its side, its share in percent and how many are main. `null` otherwise |
+| `arrangement` | `scroll`, `main_stack`, `deck`, `grid`, `monocle`, or `manual` |
+| `main`, `main_share`, `mains` | with a main pane, its side, its share in percent, and how many are main. `null` otherwise |
 | `grid_columns` | in a grid, its columns, 0 for automatic. `null` otherwise |
 | `scroll_columns` | in a tab that scrolls sideways, how many fit across, 0 for as many as the window has. `null` otherwise |
 
-With no window open, `window`, `id`, `maximized`, `panes`, `active`, `selected` and `visible` are left out.
+With no window open, `window`, `id`, `maximized`, `panes`, `active`, `selected`, and `visible` are left out.
 
 ### `insulr tab arrange`
 
@@ -492,11 +492,11 @@ With no window open, `window`, `id`, `maximized`, `panes`, `active`, `selected` 
 insulr tab arrange [--pane PANE] [NAME] [--main SIDE] [--share PERCENT] [--mains N] [--columns N]
 ```
 
-`NAME` is `scroll`, `main-stack`, `deck`, `grid`, `monocle` or `manual`, which [Tabs](/guide/tabs) describes. Without it, the options change the arrangement the tab has. With nothing at all, it prints that, such as `main-stack: main left, 55%, 1 main`.
+`NAME` is `scroll`, `main-stack`, `deck`, `grid`, `monocle`, or `manual`, which [Tabs](/guide/tabs) describes. Without it, the options change the arrangement the tab has. With nothing at all, it prints that, such as `main-stack: main left, 55%, 1 main`.
 
 | Option | Goes with | What it sets |
 |---|---|---|
-| `--main SIDE` | `main-stack`, `deck` | the main pane's side: `left`, `top`, `right` or `bottom` |
+| `--main SIDE` | `main-stack`, `deck` | the main pane's side: `left`, `top`, `right`, or `bottom` |
 | `--share PERCENT` | `main-stack`, `deck` | the main pane's share of the tab, from 10 to 90 |
 | `--mains N` | `main-stack`, `deck` | how many panes are main, from 1 to 4 |
 | `--columns N` | `grid` | the columns, from 1 to 8, or 0 for about as many as rows |
@@ -506,7 +506,7 @@ insulr tab arrange [--pane PANE] [NAME] [--main SIDE] [--share PERCENT] [--mains
 
 | Command | What it does |
 |---|---|
-| `insulr window list` | prints a line for each window: its number, its profile's id, the workspace it shows or `Host`, and how many tabs that has. With `--json`, each has `window`, `profile`, `workspace`, `tabs`, `active`, `width` and `height`. With no window open, only `profile`, `workspace` and `tabs` |
+| `insulr window list` | prints a line for each window: its number, its profile's id, the workspace it shows or `Host`, and how many tabs that has. With `--json`, each has `window`, `profile`, `workspace`, `tabs`, `active`, `width`, and `height`. With no window open, only `profile`, `workspace`, and `tabs` |
 | [`insulr window toggle`](#insulr-window-toggle) | brings Insulr forward, or hides it |
 
 `insulr open terminal --window` opens a new window.
@@ -531,9 +531,9 @@ These act on a terminal that insulrd keeps, in a window or not.
 |---|---|
 | [`insulr terminal list`](#insulr-terminal-list) | lists the terminals |
 | [`insulr terminal read`](#insulr-terminal-read) | prints what a terminal shows, or writes from then on |
-| [`insulr terminal send`](#insulr-terminal-send) | types text, keys or a secret into a terminal, or runs a command there |
+| [`insulr terminal send`](#insulr-terminal-send) | types text, keys, or a secret into a terminal, or runs a command there |
 | [`insulr terminal paste`](#insulr-terminal-paste) | pastes files into a terminal pane |
-| [`insulr terminal wait`](#insulr-terminal-wait) | waits for output, an agent, a prompt or the end |
+| [`insulr terminal wait`](#insulr-terminal-wait) | waits for output, an agent, a prompt, or the end |
 | [`insulr terminal log`](#insulr-terminal-log) | logs a terminal's output to a file |
 | [`insulr terminal attach`](#insulr-terminal-attach) | shows a terminal in the one it's run in |
 | `insulr terminal kill` | ends a terminal and what runs in it, without asking. A pane that shows it closes |
@@ -552,14 +552,14 @@ Prints a line for each terminal:
 |---|---|
 | id | the terminal's id |
 | process | its program's process id |
-| state | `attached (N)` with how many windows and `attach` commands show it, `detached`, `ended (STATUS)` or `killed (SIGNAL)` |
+| state | `attached (N)` with how many windows and `attach` commands show it, `detached`, `ended (STATUS)`, or `killed (SIGNAL)` |
 | size | its columns and rows, as `120x40` |
 | title | its title, or else what it runs |
 | directory | the directory its program is in |
 | agent | what an agent there says it's doing |
 | log | the file it's logged to |
 
-`--json` prints one array, whose objects have `id`, `pid`, `argv`, `cwd`, `size`, `title`, `attached`, `created`, `ended` and `meta`, and `workspace`, `state`, `log` and `hidden_input` when they apply. `--cursor` prints an object of `cursor` and `terminals`, as [`insulr pane list`](#insulr-pane-list) does.
+`--json` prints one array, whose objects have `id`, `pid`, `argv`, `cwd`, `size`, `title`, `attached`, `created`, `ended`, and `meta`, and `workspace`, `state`, `log`, and `hidden_input` when they apply. `--cursor` prints an object of `cursor` and `terminals`, as [`insulr pane list`](#insulr-pane-list) does.
 
 ### `insulr terminal read`
 
@@ -576,7 +576,7 @@ insulr terminal read [--pane PANE] --follow [--json]
 | `--last-command` | prints what the last command printed, or the one running. It needs [shell integration](/panes/terminals) |
 | `--with-command` | with `--last-command`, prints the command line first |
 | `--follow` | prints each line as the program writes it, until the program ends, and exits as it did |
-| `--json` | prints an object with `terminal`, `text` and `revision`, which counts the terminal's output, and `command` with `--last-command`. With `--follow`, one object a line with `terminal`, `line` and `text`, and a last one with `terminal`, `status` and, when a signal stopped it, `signal` |
+| `--json` | prints an object with `terminal`, `text`, and `revision`, which counts the terminal's output, and `command` with `--last-command`. With `--follow`, one object a line with `terminal`, `line`, and `text`, and a last one with `terminal`, `status`, and, when a signal stopped it, `signal` |
 
 It exits with 3 when the terminal isn't there or its program has ended, though a pane may still show what that printed.
 
@@ -601,7 +601,7 @@ insulr terminal send [--pane PANE] --secret VAR
 |---|---|
 | `TEXT...` | types the text, up to 256 KiB. `\n` and `\r` are Enter. A lone `-` reads it from standard input, and text that starts with a dash goes after `--` |
 | `--paste` | pastes the text in place of typing it. `\n` stays as it is |
-| `--wait` | runs the text as one command line at the shell's prompt, prints its output and exits as it did. It waits for the prompt first. It prints no more than the last 10,000 lines or so, and doesn't say that it left some out |
+| `--wait` | runs the text as one command line at the shell's prompt, prints its output, and exits as it did. It waits for the prompt first. It prints no more than the last 10,000 lines or so, and doesn't say that it left some out |
 | `--when-idle` | waits until the agent there isn't working and nothing is typed at its prompt, then pastes the text and presses Enter |
 | `--when-idle --wait` | also waits for the agent to end its turn, and prints its state as JSON |
 | `--timeout DURATION` | how long to wait. By default 10 minutes with `--when-idle`, and no limit with `--wait` |
@@ -609,7 +609,7 @@ insulr terminal send [--pane PANE] --secret VAR
 | `--key KEY` | presses a key. Give it again for more, in order |
 | `--secret VAR` | pastes the value of a variable of the terminal's workspace, without printing it or pressing Enter |
 
-`--wait` needs [shell integration](/panes/terminals), which marks where a command starts and ends. For `--when-idle`, a line you've started to type at the agent's prompt counts until you press Enter, <kbd>Ctrl+C</kbd> or <kbd>Ctrl+U</kbd>.
+`--wait` needs [shell integration](/panes/terminals), which marks where a command starts and ends. For `--when-idle`, a line you've started to type at the agent's prompt counts until you press Enter, <kbd>Ctrl+C</kbd>, or <kbd>Ctrl+U</kbd>.
 
 | Exit code | When |
 |---|---|
@@ -629,7 +629,7 @@ A `KEY` is one of these, in capitals or not:
 |---|---|
 | a named key | `Enter` or `Return`, `Escape` or `Esc`, `Tab`, `BackTab`, `Backspace` or `BS`, `Space`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp` or `PgUp`, `PageDown` or `PgDn`, `Insert`, `Delete` or `Del`, `F1` to `F12` |
 | a character | itself, such as `q` or `/`, or its name in `gui.toml`, such as `semicolon`. A capital letter is <kbd>Shift</kbd> and the letter |
-| with modifiers | `ctrl+left`, `<Control>Left` or `C-Left`, with `alt`, `shift` and `super` too, or `M-` and `S-` |
+| with modifiers | `ctrl+left`, `<Control>Left`, or `C-Left`, with `alt`, `shift`, and `super` too, or `M-` and `S-` |
 
 ```sh
 insulr terminal send --pane "$id" 'npm test\n'
@@ -656,7 +656,7 @@ insulr terminal wait --pane PANE FORM [--timeout DURATION]
 |---|---|---|
 | `--match REGEX` | the screen or the 200 lines above it match. `^` and `$` are the ends of a line. Text already there counts | the line |
 | `--settled [DURATION]` | the terminal has shown nothing new for that long, 2 seconds by default | its screen |
-| `--state STATE` | its agent is `working`, `blocked`, `done`, `idle` or `error`, or `none` for no agent | what the agent said, as JSON |
+| `--state STATE` | its agent is `working`, `blocked`, `done`, `idle`, or `error`, or `none` for no agent | what the agent said, as JSON |
 | `--exit` | its program ends, or has ended | its `terminal.exited` event, as JSON |
 | `--prompt` | its shell is at its prompt. It needs [shell integration](/panes/terminals) | nothing |
 
@@ -692,7 +692,7 @@ Shows a terminal in the one you run this in, over ssh too, until its program end
 
 | Argument or option | What it does |
 |---|---|
-| `ID` | the terminal's id: 1 to 64 letters, digits, `-` and `_` |
+| `ID` | the terminal's id: 1 to 64 letters, digits, `-`, and `_` |
 | `COMMAND...` | what to run when there's no terminal with that id yet, in the directory you're in and the workspace `INSULR_WORKSPACE` names. It's required then, except with `--host`, which runs your shell there |
 | `--scrollback LINES` | for one started here: how many lines to keep of what scrolls out of view |
 | `--leave-running` | for one started here: closing it leaves `nohup` jobs and the like running |
@@ -702,7 +702,7 @@ Shows a terminal in the one you run this in, over ssh too, until its program end
 
 It exits as the terminal's program did, with 0 after `~.`, and with 255 when the link to the host is lost or can't be made. A workspace's terminal can attach only to those of the same workspace.
 
-When a host's link drops, the terminal runs on there. `attach` links again once, and then waits for <kbd>Enter</kbd> to try again or <kbd>Escape</kbd> to go. A terminal started with `--host` is a login on that machine: it has that machine's environment, and from here only `TERM`, `COLORTERM`, `LANG`, the `LC_` and `INSULR_` variables and the login's ssh agent.
+When a host's link drops, the terminal runs on there. `attach` links again once, and then waits for <kbd>Enter</kbd> to try again or <kbd>Escape</kbd> to go. A terminal started with `--host` is a login on that machine: it has that machine's environment, and from here only `TERM`, `COLORTERM`, `LANG`, the `LC_` and `INSULR_` variables, and the login's ssh agent.
 
 ## `insulr app`
 
@@ -719,7 +719,7 @@ A program in an application pane keeps running when Insulr closes, while [Keep p
 insulr app list [--json]
 ```
 
-Prints a line for each, the oldest first: its id, the process id of what keeps it, and its command line. With `--json`, each has `id`, `pid`, `argv`, `socket`, `wayland` (its Wayland display), `meta` and `protocol`, which has to be the same as Insulr's for a window to show the program again.
+Prints a line for each, the oldest first: its id, the process id of what keeps it, and its command line. With `--json`, each has `id`, `pid`, `argv`, `socket`, `wayland` (its Wayland display), `meta`, and `protocol`, which has to be the same as Insulr's for a window to show the program again.
 
 ## `insulr browser`
 
@@ -729,13 +729,13 @@ These read and use a built-in browser pane that [lets agents in](/automation/age
 
 | Command | What it does |
 |---|---|
-| `insulr browser read` | prints the page's address, title, selected text and text, up to 200,000 bytes of it, without what's in the fields |
-| `insulr browser snapshot` | prints the links, buttons, fields, headings and landmarks on the page, a line each, such as `- button "Save" [ref=e3]`. A password field's value is left out. The refs last until the next snapshot |
+| `insulr browser read` | prints the page's address, title, selected text, and text, up to 200,000 bytes of it, without what's in the fields |
+| `insulr browser snapshot` | prints the links, buttons, fields, headings, and landmarks on the page, a line each, such as `- button "Save" [ref=e3]`. A password field's value is left out. The refs last until the next snapshot |
 | `insulr browser click REF` | clicks what `REF` names |
 | `insulr browser fill REF [TEXT...]` | puts `TEXT` in the field, in place of what's there, or picks the option with that label. Without `TEXT` it empties the field. It doesn't press Enter or send a form |
 | `insulr browser eval SCRIPT...` | runs JavaScript in the page and prints the result as JSON. It awaits a promise. Statements give what they `return` |
 | `insulr browser screenshot [--full] [FILE]` | saves a PNG of what shows, or with `--full` of the whole page, and prints its path. Without `FILE` it goes in `$XDG_RUNTIME_DIR/insulr/screenshots/` |
-| `insulr browser console [--clear]` | prints what pages logged, their errors and what failed to load, up to 500 lines, since agents were let in. `--clear` forgets them once printed |
+| `insulr browser console [--clear]` | prints what pages logged, their errors, and what failed to load, up to 500 lines, since agents were let in. `--clear` forgets them once printed |
 
 `--pane PANE` picks the pane. Without it, it's the one in the terminal's tab that lets agents in, or else the only one in the workspace. Text or a script that starts with a dash goes after `--`.
 
@@ -747,15 +747,15 @@ These read and use a built-in browser pane that [lets agents in](/automation/age
 | [`insulr workspace create`](#insulr-workspace-create) | defines a new workspace |
 | `insulr workspace show NAME` | shows the workspace in the window used last. `host` in place of a name shows the Host view. `--profile PROFILE` says of which profile |
 | `insulr workspace rename NAME NEW_NAME` | renames it, with its secrets and browser data |
-| `insulr workspace move NAME PROFILE` | moves it to another profile, with its secrets, browser data and startup layout. Its key changes |
+| `insulr workspace move NAME PROFILE` | moves it to another profile, with its secrets, browser data, and startup layout. Its key changes |
 | `insulr workspace directory NAME [DIR]` | sets the directory its panes start in, or prints it. `--clear` has them start in the home directory |
 | `insulr workspace connection NAME [COMMAND]` | sets the command its terminals run in place of a shell on this computer, such as `"ssh devbox"`, or prints it. `--keep there` keeps them running on the machine it reaches, as for [`insulr connection save`](#insulr-connection-save), and `--keep here` stops that. Without `COMMAND`, it changes only that. `--clear` goes back to a shell here |
 | `insulr workspace archive NAME` | takes it out of the sidebar, its terminals still running |
 | `insulr workspace unarchive NAME` | puts it back in the sidebar |
-| `insulr workspace delete NAME` | deletes the workspace's definition, and not its directory. `--everything` also deletes its browser data, stored secrets and startup layout |
+| `insulr workspace delete NAME` | deletes the workspace's definition, and not its directory. `--everything` also deletes its browser data, stored secrets, and startup layout |
 | [`insulr workspace shell`](#insulr-workspace-shell) | opens your shell with the workspace's directory and variables |
 
-`rename`, `move` and `delete` fail while the workspace has anything open, and say what. `--yes` closes that, and ends what runs there. [Workspaces](/guide/workspaces) describes what each does in the window.
+`rename`, `move`, and `delete` fail while the workspace has anything open, and say what. `--yes` closes that, and ends what runs there. [Workspaces](/guide/workspaces) describes what each does in the window.
 
 ### `insulr workspace list`
 
@@ -763,7 +763,7 @@ These read and use a built-in browser pane that [lets agents in](/automation/age
 insulr workspace list [--json] [--archived]
 ```
 
-Prints a line for each workspace: its key, its profile's id, its directory (empty for the home directory), and `archived` when it is. In a terminal, it prints the names of its variables and its connection too. With `--json`, each has `name`, `key`, `profile`, `directory`, `environment`, `connection`, `keep` and `archived`. `--archived` lists only archived ones.
+Prints a line for each workspace: its key, its profile's id, its directory (empty for the home directory), and `archived` when it is. In a terminal, it prints the names of its variables and its connection too. With `--json`, each has `name`, `key`, `profile`, `directory`, `environment`, `connection`, `keep`, and `archived`. `--archived` lists only archived ones.
 
 ### `insulr workspace create`
 
@@ -773,7 +773,7 @@ insulr workspace create NAME [--directory DIR] [--profile PROFILE] [--connection
 
 | Argument or option | What it is |
 |---|---|
-| `NAME` | up to 64 characters, without `/` and not starting with `-`, `@` or `.` |
+| `NAME` | up to 64 characters, without `/` and not starting with `-`, `@`, or `.` |
 | `--directory DIR` | the directory its panes start in |
 | `--profile PROFILE` | the profile it belongs to, the default one when left out |
 | `--connection COMMAND` | what its terminals run in place of a shell on this computer |
@@ -808,7 +808,7 @@ insulr workspace shell app1 -- npm test -- --watch
 
 | Command | What it does |
 |---|---|
-| `insulr profile list` | prints a line for each profile: its id, its name and its workspaces, or `-`. With `--json`, each has `id`, `name` and `workspaces` |
+| `insulr profile list` | prints a line for each profile: its id, its name, and its workspaces, or `-`. With `--json`, each has `id`, `name`, and `workspaces` |
 | `insulr profile create NAME` | creates a profile and prints its id, such as `acme-corp` for `"Acme Corp."`. `NAME` is up to 40 characters |
 | `insulr profile show PROFILE` | shows it in the window used last |
 | `insulr profile rename PROFILE NEW_NAME` | renames it. Its id stays |
@@ -820,7 +820,7 @@ The default profile can't be deleted. [Profiles](/guide/profiles) says what a pr
 
 | Command | What it does |
 |---|---|
-| `insulr env list` | prints a line for each variable: its name, `value`, `secret` or `command`, then its text, `stored` or `no value yet`, or its command, and last `on` when new terminals get it or `off`. With `--json`, each has `name`, `default`, `source`, and `value`, `stored` or `command` |
+| `insulr env list` | prints a line for each variable: its name, `value`, `secret`, or `command`, then its text, `stored` or `no value yet`, or its command, and last `on` when new terminals get it or `off`. With `--json`, each has `name`, `default`, `source`, and `value`, `stored`, or `command` |
 | [`insulr env create`](#insulr-env-create) | defines a variable, in place of any with that name |
 | `insulr env set VAR` | sets its value from standard input, without the line breaks at the end |
 | `insulr env delete VAR` | deletes it, and its stored value |
@@ -854,7 +854,7 @@ printf %s "$KEY" | insulr env set API_KEY --workspace app1
 | [`insulr connection list`](#insulr-connection-list) | lists the connections a connection pane offers |
 | [`insulr connection save`](#insulr-connection-save) | saves a connection, or changes a saved one |
 | `insulr connection delete NAME` | deletes a saved connection |
-| `insulr connection enable SOURCE`, `insulr connection disable SOURCE` | turns a source on or off. `SOURCE` is its title, or a built-in one's id: `ssh`, `docker`, `podman`, `sbx`, `kubernetes` or `shells` |
+| `insulr connection enable SOURCE`, `insulr connection disable SOURCE` | turns a source on or off. `SOURCE` is its title, or a built-in one's id: `ssh`, `docker`, `podman`, `sbx`, `kubernetes`, or `shells` |
 
 `--profile PROFILE` picks the profile, the default one when left out. They change its [`connections.toml`](/reference/connection-sources).
 
@@ -864,7 +864,7 @@ printf %s "$KEY" | insulr env set API_KEY --workspace app1
 insulr connection list [--workspace WORKSPACE] [--profile PROFILE] [-w DIR] [--json]
 ```
 
-Prints a line for each connection: its source's title, or `Saved`, its name and its command as you'd type it. A source that fails says why on standard error. With `--json`, each has `source`, `name` and `command`, which is all that runs, with what Insulr adds to find a shell and [report its usage](/guide/resources).
+Prints a line for each connection: its source's title, or `Saved`, its name, and its command as you'd type it. A source that fails says why on standard error. With `--json`, each has `source`, `name`, and `command`, which is all that runs, with what Insulr adds to find a shell and [report its usage](/guide/resources).
 
 | Option | What it does |
 |---|---|
@@ -885,7 +885,7 @@ With `--command`, it saves a new connection, or replaces the one of that name. W
 | `--detail TEXT` | what shows under its name, its command when left out |
 | `--keep here`, `--keep there` | keeps its shell on this machine, the default, or on the machine it reaches, where the shell runs on when the connection drops. `there` is for a machine a source lists that has Insulr, and is [experimental](/reference/compatibility#experimental) |
 | `--color COLOR`, `--clear-color` | colors its panes' headers, or stops |
-| `--file-links WHAT`, `--clear-file-links` | what <kbd>Ctrl</kbd>+click on a path in its panes does: `ask`, `fetch` a copy, open the path `here` or `copy` it. `--clear-file-links` goes back to what its source or Preferences say |
+| `--file-links WHAT`, `--clear-file-links` | what <kbd>Ctrl</kbd>+click on a path in its panes does: `ask`, `fetch` a copy, open the path `here`, or `copy` it. `--clear-file-links` goes back to what its source or Preferences say |
 | `--profile PROFILE` | the profile to save it in |
 
 ```sh
@@ -912,17 +912,17 @@ A [layout](/guide/layouts) called `NAME` is the file `~/.config/insulr/layouts/N
 
 | Command | What it does |
 |---|---|
-| `insulr queue list` | prints a line for each pane in the [queue](/guide/notifications) of every profile: its number, its terminal's id, `blocked`, `error`, `done` or `new`, its workspace, its tab and its title |
+| `insulr queue list` | prints a line for each pane in the [queue](/guide/notifications) of every profile: its number, its terminal's id, `blocked`, `error`, `done`, or `new`, its workspace, its tab, and its title |
 | `insulr queue later` | puts the pane last among those like it |
 | `insulr queue aside` | marks the pane seen, which takes it out of the queue |
 
-`later` and `aside` take `--pane PANE`. With `--json`, `list` prints one array, with the panes of agents that aren't in the queue too. Each has `pane`, `terminal`, `state`, `since`, `queued`, `workspace`, `profile`, `tab`, `title` and `agent`, and `hidden_input` when it asks for a password.
+`later` and `aside` take `--pane PANE`. With `--json`, `list` prints one array, with the panes of agents that aren't in the queue too. Each has `pane`, `terminal`, `state`, `since`, `queued`, `workspace`, `profile`, `tab`, `title`, and `agent`, and `hidden_input` when it asks for a password.
 
 ## `insulr notification`
 
 | Command | What it does |
 |---|---|
-| `insulr notification list` | prints a line for each notification in the history, the newest first: its id, its time, `read` or `unread`, its workspace and its text. `--json` prints all that's kept of each |
+| `insulr notification list` | prints a line for each notification in the history, the newest first: its id, its time, `read` or `unread`, its workspace, and its text. `--json` prints all that's kept of each |
 | `insulr notification mark-read [ID]` | marks one read, or without `ID` every one |
 | `insulr notification delete ID` | deletes one |
 
@@ -941,18 +941,18 @@ A [layout](/guide/layouts) called `NAME` is the file `~/.config/insulr/layouts/N
 insulr event list [--follow] [--json] [--kind KIND]... [--workspace WORKSPACE] [--where FIELD=VALUE]... [--after BOOT:SEQ]
 ```
 
-Prints the last 4,096 events, one a line, with the time, the kind and the rest as `name=value`.
+Prints the last 4,096 events, one a line, with the time, the kind, and the rest as `name=value`.
 
 | Option | What it does |
 |---|---|
 | `-f`, `--follow` | prints each event as it happens, until interrupted, or until insulrd has been gone for 30 seconds |
 | `--json` | prints each event as a line of JSON |
 | `--kind KIND` | prints only events of this kind. Give it again for more |
-| `--workspace WORKSPACE` | prints only events of this workspace, its terminals, panes and tabs |
+| `--workspace WORKSPACE` | prints only events of this workspace, its terminals, panes, and tabs |
 | `--where FIELD=VALUE`, `--where FIELD!=VALUE` | prints only events whose `FIELD` has this value, or has another. Give it again to have each match |
 | `--after BOOT:SEQ` | starts after this event |
 
-Heartbeats and `missed` events come whatever `--kind`, `--workspace` and `--where` say. Heartbeats show only with `--json`.
+Heartbeats and `missed` events come whatever `--kind`, `--workspace`, and `--where` say. Heartbeats show only with `--json`.
 
 ### `insulr event wait`
 
@@ -1001,7 +1001,7 @@ Prints a line for each action: its name, with `N` after it when it takes a numbe
 | `keys`, `default_keys` | its keys and its default ones, as [`gui.toml`](/reference/configuration) has them |
 | `labels` | its keys as menus show them |
 | `changed` | whether its keys, or the panes they're left to, were changed |
-| `left_to` | the kinds of pane its keys are left to: `terminal`, `browser` or `app` |
+| `left_to` | the kinds of pane its keys are left to: `terminal`, `browser`, or `app` |
 
 ### `insulr action run`
 
@@ -1019,7 +1019,7 @@ It can't do the actions whose keys are held or let go:
 |---|---|
 | `split-right`, `split-down`, `split-left`, `split-up`, `split-auto` | `insulr open KIND --split SIDE` |
 | `stack-pane`, `stack-pane-under` | `insulr open KIND --stack`, `insulr pane move stack PANE` |
-| `new-terminal-tab`, `new-child-tab`, `new-sibling-tab` | `insulr open KIND` with `--tab`, `--child-tab` or `--sibling-tab` |
+| `new-terminal-tab`, `new-child-tab`, `new-sibling-tab` | `insulr open KIND` with `--tab`, `--child-tab`, or `--sibling-tab` |
 | `new-peek` | `insulr open KIND --peek` |
 | `change-pane-kind` | `insulr pane change-to KIND` |
 | `resize-pane` | `insulr pane resize SIDE` |
@@ -1069,9 +1069,9 @@ echo '{"answer": "Test"}' | insulr agent state done --message-field answer
 
 | Argument or option | What it is |
 |---|---|
-| `STATE` | `working`, `blocked`, `done`, `idle` or `error`, or `clear` to stop saying |
-| `--waiting-for KIND` | with `blocked`: `permission`, `question` or `auth` |
-| `--app NAME` | the agent's name, 1 to 32 letters, digits and `-_.+`. Insulr keeps it until `clear` |
+| `STATE` | `working`, `blocked`, `done`, `idle`, or `error`, or `clear` to stop saying |
+| `--waiting-for KIND` | with `blocked`: `permission`, `question`, or `auth` |
+| `--app NAME` | the agent's name, 1 to 32 letters, digits, and `-_.+`. Insulr keeps it until `clear` |
 | `--title TEXT` | what it's working on, cut to 192 bytes |
 | `--message TEXT` | what it said, cut to 2,048 bytes |
 | `--message-field FIELD` | takes the message from this field of the JSON on standard input, and from `--message` when there's none |
@@ -1085,9 +1085,9 @@ echo '{"answer": "Test"}' | insulr agent state done --message-field answer
 | `insulr preferences get KEY` | prints one. An empty list or table isn't found |
 | `insulr preferences set KEY VALUE` | changes one, at once in every window |
 | `insulr preferences reset KEY` | gives one its default |
-| `insulr preferences keys [SET]` | prints which [set of keys](/reference/shortcuts#sets-of-keys) the shortcuts have, `full`, `compact`, `prefix` or `custom`, or gives them one |
+| `insulr preferences keys [SET]` | prints which [set of keys](/reference/shortcuts#sets-of-keys) the shortcuts have, `full`, `compact`, `prefix`, or `custom`, or gives them one |
 
-`KEY` is a name from [Configuration](/reference/configuration), with dots into a table, as `layout.sidebar`. `VALUE` is TOML, such as `true`, `14` or `["a", "b"]`, and text needs no quotes.
+`KEY` is a name from [Configuration](/reference/configuration), with dots into a table, as `layout.sidebar`. `VALUE` is TOML, such as `true`, `14`, or `["a", "b"]`, and text needs no quotes.
 
 | Option | Which preferences |
 |---|---|
@@ -1113,7 +1113,7 @@ A host is another machine whose terminals and workspaces you use from here, over
 |---|---|
 | [`insulr host list`](#insulr-host-list) | lists the hosts linked to before |
 | [`insulr host connect`](#insulr-host-connect) | links to a machine |
-| `insulr host open NAME` | opens an Insulr that shows the host's terminals and workspaces, and links first when needed. Its application, browser and viewer panes run on this machine |
+| `insulr host open NAME` | opens an Insulr that shows the host's terminals and workspaces, and links first when needed. Its application, browser, and viewer panes run on this machine |
 | `insulr host disconnect NAME` | ends the link. The terminals there keep running |
 | [`insulr host install`](#insulr-host-install) | puts Insulr on a machine |
 | `insulr host forget NAME` | ends the link and takes the host off the list |
@@ -1124,7 +1124,7 @@ A host is another machine whose terminals and workspaces you use from here, over
 insulr host list [--json]
 ```
 
-Prints a line for each host: its name here, what ssh calls it, the machine's own name, the version of its insulrd, and its link: `up`, `down`, or `ssh only` when the insulrd there doesn't answer. With `--json`, each has `name`, `destination`, `machine`, `version`, `link`, `up`, `agent` (whether your ssh agent reaches it), `since` and `socket`.
+Prints a line for each host: its name here, what ssh calls it, the machine's own name, the version of its insulrd, and its link: `up`, `down`, or `ssh only` when the insulrd there doesn't answer. With `--json`, each has `name`, `destination`, `machine`, `version`, `link`, `up`, `agent` (whether your ssh agent reaches it), `since`, and `socket`.
 
 ### `insulr host connect`
 
@@ -1176,4 +1176,4 @@ Without the service, `start` runs insulrd until a minute after its last terminal
 
 ## `insulr debug`
 
-`insulr debug info` prints what a bug report needs, as Copy Debug Info in the main menu copies it: the versions of Insulr, insulrd, GTK, libadwaita, VTE, WebKitGTK, the system and systemd, the desktop, whether insulrd runs as the service, your shell, and the profile's terminal, browser, editor and a few settings. It names no workspace, file or secret. `--json` prints one object.
+`insulr debug info` prints what a bug report needs, as Copy Debug Info in the main menu copies it: the versions of Insulr, insulrd, GTK, libadwaita, VTE, WebKitGTK, the system, and systemd, the desktop, whether insulrd runs as the service, your shell, and the profile's terminal, browser, editor, and a few settings. It names no workspace, file, or secret. `--json` prints one object.

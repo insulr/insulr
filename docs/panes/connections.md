@@ -64,7 +64,7 @@ Some connections wait for you to press <kbd>Enter</kbd> instead:
 
 - those where ssh would ask for something, such as a password or a touch of a security key. Use a key from an agent, or one without a passphrase
 - those that run a command there rather than a shell, such as `ssh -t devbox htop`
-- those that don't use ssh directly, such as containers, pods and mosh
+- those that don't use ssh directly, such as containers, pods, and mosh
 
 To have all of them wait, turn off Reconnect dropped connections, on a profile's Connections page in Preferences.
 
@@ -72,7 +72,7 @@ To have all of them wait, turn off Reconnect dropped connections, on a profile's
 
 [Experimental](/reference/compatibility#experimental): this may change or go in any release, and the release notes say when.
 
-A machine you reach over ssh can keep your shell running, so that nothing in it is lost when the connection drops, your computer restarts or Insulr closes. The pane shows the same shell again once it's connected.
+A machine you reach over ssh can keep your shell running, so that nothing in it is lost when the connection drops, your computer restarts, or Insulr closes. The pane shows the same shell again once it's connected.
 
 Right-click the connection in the list and pick Keep Its Shell Running on the machine. The list then says Keeps running beside it. For all of a workspace's terminals, turn on Keep terminals running, in [the workspace's settings](/guide/workspaces#terminals-that-connect-elsewhere).
 
@@ -118,15 +118,15 @@ A command of your own passes none unless it has `{env}` in it. When you save it,
 
 ## Changing what's listed
 
-Each group in the list is a source: a command that lists connections, and how to connect to each. Sources…, in the list's menu, turns them on and off, reorders them and changes them. Preview shows what one lists. The Connections page in Preferences has them too.
+Each group in the list is a source: a command that lists connections, and how to connect to each. Sources…, in the list's menu, turns them on and off, reorders them, and changes them. Preview shows what one lists. The Connections page in Preferences has them too.
 
-For Docker, Podman, sandboxes and pods, Shells says which shell to open. It's your login shell there, or else zsh, bash or sh, whichever is there first.
+For Docker, Podman, sandboxes, and pods, Shells says which shell to open. It's your login shell there, or else zsh, bash, or sh, whichever is there first.
 
 You can add a source of your own, such as for the services of a Compose project. [Connection sources](/reference/connection-sources) has every field, and examples.
 
 ## In another terminal
 
-When you use [Ghostty, Kitty, Alacritty or another terminal](/panes/terminals#using-ghostty-kitty-alacritty-or-another-terminal), connections run in it as well, after the same list. Pasting files and clicking paths then work as that terminal does them, on this computer.
+When you use [Ghostty, Kitty, Alacritty, or another terminal](/panes/terminals#using-ghostty-kitty-alacritty-or-another-terminal), connections run in it as well, after the same list. Pasting files and clicking paths then work as that terminal does them, on this computer.
 
 ## From the command line
 
