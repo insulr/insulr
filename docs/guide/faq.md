@@ -17,7 +17,7 @@ You can use both. To a window manager, Insulr is a window like any other.
 
 ## Does it isolate my projects from each other?
 
-No. A workspace's programs run on this computer as you, and see the same files, network, and ports as the rest of your desktop. Workspaces keep variables, browser logins, and tabs apart. To run something in a container, a virtual machine, or on another computer, use a [connection](/panes/connections).
+No. A workspace's programs run on this computer as you, and see the same files, network, and ports as the rest of your desktop. Workspaces keep variables, browser logins, and tabs apart. To run something in a container, in a virtual machine, or on another computer, use a [connection](/panes/connections).
 
 ## Why is it only for Linux?
 
