@@ -1,0 +1,43 @@
+# Maintainer: ScriptSmith <adam@adamsm.com>
+#
+# Installs the build of Insulr that a release comes with. Report problems at
+# https://github.com/insulr/insulr/issues
+pkgname=insulr-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Terminals, browsers, and apps, side by side'
+arch=('x86_64' 'aarch64')
+url='https://github.com/insulr/insulr'
+license=('MIT OR Apache-2.0')
+# GTK and WebKitGTK load GStreamer's plugins once something plays, and
+# insulrd runs under systemd's user manager.
+depends=('cairo' 'gdk-pixbuf2' 'glib2' 'glibc' 'graphene' 'gst-libav'
+  'gst-plugins-base' 'gst-plugins-good' 'gtk4' 'hicolor-icon-theme'
+  'libadwaita' 'libgcc' 'libsoup3' 'libxkbcommon' 'pango' 'systemd' 'vte4'
+  'wayland' 'webkitgtk-6.0')
+optdepends=('org.freedesktop.secrets: keep secret values in the desktop keyring'
+  'openssh: connect to other machines'
+  'waypipe: run programs of other machines in application panes'
+  'firefox: run in application panes and as the browser'
+  'chromium: run in application panes and as the browser'
+  'ghostty: the terminal for terminal panes'
+  'kitty: the terminal for terminal panes'
+  'alacritty: the terminal for terminal panes'
+  'neovim: the editor for editor panes')
+provides=('insulr')
+conflicts=('insulr')
+install=insulr.install
+# Stripped programs can't name the functions in the reports they write when
+# they crash.
+options=('!strip' '!debug')
+source_x86_64=("$url/releases/download/v$pkgver/insulr-$pkgver-linux-x86_64.tar.xz")
+source_aarch64=("$url/releases/download/v$pkgver/insulr-$pkgver-linux-aarch64.tar.xz")
+# updpkgsums writes the checksums in place of these once the release is
+# published. See The Arch packages in docs/development/index.md.
+sha256sums_x86_64=('not filled in yet')
+sha256sums_aarch64=('not filled in yet')
+
+package() {
+  cp -a "insulr-$pkgver-linux-$CARCH/usr" "$pkgdir"
+  mv "$pkgdir/usr/share/licenses/insulr" "$pkgdir/usr/share/licenses/$pkgname"
+}

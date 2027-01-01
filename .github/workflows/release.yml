@@ -4,6 +4,8 @@
 #   machines, for each processor. A release build fetches them through
 #   https://insulr.dev/download/VERSION/FILE, which docs/public/_redirects
 #   sends on to these assets
+# - insulr-VERSION-linux-MACHINE.tar.xz, all of Insulr as it's installed in
+#   /usr, for each processor, which the AUR's insulr-bin package installs
 # - insulr-VERSION-vendored.tar.xz, the source with its crates in it, for
 #   building without the network
 # - THIRD-PARTY-NOTICES, as the licenses of what's in the programs ask
@@ -78,6 +80,40 @@ jobs:
           name: hosts
           path: dist
 
+  # In a container of Debian 13, since what this builds needs libraries as
+  # new as those it's built with, and Insulr supports none older.
+  app:
+    name: Insulr for ${{ matrix.machine }}
+    needs: check
+    runs-on: ${{ matrix.runner }}
+    container: debian:13
+    strategy:
+      matrix:
+        include:
+          - machine: x86_64
+            runner: ubuntu-latest
+          - machine: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Install the build dependencies
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            git ca-certificates curl gcc libc6-dev make pkg-config gettext xz-utils \
+            libgtk-4-dev libadwaita-1-dev libvte-2.91-gtk4-dev libwebkitgtk-6.0-dev
+
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - run: scripts/app-tarball.sh dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-${{ matrix.machine }}
+          path: dist
+
   source:
     name: Source with its crates
     needs: check
@@ -98,7 +134,7 @@ jobs:
   # repository.
   publish:
     name: Sign and publish
-    needs: [hosts, source]
+    needs: [hosts, app, source]
     runs-on: ubuntu-latest
     environment: release
     permissions:

@@ -7,8 +7,9 @@ use std::path::PathBuf;
 use gtk::glib;
 
 /// Where the file is in a data directory such as `/usr/share`: the
-/// Makefile's `LICENSEDIR`, that of Arch's insulr-git, and Debian's.
-const PLACES: [&str; 3] = ["licenses/insulr", "licenses/insulr-git", "doc/insulr"];
+/// Makefile's `LICENSEDIR`, those of Arch's insulr-bin and insulr-git, and
+/// Debian's.
+const PLACES: [&str; 4] = ["licenses/insulr", "licenses/insulr-bin", "licenses/insulr-git", "doc/insulr"];
 
 /// What the about window says of them, as markup, with a link to the file
 /// where it's installed, or else in the repository at `repo`.

@@ -196,12 +196,13 @@ git push origin v0.1.0
 | File | What it is |
 |---|---|
 | `insulr-linux-MACHINE`, `insulrd-linux-MACHINE` | the static programs `insulr host install` sends to other machines |
+| `insulr-VERSION-linux-MACHINE.tar.xz` | all of Insulr as it goes in `/usr`, which [Arch's `insulr-bin`](#the-arch-packages) installs. `scripts/app-tarball.sh DIR` makes it. The workflow runs that on Debian 13, as a build needs libraries as new as those it was made with |
 | `insulr-VERSION-vendored.tar.xz` | the source with its crates, for building without the network. `scripts/source-package.sh --tarball DIR` makes it |
 | `SHA256SUMS`, `SHA256SUMS.minisig` | the checksums of the rest, and their signature |
 
 A version with a dash, such as `0.2.0-rc.1`, is a pre-release. Try the workflow with one after changing it.
 
-The packages and the crates come after, from the release's tag: [Arch](#the-arch-packages), [Debian, Ubuntu, Fedora and openSUSE](#the-deb-and-rpm-packages), and crates.io, which takes all six crates in the order they need each other. `cargo publish --workspace --dry-run` builds them as it would and uploads nothing:
+The packages and the crates come after the release: [Arch](#the-arch-packages), [Debian, Ubuntu, Fedora and openSUSE](#the-deb-and-rpm-packages), and crates.io, which takes all six crates in the order they need each other. `cargo publish --workspace --dry-run` builds them as it would and uploads nothing:
 
 ```sh
 cargo publish --workspace
@@ -221,9 +222,15 @@ Keep the secret half and its password somewhere safe outside GitHub too. Each re
 
 ## The Arch packages
 
-`packaging/arch/insulr` builds a release from its tarball, and `packaging/arch/insulr-git` the main branch. Each directory holds what its AUR repository does, except `.SRCINFO`, which makepkg writes. They share `insulr.install`, through a link that `cp -L` copies as a file. Neither runs the tests, which would take everyone who installs it as long again as the build, so run `make check` in the release's checkout before publishing.
+| Directory | What its package installs |
+|---|---|
+| `packaging/arch/insulr` | a release, built from its source |
+| `packaging/arch/insulr-bin` | a release, as [its workflow](#making-a-release) built it |
+| `packaging/arch/insulr-git` | the main branch, built from its source |
 
-A tarball can't hold its own checksum, so `insulr/PKGBUILD` has words in its place, and makepkg refuses to build until they're replaced. Once a release's tag is pushed, copy the directory into a clone of the AUR repository, set `pkgver` to the release's version there if it isn't, and have `updpkgsums`, which is in `pacman-contrib`, fetch the tarball and write its checksum:
+Only one of them can be installed at a time. Each directory holds what its AUR repository does, except `.SRCINFO`, which makepkg writes. They share `insulr.install`, through links that `cp -L` copies as a file. None runs the tests, which would take everyone who builds one as long again as the build, so run `make check` in the release's checkout before publishing.
+
+A release can't hold its own checksums, so `insulr/PKGBUILD` and `insulr-bin/PKGBUILD` have words in their place, and makepkg refuses to build until they're replaced. Once the workflow has published the release, copy the directory into a clone of the AUR repository, set `pkgver` to the release's version there if it isn't, and have `updpkgsums`, which is in `pacman-contrib`, fetch the tarballs and write their checksums:
 
 ```sh
 cp -L packaging/arch/insulr/* ~/aur/insulr/
@@ -234,12 +241,26 @@ namcap PKGBUILD insulr-*.pkg.tar.zst
 makepkg --printsrcinfo > .SRCINFO
 ```
 
-Then commit `PKGBUILD`, `insulr.install` and `.SRCINFO` there and push. `insulr-git` works its version out as it's built and has no checksum to fill in, so it only needs publishing again when its PKGBUILD changes.
+Then commit `PKGBUILD`, `insulr.install` and `.SRCINFO` there and push, and do the same for `insulr-bin`. `insulr-git` works its version out as it's built and has no checksum to fill in, so it only needs publishing again when its PKGBUILD changes.
 
-To try the `insulr` package without a release, put a tarball of the checkout beside the copied PKGBUILD first. `updpkgsums` and makepkg use that in place of the one they would download:
+To try a package without a release, use a directory of its own. makepkg takes a tarball beside the PKGBUILD in place of the one it would download. So does `updpkgsums`, which in the clone you publish from would write your tarball's checksum as the release's. This tries `insulr`, from the checkout's last commit:
 
 ```sh
-git archive --prefix=insulr-0.1.0/ -o ~/aur/insulr/insulr-0.1.0.tar.gz HEAD
+mkdir -p ~/aur/try/insulr
+cp -L packaging/arch/insulr/* ~/aur/try/insulr/
+git archive --prefix=insulr-0.1.0/ -o ~/aur/try/insulr/insulr-0.1.0.tar.gz HEAD
+cd ~/aur/try/insulr
+makepkg --syncdeps --skipchecksums
+```
+
+And this `insulr-bin`, from the checkout as it is:
+
+```sh
+mkdir -p ~/aur/try/insulr-bin
+cp -L packaging/arch/insulr-bin/* ~/aur/try/insulr-bin/
+scripts/app-tarball.sh ~/aur/try/insulr-bin
+cd ~/aur/try/insulr-bin
+makepkg --syncdeps --skipchecksums
 ```
 
 ## The deb and rpm packages
