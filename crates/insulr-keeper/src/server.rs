@@ -109,8 +109,10 @@ static NEXT_SOCKET: AtomicU32 = AtomicU32::new(0);
 
 impl Server {
     pub fn new(options: Options) -> std::io::Result<Rc<Server>> {
-        let display: Display<State> = Display::new().map_err(std::io::Error::other)?;
-        let mut state = State::new(&display.handle(), options.keymap, options.repeat.unwrap_or((500, 33)));
+        let reactor = reactor::start()?;
+        let mut display: Display<State> = Display::new().map_err(std::io::Error::other)?;
+        let poll_fd = display.backend().poll_fd().try_clone_to_owned()?;
+        let mut state = State::new(&display.handle(), options.keymap, options.repeat.unwrap_or((500, 33)))?;
         state.scene.files = options.files;
         let runtime = match std::env::var_os("XDG_RUNTIME_DIR") {
             Some(runtime) => PathBuf::from(runtime),
@@ -147,7 +149,6 @@ impl Server {
             x11: RefCell::new(None),
         });
 
-        let reactor = reactor::current();
         let weak = Rc::downgrade(&server);
         let accept = reactor.watch(listener, move |listener| {
             let Some(server) = weak.upgrade() else { return false };
@@ -165,7 +166,6 @@ impl Server {
         });
 
         let weak = Rc::downgrade(&server);
-        let poll_fd = server.display.borrow_mut().backend().poll_fd().try_clone_to_owned()?;
         let dispatch = reactor.watch(poll_fd, move |_| {
             let Some(server) = weak.upgrade() else { return false };
             server.dispatch();
@@ -868,6 +868,90 @@ mod tests {
         let file = std::fs::File::open("/dev/null").unwrap();
         let _many: Vec<_> = (0..100).map(|_| file.try_clone().unwrap()).collect();
         assert_eq!(says(&server, "files", limit), "100\n");
+    }
+
+    // In a process of its own too. It's tried with more files left each
+    // time, until it's made, and then once more: the first also makes the
+    // thread's reactor.
+    #[test]
+    fn a_server_isnt_made_without_the_files_it_needs() {
+        use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
+        if std::env::var_os("INSULR_TEST_FILES").is_none() {
+            // What it leaves of the sockets it couldn't make goes with its
+            // runtime directory.
+            let runtime = std::env::temp_dir().join(format!("insulr-files-{}", std::process::id()));
+            std::fs::create_dir(&runtime).unwrap();
+            let mut own = std::process::Command::new(std::env::current_exe().unwrap());
+            own.args(["server::tests::a_server_isnt_made_without_the_files_it_needs", "--exact"]);
+            let ended = own.env("INSULR_TEST_FILES", "1").env("XDG_RUNTIME_DIR", &runtime).status().unwrap();
+            std::fs::remove_dir_all(&runtime).unwrap();
+            assert!(ended.success());
+            return;
+        }
+        let was = getrlimit(Resource::Nofile);
+        let sockets = open("socket:");
+        for _ in 0..2 {
+            let needs = (0..100).find(|left| {
+                let next = std::fs::File::open("/dev/null").unwrap().as_raw_fd() as u64;
+                setrlimit(Resource::Nofile, Rlimit { current: Some(next + left), ..was }).unwrap();
+                let server = Server::new(Options::default()).inspect(|server| server.shutdown());
+                setrlimit(Resource::Nofile, was).unwrap();
+                assert_eq!(open("socket:"), sockets, "it still listens");
+                server.is_ok()
+            });
+            assert!(needs.is_some_and(|needs| needs > 0), "{needs:?}");
+        }
+    }
+
+    // In processes of their own, as libxkbcommon reads the environment.
+    #[test]
+    fn a_server_does_without_the_default_keyboard_layout() {
+        use smithay::input::keyboard::{Keysym, Layout};
+        const CAPS_LOCK: u32 = 66;
+        if let Some(layout) = std::env::var_os("INSULR_TEST_LAYOUT") {
+            let server = Server::new(Options::default());
+            if layout.is_empty() {
+                assert!(server.is_err());
+                return;
+            }
+            server.unwrap().with_state(|s| {
+                let keyboard = s.keyboard.clone();
+                keyboard.with_xkb_state(s, |context| {
+                    let xkb = context.xkb().lock().unwrap();
+                    assert_eq!(xkb.layout_name(Layout(0)), layout);
+                    assert_eq!(xkb.raw_syms_for_key_in_layout(CAPS_LOCK.into(), Layout(0)), [Keysym::Caps_Lock]);
+                });
+            });
+            return;
+        }
+        let gets = |layout: &str, env: &[(&str, &str)]| {
+            let mut own = std::process::Command::new(std::env::current_exe().unwrap());
+            own.args(["server::tests::a_server_does_without_the_default_keyboard_layout", "--exact"]);
+            // Those of whoever runs the tests would change the layout too.
+            for name in ["RULES", "MODEL", "LAYOUT", "VARIANT", "OPTIONS"] {
+                own.env_remove(format!("XKB_DEFAULT_{name}"));
+            }
+            own.env("INSULR_TEST_LAYOUT", layout).envs(env.iter().copied());
+            assert!(own.status().unwrap().success(), "{env:?}");
+        };
+        gets("German", &[("XKB_DEFAULT_LAYOUT", "de")]);
+        // None of what else the environment says is in the one it falls
+        // back to.
+        gets("English (US)", &[("XKB_DEFAULT_LAYOUT", "bogus"), ("XKB_DEFAULT_OPTIONS", "ctrl:nocaps")]);
+        gets("English (US)", &[("XKB_DEFAULT_LAYOUT", "de"), ("XKB_DEFAULT_VARIANT", "bogus")]);
+        gets("English (US)", &[("XKB_DEFAULT_RULES", "bogus"), ("XKB_DEFAULT_MODEL", "bogus")]);
+        let empty = std::env::temp_dir().join(format!("insulr-no-layouts-{}", std::process::id()));
+        std::fs::create_dir(&empty).unwrap();
+        let home = empty.to_str().unwrap();
+        // Without a root there's no directory at all, when libxkbcommon
+        // before 1.13 makes no context.
+        for root in [home, ""] {
+            gets(
+                "",
+                &[("XKB_CONFIG_ROOT", root), ("XKB_CONFIG_EXTRA_PATH", ""), ("XDG_CONFIG_HOME", home), ("HOME", home)],
+            );
+        }
+        std::fs::remove_dir(&empty).unwrap();
     }
 
     /// What a program `server` starts to run the shell's `script` writes.

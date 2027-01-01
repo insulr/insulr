@@ -183,7 +183,7 @@ mod tests {
     /// The globals a client sees, connected as `data` says.
     fn globals(data: ClientState) -> Vec<String> {
         let mut display = Display::<State>::new().unwrap();
-        let mut state = State::new(&display.handle(), None, (500, 25));
+        let mut state = State::new(&display.handle(), None, (500, 25)).unwrap();
         let (ours, theirs) = UnixStream::pair().unwrap();
         display.handle().insert_client(ours, Arc::new(data)).unwrap();
         let client = std::thread::spawn(move || {

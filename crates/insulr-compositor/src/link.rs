@@ -112,9 +112,10 @@ impl Link {
     /// A compositor in this process, whose programs' output is kept under
     /// an id of its own.
     pub fn local(mut options: Options) -> std::io::Result<Rc<Link>> {
-        drive();
         options.output.get_or_insert_with(|| apps::output(&insulr_core::terminals::new_id()));
         let server = Server::new(options)?;
+        // It has made the reactor, which it couldn't with no files left.
+        drive();
         Ok(Rc::new(Link { backend: Backend::Local(server), store: RefCell::default(), file_map: RefCell::new(None) }))
     }
 

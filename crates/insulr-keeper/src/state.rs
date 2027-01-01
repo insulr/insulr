@@ -23,7 +23,9 @@ use smithay::desktop::{
     PopupGrab, PopupKeyboardGrab, PopupKind, PopupManager, PopupPointerGrab, PopupUngrabStrategy, Window, WindowSurfaceType,
     find_popup_root_surface, get_popup_toplevel_coords,
 };
-use smithay::input::keyboard::{FilterResult, KeyboardHandle, KeyboardTarget, Layout, ModifiersState, XkbConfig};
+use smithay::input::keyboard::{
+    FilterResult, KeyboardHandle, KeyboardTarget, Layout, ModifiersState, XkbConfig, xkb,
+};
 use smithay::input::pointer::{
     AxisFrame, ButtonEvent, CursorImageStatus, Focus, GestureHoldBeginEvent, GestureHoldEndEvent,
     GesturePinchBeginEvent, GesturePinchEndEvent, GesturePinchUpdateEvent, GestureSwipeBeginEvent,
@@ -448,8 +450,32 @@ pub struct State {
     start: Instant,
 }
 
+/// Gives `seat` a keyboard with the layout `config` names, or with a US one
+/// when that can't be loaded, as one that isn't installed can't.
+fn add_keyboard(
+    seat: &mut Seat<State>,
+    config: XkbConfig,
+    (delay, rate): (i32, i32),
+) -> std::io::Result<KeyboardHandle<State>> {
+    // libxkbcommon before 1.13 makes no context when it finds none of its
+    // directories, and smithay would use it all the same.
+    if xkb::Context::new(xkb::CONTEXT_NO_FLAGS).get_raw_ptr().is_null() {
+        return Err(std::io::Error::other("libxkbcommon finds no keyboard layouts"));
+    }
+    if let Ok(keyboard) = seat.add_keyboard(config, delay, rate) {
+        return Ok(keyboard);
+    }
+    warn!("can't load the default keyboard layout, which XKB_DEFAULT_LAYOUT and the like set; trying a US one");
+    // With all of it named, as libxkbcommon takes the rest from the
+    // environment.
+    let us = XkbConfig { rules: "evdev", model: "pc105", layout: "us", variant: "", options: Some(String::new()) };
+    seat.add_keyboard(us, delay, rate)
+        .map_err(|e| std::io::Error::other(format!("no keyboard layout can be loaded: {e}")))
+}
+
 impl State {
-    pub fn new(dh: &DisplayHandle, keymap: Option<String>, repeat: (i32, i32)) -> State {
+    /// Fails when no keyboard layout can be loaded.
+    pub fn new(dh: &DisplayHandle, keymap: Option<String>, repeat: (i32, i32)) -> std::io::Result<State> {
         let compositor_state = CompositorState::new_v6::<State>(dh);
         let xdg_shell_state = XdgShellState::new::<State>(dh);
         let shm_state = ShmState::new::<State>(dh, [wl_shm::Format::Abgr8888, wl_shm::Format::Xbgr8888]);
@@ -477,8 +503,7 @@ impl State {
         let dialogs = DialogState::new(dh);
 
         let mut seat = seat_state.new_wl_seat(dh, "seat0");
-        let (delay, rate) = repeat;
-        let keyboard = seat.add_keyboard(XkbConfig::default(), delay, rate).expect("default xkb keymap");
+        let keyboard = add_keyboard(&mut seat, XkbConfig::default(), repeat)?;
         let pointer = seat.add_pointer();
         let touch = seat.add_touch();
 
@@ -574,7 +599,7 @@ impl State {
         if let Some(map) = keymap {
             state.set_keymap(map);
         }
-        state
+        Ok(state)
     }
 
     /// Milliseconds since the compositor started, for event timestamps
@@ -3626,7 +3651,7 @@ mod tests {
     #[test]
     fn a_release_out_of_sight_ends_the_click_grab() {
         let display = Display::<State>::new().unwrap();
-        let mut state = State::new(&display.handle(), None, (500, 25));
+        let mut state = State::new(&display.handle(), None, (500, 25)).unwrap();
         // the right button's release never arrives
         state.pointer_button(0x111, true, 0);
         state.pointer_button(0x110, true, 1);

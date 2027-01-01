@@ -2808,8 +2808,15 @@ impl Pane {
             if !self.view.set_compositor(&compositor) {
                 return;
             }
-        } else if self.view.compositor().is_running() && !self.view.set_compositor(&Compositor::new()) {
-            return;
+        } else {
+            // Not the one it has while that runs something, nor when that
+            // has no socket: it stopped, or couldn't be made, as while
+            // Insulr can open no more files.
+            let compositor = self.view.compositor();
+            let usable = !compositor.is_running() && compositor.socket_name().is_some();
+            if !usable && !self.view.set_compositor(&Compositor::new()) {
+                return;
+            }
         }
         if there.is_none() {
             prepare_profile(&words);

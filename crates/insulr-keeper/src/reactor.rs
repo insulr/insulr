@@ -57,14 +57,20 @@ thread_local! {
 
 /// The thread's reactor, made when first asked for.
 pub fn current() -> Rc<Reactor> {
+    start().expect("epoll")
+}
+
+/// The thread's reactor, made when first asked for, which fails when the
+/// process can open no more files.
+pub fn start() -> io::Result<Rc<Reactor>> {
     CURRENT.with(|current| {
         let mut current = current.borrow_mut();
         if let Some(reactor) = current.as_ref() {
-            return reactor.clone();
+            return Ok(reactor.clone());
         }
-        let reactor = Rc::new(Reactor::new().expect("epoll"));
+        let reactor = Rc::new(Reactor::new()?);
         *current = Some(reactor.clone());
-        reactor
+        Ok(reactor)
     })
 }
 
