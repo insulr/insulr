@@ -457,15 +457,10 @@ pub fn install(host: &Host) -> Result<()> {
     };
     let mut versions = said.lines();
     println!("{} runs there", versions.next().unwrap_or("insulr"));
-    let running = versions.next().and_then(|line| line.strip_prefix("insulrd ")).map(str::trim);
-    if let Some(running) = running.filter(|running| *running != env!("CARGO_PKG_VERSION")) {
-        let next = if newer(running) { "older" } else { "new" };
-        println!(
-            "insulrd {running} still runs there, and keeps its terminals. The {next} one takes over when it next starts."
-        );
-    }
-
     let (managed, _) = there(host, insulr_core::units::MANAGED)?;
+    if let Some(running) = versions.next().and_then(|line| running(line, managed)) {
+        println!("{running}");
+    }
     if managed {
         println!("systemd runs your services there: installing insulrd's");
         let (installed, said) = there(host, "\"$HOME/.local/bin/insulr\" daemon install 2>&1")?;
@@ -522,11 +517,32 @@ fn newer(version: &str) -> bool {
     insulr_core::api::compare_versions(version, env!("CARGO_PKG_VERSION")).is_gt()
 }
 
-/// The version in what `insulr --version` said, when it's newer than this
-/// insulr's.
-fn newer_in(said: &str) -> Option<&str> {
-    let version = said.lines().find_map(|line| line.strip_prefix("insulr "))?.split_whitespace().next()?;
-    newer(version).then_some(version)
+/// What's said of the insulr that was on a host, which said `had` of its
+/// version, once this one is in its place: nothing unless it was newer.
+fn replaced(had: &str) -> Option<String> {
+    let version = had.lines().find_map(|line| line.strip_prefix("insulr "))?.split_whitespace().next()?;
+    let ours = env!("CARGO_PKG_VERSION");
+    newer(version).then(|| format!("insulr {version} was there, which is newer: {ours} has taken its place"))
+}
+
+/// What's said of the insulrd that runs on a host, as `line` of `insulr
+/// --version` has it, when it's another version than the one put there.
+/// Where it's `managed`, installing the service says what becomes of it,
+/// but not that it was newer.
+fn running(line: &str, managed: bool) -> Option<String> {
+    let running = line.strip_prefix("insulrd ")?.trim();
+    let ours = env!("CARGO_PKG_VERSION");
+    let next = match (newer(running), managed) {
+        (true, true) => {
+            return Some(format!("insulrd {running} runs there, which is newer: {ours} is taking its place"));
+        }
+        (true, false) => "older",
+        (false, false) if running != ours => "new",
+        _ => return None,
+    };
+    Some(format!(
+        "insulrd {running} still runs there, and keeps its terminals. The {next} one takes over when it next starts."
+    ))
 }
 
 /// Copies `found`'s programs to `~/.local/bin` on `host` and tries them
@@ -564,8 +580,8 @@ fn send(host: &Host, found: &programs::Found) -> Result<std::result::Result<Stri
     if !moved {
         bail!("couldn't put the programs in place on {name}: {why}");
     }
-    if let Some(had) = newer_in(&had) {
-        println!("insulr {had} was there, which is newer: {} has taken its place", env!("CARGO_PKG_VERSION"));
+    if let Some(replaced) = replaced(&had) {
+        println!("{replaced}");
     }
     Ok(Ok(said))
 }
@@ -582,16 +598,29 @@ mod tests {
     }
 
     #[test]
-    fn a_newer_insulr_there_is_told_from_an_older_one() {
+    fn an_install_says_when_a_newer_version_was_there() {
         let ours = env!("CARGO_PKG_VERSION");
-        assert_eq!(newer_in("insulr 999.0.0\ninsulrd 0.0.1"), Some("999.0.0"));
-        assert_eq!(newer_in("insulr 999.0.0 (development build)"), Some("999.0.0"));
-        assert_eq!(newer_in(&format!("insulr {ours}\ninsulrd 999.0.0")), None);
-        assert_eq!(newer_in(&format!("insulr {ours} (development build)")), None);
-        assert_eq!(newer_in("insulr 0.0.1"), None);
+        let newer = Some(format!("insulr 999.0.0 was there, which is newer: {ours} has taken its place"));
+        assert_eq!(replaced("insulr 999.0.0\ninsulrd 0.0.1"), newer);
+        assert_eq!(replaced("Welcome!\ninsulr 999.0.0 (development build)"), newer);
+        assert_eq!(replaced(&format!("insulr {ours}\ninsulrd 999.0.0")), None);
+        assert_eq!(replaced(&format!("insulr {ours} (development build)")), None);
+        assert_eq!(replaced("insulr 0.0.1"), None);
         // none there, or one for another processor
-        assert_eq!(newer_in(""), None);
-        assert_eq!(newer_in("sh: 1: /home/me/.local/bin/insulr: Exec format error"), None);
+        assert_eq!(replaced(""), None);
+        assert_eq!(replaced("sh: 1: /home/me/.local/bin/insulr: Exec format error"), None);
+
+        let keeps =
+            |next| format!("still runs there, and keeps its terminals. The {next} one takes over when it next starts.");
+        assert_eq!(running("insulrd 999.0.0", false), Some(format!("insulrd 999.0.0 {}", keeps("older"))));
+        assert_eq!(running("insulrd 0.0.1", false), Some(format!("insulrd 0.0.1 {}", keeps("new"))));
+        let replaced = format!("insulrd 999.0.0 runs there, which is newer: {ours} is taking its place");
+        assert_eq!(running("insulrd 999.0.0", true), Some(replaced));
+        assert_eq!(running("insulrd 0.0.1", true), None);
+        for managed in [true, false] {
+            assert_eq!(running(&format!("insulrd {ours}"), managed), None);
+            assert_eq!(running("insulrd, Insulr's daemon, isn't running (nothing answers at /run/x)", managed), None);
+        }
     }
 
     #[test]
