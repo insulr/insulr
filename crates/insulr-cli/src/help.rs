@@ -114,17 +114,22 @@ pub fn top() -> StyledStr {
     text.into()
 }
 
-/// `text` with its headings, the lines that end with a colon and start
-/// with no space, styled as clap styles its own.
+/// `text` with its headings, the lines that end with a colon and start a
+/// paragraph with no space, styled as clap styles its own.
 pub fn styled(text: &str) -> StyledStr {
     styled_text(text).into()
 }
 
 fn styled_text(text: &str) -> String {
+    let mut starts = true;
     text.lines()
-        .map(|line| match line.ends_with(':') && !line.starts_with(' ') && !line.contains(". ") {
-            true => format!("{HEADING}{line}{PLAIN}"),
-            false => line.to_string(),
+        .map(|line| {
+            let heading = starts && line.ends_with(':') && !line.starts_with(' ') && !line.contains(". ");
+            starts = line.is_empty();
+            match heading {
+                true => format!("{HEADING}{line}{PLAIN}"),
+                false => line.to_string(),
+            }
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -768,6 +773,15 @@ mod tests {
         for name in &listed {
             assert!(commands.contains(name), "{name} is listed but isn't a command");
         }
+    }
+
+    /// A paragraph's last line can end with a colon and be no heading,
+    /// which clap would wrap by the codes of its style too.
+    #[test]
+    fn a_heading_starts_a_paragraph() {
+        let text = "Examples:\n  insulr\n\nWith a link up, --host does, and so does\nINSULR_HOST in the environment:\n  insulr";
+        let heading = format!("{HEADING}Examples:{PLAIN}");
+        assert_eq!(styled_text(text), text.replace("Examples:", &heading));
     }
 
     /// The help reads in 80 columns, without em dashes.
