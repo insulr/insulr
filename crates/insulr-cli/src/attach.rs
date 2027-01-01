@@ -34,6 +34,7 @@ use insulr_core::signals::{self, Signal, Signals};
 use insulr_core::terminals::{self, Choice, Open, Size};
 use insulr_core::typed::Typed;
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
+use rustix::io::Errno;
 use rustix::net::{SendFlags, send};
 use rustix::termios::{OptionalActions, Termios, tcgetattr, tcgetwinsize, tcsetattr};
 
@@ -342,8 +343,16 @@ pub fn run(options: Options) -> Result<()> {
                         keys.shown(&bytes);
                     }
                     let mut out = std::io::stdout().lock();
-                    if out.write_all(&bytes).and_then(|()| out.flush()).is_err() {
-                        finish(raw, 0);
+                    match out.write_all(&bytes).and_then(|()| out.flush()) {
+                        Ok(()) => {}
+                        // Whoever read it has gone, with the terminal or
+                        // the pipe.
+                        Err(e) if matches!(Errno::from_io_error(&e), Some(Errno::IO | Errno::PIPE)) => finish(raw, 0),
+                        Err(e) => {
+                            drop(raw);
+                            reconnect::over();
+                            insulr_core::printed::unwritten(&e)
+                        }
                     }
                 }
                 Ok(Some((terminals::EXIT, status))) => {

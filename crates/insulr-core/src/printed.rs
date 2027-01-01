@@ -4,14 +4,35 @@
 //! a heading over each column and the columns lined up, as `docker ps`
 //! prints them, and JSON indented and colored.
 
-use std::io::{self, IsTerminal as _};
+use std::io::{self, IsTerminal as _, Write as _};
 
 use serde::{Deserialize, Serialize};
 use serde_json::ser::{Formatter, PrettyFormatter};
 use unicode_width::UnicodeWidthStr as _;
 
+use crate::signals::{self, Signal};
+
 /// The spaces between two columns that are lined up.
 const GAP: usize = 3;
+
+/// Writes `text` to this process's standard output.
+pub fn out(text: &str) {
+    let mut out = io::stdout().lock();
+    if let Err(e) = out.write_all(text.as_bytes()).and_then(|()| out.flush()) {
+        unwritten(&e);
+    }
+}
+
+/// Ends this process when what it prints can't be written, as on a full
+/// disk: what it was asked for may have been done by then, so it says only
+/// that. One whose reader has gone ends quietly, as `SIGPIPE` has it.
+pub fn unwritten(e: &io::Error) -> ! {
+    if e.kind() == io::ErrorKind::BrokenPipe {
+        signals::end_by(Signal::PIPE.as_raw());
+    }
+    let _ = writeln!(io::stderr(), "insulr: couldn't write its output: {e}");
+    std::process::exit(1)
+}
 
 /// Where `insulr`'s standard output goes.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

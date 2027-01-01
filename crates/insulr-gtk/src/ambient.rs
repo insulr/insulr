@@ -100,7 +100,7 @@ fn exports(socket: &str) -> String {
 pub fn here(app_id: &str, asked: cli::App) -> glib::ExitCode {
     let socket = socket_name(app_id);
     if asked.env {
-        print!("{}", exports(&socket));
+        insulr_core::printed::out(&exports(&socket));
         return glib::ExitCode::SUCCESS;
     }
     let Some((program, args)) = asked.command.as_deref().and_then(|words| words.split_first()) else {

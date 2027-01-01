@@ -7,7 +7,7 @@ use std::os::fd::OwnedFd;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::PathBuf;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
@@ -37,6 +37,12 @@ fn scratch(name: &str) -> PathBuf {
 
 impl Attached {
     fn new(name: &str, output: impl FnOnce(File) -> Stdio) -> Attached {
+        let attached = Attached::started(name, output);
+        assert!(attached.comes_to(false), "{name}: it never passed keys on");
+        attached
+    }
+
+    fn started(name: &str, output: impl FnOnce(File) -> Stdio) -> Attached {
         let dir = scratch(name);
         let listener = UnixListener::bind(dir.join("insulr/daemon.sock")).unwrap();
         let (to, made) = channel();
@@ -47,9 +53,7 @@ impl Attached {
             to.send(connection.try_clone().unwrap()).unwrap();
             let _ = attach(connection);
         });
-        let attached = Attached::run(dir, &[], output, made);
-        assert!(attached.comes_to(false), "{name}: it never passed keys on");
-        attached
+        Attached::run(dir, &[], output, made)
     }
 
     /// Runs it with `more` arguments, and the programs in `dir` before any
@@ -88,14 +92,18 @@ impl Attached {
     }
 
     /// Checks that it ends, and leaves the terminal as it was.
-    fn ends_well(mut self, how: &str) {
+    fn ends_well(mut self, how: &str) -> ExitStatus {
         let until = Instant::now() + Duration::from_secs(10);
-        while self.insulr.try_wait().unwrap().is_none() {
+        let status = loop {
+            if let Some(status) = self.insulr.try_wait().unwrap() {
+                break status;
+            }
             assert!(Instant::now() < until, "{how}: it goes on");
             std::thread::sleep(Duration::from_millis(20));
-        }
+        };
         let modes = tcgetattr(&self.terminal).unwrap().local_modes;
         assert!(modes.contains(LocalModes::ICANON | LocalModes::ECHO | LocalModes::ISIG), "{how}: {modes:?}");
+        status
     }
 }
 
@@ -164,7 +172,13 @@ fn an_output_nobody_reads_leaves_the_terminal_as_it_was() {
         writer.into()
     });
     drop(read);
-    attached.ends_well("as `| head -n 1` does");
+    assert!(attached.ends_well("as `| head -n 1` does").success());
+}
+
+#[test]
+fn an_output_that_cant_be_written_is_an_error() {
+    let full = |_| File::options().write(true).open("/dev/full").unwrap().into();
+    assert_eq!(Attached::started("full", full).ends_well("on a full disk").code(), Some(1));
 }
 
 /// Stands in for ssh: writes down the process of each login, the first of

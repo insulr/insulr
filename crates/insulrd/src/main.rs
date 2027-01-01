@@ -85,11 +85,11 @@ async fn run() -> Result<()> {
             "--sidecar" => sidecar = true,
             "--detached" => detached = true,
             "-h" | "--help" => {
-                print!("{USAGE}");
+                insulr_core::printed::out(USAGE);
                 return Ok(());
             }
             "-V" | "--version" => {
-                println!("insulrd {}", insulr_core::version());
+                insulr_core::printed::out(&format!("insulrd {}\n", insulr_core::version()));
                 return Ok(());
             }
             other => anyhow::bail!("unknown argument {other}; see insulrd --help"),

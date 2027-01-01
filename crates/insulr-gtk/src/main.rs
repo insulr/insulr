@@ -123,7 +123,7 @@ fn main() -> glib::ExitCode {
     if let Ok(cli::Asked::DebugInfo { json }) = cli::Asked::from_args(&args) {
         let lines = debug_info::gather(&settings::WindowSettings::load().profile);
         let stdout = insulr_core::printed::Stdout::here();
-        print!("{}", if json { debug_info::json(&lines, stdout) } else { debug_info::text(&lines) });
+        insulr_core::printed::out(&if json { debug_info::json(&lines, stdout) } else { debug_info::text(&lines) });
         return glib::ExitCode::SUCCESS;
     }
     insulr_core::child::raise_file_limit(insulr_core::child::FILES);

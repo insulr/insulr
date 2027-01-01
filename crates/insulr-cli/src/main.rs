@@ -72,7 +72,7 @@ fn main() -> ExitCode {
             if let Err(e) = said.print()
                 && !said.use_stderr()
             {
-                print::unwritten(&e);
+                insulr_core::printed::unwritten(&e);
             }
             return ExitCode::from(said.exit_code() as u8);
         }
@@ -324,7 +324,7 @@ fn help(words: &[String]) -> Result<()> {
         found = found.find_subcommand_mut(word).with_context(|| format!("{name} has no command {word}"))?;
     }
     if let Err(e) = found.print_help() {
-        print::unwritten(&e);
+        insulr_core::printed::unwritten(&e);
     }
     Ok(())
 }
