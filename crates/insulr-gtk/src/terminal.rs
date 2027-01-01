@@ -894,7 +894,7 @@ pub fn second_view(
         &argv,
         &[],
         glib::SpawnFlags::SEARCH_PATH,
-        || {},
+        insulr_core::child::lower_file_limit,
         -1,
         None::<&gio::Cancellable>,
         glib::clone!(
@@ -3259,7 +3259,7 @@ fn spawn(
         &argv,
         &envv,
         glib::SpawnFlags::SEARCH_PATH,
-        || {},
+        insulr_core::child::lower_file_limit,
         -1,
         None::<&gio::Cancellable>,
         glib::clone!(
@@ -3339,7 +3339,7 @@ fn spawn_far(
         &argv,
         &envv,
         glib::SpawnFlags::SEARCH_PATH,
-        || {},
+        insulr_core::child::lower_file_limit,
         -1,
         None::<&gio::Cancellable>,
         glib::clone!(

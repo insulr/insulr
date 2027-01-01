@@ -117,7 +117,8 @@ async fn run() -> Result<()> {
         Some(Err(e)) => return Err(e),
         None => None,
     };
-    terminals::raise_file_limit();
+    // Every terminal and connection holds some.
+    insulr_core::child::raise_file_limit(u64::MAX);
     let journald = std::env::var_os("JOURNAL_STREAM").is_some();
     let logs = tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_env("INSULR_LOG").unwrap_or_else(|_| EnvFilter::new("info")))

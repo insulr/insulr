@@ -75,7 +75,6 @@ use smithay::wayland::selection::primary_selection::{
 use smithay::wayland::selection::{SelectionHandler, SelectionSource, SelectionTarget};
 use smithay::wayland::shell::kde::decoration::{KdeDecorationHandler, KdeDecorationState};
 use smithay::wayland::shell::xdg::decoration::{XdgDecorationHandler, XdgDecorationState};
-use smithay::wayland::shell::xdg::dialog::{XdgDialogHandler, XdgDialogState};
 use smithay::wayland::shell::xdg::{
     PopupSurface, PositionerState, ToplevelSurface, XdgPopupSurfaceData, XdgShellHandler, XdgShellState, XdgToplevelSurfaceData,
 };
@@ -91,12 +90,13 @@ use smithay::{
     delegate_idle_inhibit, delegate_kde_decoration, delegate_output, delegate_pointer_constraints,
     delegate_pointer_gestures, delegate_presentation, delegate_primary_selection, delegate_relative_pointer,
     delegate_seat, delegate_single_pixel_buffer, delegate_viewporter, delegate_xdg_activation,
-    delegate_xdg_decoration, delegate_xdg_dialog,
+    delegate_xdg_decoration,
 };
 use tracing::{debug, info, warn};
 
 use crate::data_control::{self, DataControlState};
 use crate::data_device::{self, DataDeviceState};
+use crate::dialog::DialogState;
 use crate::foreign::ForeignState;
 use crate::limits;
 use crate::proto::{self, Event, Fd, Sandbox, Target, Timing, ViewId};
@@ -149,6 +149,9 @@ pub struct ClientState {
     pub surfaces: AtomicUsize,
     /// When it first showed a window.
     pub opened: Mutex<Option<Instant>>,
+    /// The log says that a dmabuf of its was refused. It can ask for more
+    /// without end.
+    pub refused: AtomicBool,
 }
 
 impl ClientState {
@@ -342,7 +345,6 @@ pub struct State {
     _viewporter_state: ViewporterState,
     _xdg_decoration_state: XdgDecorationState,
     kde_decoration_state: KdeDecorationState,
-    _xdg_dialog_state: XdgDialogState,
     dmabuf_state: DmabufState,
     dmabuf_global: Option<DmabufGlobal>,
     dmabuf_formats: Vec<(u32, u64)>,
@@ -365,6 +367,7 @@ pub struct State {
     pub data_control: DataControlState,
     pub text_input: TextInputState,
     pub foreign: ForeignState,
+    pub dialogs: DialogState,
 
     pub popups: PopupManager,
     pub seat: Seat<State>,
@@ -455,7 +458,6 @@ impl State {
         let viewporter_state = ViewporterState::new::<State>(dh);
         let xdg_decoration_state = XdgDecorationState::new::<State>(dh);
         let kde_decoration_state = KdeDecorationState::new::<State>(dh, KdeMode::Server);
-        let xdg_dialog_state = XdgDialogState::new::<State>(dh);
         let fractional_scale_state = FractionalScaleManagerState::new::<State>(dh);
         let cursor_shape_state = CursorShapeManagerState::new::<State>(dh);
         let activation_state = XdgActivationState::new::<State>(dh);
@@ -472,6 +474,7 @@ impl State {
         let data_control = DataControlState::new(dh);
         let text_input = TextInputState::new(dh);
         let foreign = ForeignState::new(dh);
+        let dialogs = DialogState::new(dh);
 
         let mut seat = seat_state.new_wl_seat(dh, "seat0");
         let (delay, rate) = repeat;
@@ -503,7 +506,6 @@ impl State {
             _viewporter_state: viewporter_state,
             _xdg_decoration_state: xdg_decoration_state,
             kde_decoration_state,
-            _xdg_dialog_state: xdg_dialog_state,
             dmabuf_state: DmabufState::new(),
             dmabuf_global: None,
             dmabuf_formats: Vec::new(),
@@ -525,6 +527,7 @@ impl State {
             data_control,
             text_input,
             foreign,
+            dialogs,
             popups: PopupManager::default(),
             seat,
             pointer,
@@ -686,6 +689,15 @@ impl State {
 
     pub fn win(&self, id: u64) -> Option<&Win> {
         self.windows.iter().find(|w| w.id == id)
+    }
+
+    /// A client said whether a window of its is modal.
+    pub fn set_modal(&mut self, toplevel: &ToplevelSurface, modal: bool) {
+        let Some(id) = self.win_for_toplevel(toplevel) else { return };
+        if let Some(win) = self.win_mut(id).filter(|win| win.modal != modal) {
+            win.modal = modal;
+            self.redraw();
+        }
     }
 
     fn win_mut(&mut self, id: u64) -> Option<&mut Win> {
@@ -3396,17 +3408,6 @@ impl KdeDecorationHandler for State {
     }
 }
 
-impl XdgDialogHandler for State {
-    fn modal_changed(&mut self, toplevel: ToplevelSurface, is_modal: bool) {
-        if let Some(id) = self.win_for_toplevel(&toplevel) {
-            if let Some(win) = self.win_mut(id) {
-                win.modal = is_modal;
-            }
-            self.redraw();
-        }
-    }
-}
-
 impl DmabufHandler for State {
     fn dmabuf_state(&mut self) -> &mut DmabufState {
         &mut self.dmabuf_state
@@ -3416,18 +3417,25 @@ impl DmabufHandler for State {
         use smithay::backend::allocator::Buffer;
         let format = dmabuf.format();
         let size = dmabuf.size();
-        if limits::too_large(size.w, size.h, 0) || dmabuf.handles().any(|fd| limits::scarce(&fd)) {
-            debug!("refusing a dmabuf of {}x{}", size.w, size.h);
-            notifier.failed();
-            return;
-        }
-        let ok = self.dmabuf_formats.iter().any(|&(c, m)| c == format.code as u32 && m == u64::from(format.modifier));
-        if ok {
-            let _ = notifier.successful::<State>();
+        let offered = |&(c, m): &(u32, u64)| c == format.code as u32 && m == u64::from(format.modifier);
+        // Most clients are disconnected by it, with an error that doesn't
+        // say why.
+        let refused = if limits::too_large(size.w, size.h, 0) {
+            "it's larger than any window needs"
+        } else if dmabuf.handles().any(|fd| limits::scarce(&fd)) {
+            "too many files are open"
+        } else if !self.dmabuf_formats.iter().any(offered) {
+            "its format wasn't offered"
         } else {
-            debug!("refusing dmabuf {:?} {:?}", format.code, format.modifier);
-            notifier.failed();
+            let _ = notifier.successful::<State>();
+            return;
+        };
+        let client = notifier.client();
+        let data = client.as_ref().and_then(|c| c.get_data::<ClientState>());
+        if data.is_some_and(|data| !data.refused.swap(true, Ordering::Relaxed)) {
+            warn!("refusing a dmabuf of {}x{}, {:?} {:?}: {refused}", size.w, size.h, format.code, format.modifier);
         }
+        notifier.failed();
     }
 }
 
@@ -3581,7 +3589,6 @@ delegate_output!(State);
 delegate_viewporter!(State);
 delegate_xdg_decoration!(State);
 delegate_kde_decoration!(State);
-delegate_xdg_dialog!(State);
 delegate_dmabuf!(State);
 delegate_fractional_scale!(State);
 delegate_cursor_shape!(State);

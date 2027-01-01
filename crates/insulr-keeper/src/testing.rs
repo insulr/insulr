@@ -22,6 +22,7 @@ use wayland_protocols::wp::primary_selection::zv1::client::{
     zwp_primary_selection_device_manager_v1, zwp_primary_selection_device_v1, zwp_primary_selection_offer_v1,
 };
 use wayland_protocols::xdg::activation::v1::client::{xdg_activation_token_v1, xdg_activation_v1};
+use wayland_protocols::xdg::dialog::v1::client::{xdg_dialog_v1, xdg_wm_dialog_v1};
 use wayland_protocols::xdg::foreign::zv2::client::{
     zxdg_exported_v2, zxdg_exporter_v2, zxdg_imported_v2, zxdg_importer_v2,
 };
@@ -251,6 +252,8 @@ delegate_noop!(Client: ignore zwp_primary_selection_offer_v1::ZwpPrimarySelectio
 delegate_noop!(Client: ignore zwp_idle_inhibit_manager_v1::ZwpIdleInhibitManagerV1);
 delegate_noop!(Client: ignore zwp_idle_inhibitor_v1::ZwpIdleInhibitorV1);
 delegate_noop!(Client: ignore wl_seat::WlSeat);
+delegate_noop!(Client: ignore xdg_wm_dialog_v1::XdgWmDialogV1);
+delegate_noop!(Client: ignore xdg_dialog_v1::XdgDialogV1);
 delegate_noop!(Client: ignore wl_shm::WlShm);
 delegate_noop!(Client: ignore wl_shm_pool::WlShmPool);
 delegate_noop!(Client: ignore wl_buffer::WlBuffer);
@@ -429,6 +432,12 @@ impl Rogue {
     pub fn set_parent_of(&self, handle: String, window: &wl_surface::WlSurface) {
         let importer: zxdg_importer_v2::ZxdgImporterV2 = self.globals.bind(&self.qh, 1..=1, ()).unwrap();
         importer.import_toplevel(handle, &self.qh, ()).set_parent_of(window);
+    }
+
+    /// Says that a window is a dialog.
+    pub fn dialog(&self, window: &xdg_toplevel::XdgToplevel) -> xdg_dialog_v1::XdgDialogV1 {
+        let manager: xdg_wm_dialog_v1::XdgWmDialogV1 = self.globals.bind(&self.qh, 1..=1, ()).unwrap();
+        manager.get_xdg_dialog(window, &self.qh, ())
     }
 
     pub fn surface(&self) -> wl_surface::WlSurface {
@@ -639,6 +648,15 @@ pub fn wait<T>(done: &mpsc::Receiver<T>, turned: &dyn Fn()) -> T {
         reactor::current().turn(Some(Duration::from_millis(5)));
         turned();
     }
+}
+
+/// Whether `done` is so within a while.
+pub fn soon(done: impl Fn() -> bool) -> bool {
+    let until = Instant::now() + Duration::from_secs(10);
+    while !done() && Instant::now() < until {
+        reactor::current().turn(Some(Duration::from_millis(5)));
+    }
+    done()
 }
 
 /// A program with a helper that doesn't end when it's asked to, and says

@@ -13,6 +13,7 @@
 mod apply;
 mod data_control;
 mod data_device;
+mod dialog;
 mod foreign;
 pub mod keeper;
 mod limits;

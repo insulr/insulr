@@ -290,7 +290,7 @@ fn start_keeper(viewer: OwnedFd, argv: &[String]) -> std::io::Result<()> {
     for var in ["DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET"] {
         cmd.env_remove(var);
     }
-    wrapped::undo(&mut cmd).own_session().passes(viewer);
+    wrapped::undo(&mut cmd).own_session().passes(viewer).lowers_file_limit();
     let words: Vec<OsString> = argv.iter().map(OsString::from).collect();
     insulr_keeper::scope::starting(&words, &mut cmd);
     let child = cmd.spawn().map_err(|e| std::io::Error::other(format!("{}: {e}", program.display())))?;

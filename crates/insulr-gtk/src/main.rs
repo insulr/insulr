@@ -126,6 +126,7 @@ fn main() -> glib::ExitCode {
         print!("{}", if json { debug_info::json(&lines, stdout) } else { debug_info::text(&lines) });
         return glib::ExitCode::SUCCESS;
     }
+    insulr_core::child::raise_file_limit(insulr_core::child::FILES);
     if let Err(e) = insulr_core::paths::close_own_dirs() {
         eprintln!("insulr: {e:#}");
     }

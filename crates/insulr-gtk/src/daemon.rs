@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 use gtk::gio;
 use insulr_core::api::{self, Client, Refused, Reply, Request, Status, WorkspaceStatus, code};
+use insulr_core::child::Starts;
 use insulr_core::signals::{self, Signal};
 use insulr_core::{terminals, wrapped};
 
@@ -337,7 +338,8 @@ pub fn start() -> std::io::Result<()> {
             return Ok(());
         }
         let mut command = Command::new(daemon_path());
-        *sidecar = Some(wrapped::undo(&mut command).arg("--sidecar").stdin(Stdio::piped()).spawn()?);
+        wrapped::undo(&mut command).arg("--sidecar").stdin(Stdio::piped()).lowers_file_limit();
+        *sidecar = Some(command.spawn()?);
         Ok(())
     })
 }

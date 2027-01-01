@@ -16,7 +16,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use insulr_core::child::Starts;
+use insulr_core::child::{self, Starts};
 use insulr_core::signals::{self, Signal};
 use insulr_core::wrapped;
 use smithay::reexports::wayland_server::backend::{ClientId, DisconnectReason};
@@ -431,20 +431,30 @@ impl Server {
         if ids.is_empty() {
             return;
         }
-        {
-            let mut display = self.display.borrow_mut();
-            let mut state = self.state.borrow_mut();
-            let handle = display.handle().backend_handle();
-            for id in ids {
-                handle.kill_client(id.clone(), DisconnectReason::ConnectionClosed);
-                // What it had is destroyed as it's next dispatched, which
-                // nothing it sends will bring about now.
-                let _ = display.backend().dispatch_single_client(&mut *state, id);
-            }
-            state.popups.cleanup();
-            state.menus_cleaned_up();
-        }
+        self.disconnect(ids);
         self.after();
+    }
+
+    /// Closes the connections of `ids`, and destroys what they had.
+    fn disconnect(&self, ids: Vec<ClientId>) {
+        let mut display = self.display.borrow_mut();
+        let mut state = self.state.borrow_mut();
+        let handle = display.handle().backend_handle();
+        for id in ids {
+            handle.kill_client(id.clone(), DisconnectReason::ConnectionClosed);
+            // What it had is destroyed as it's next dispatched, which
+            // nothing it sends will bring about now.
+            let _ = display.backend().dispatch_single_client(&mut *state, id);
+        }
+        state.popups.cleanup();
+        state.menus_cleaned_up();
+    }
+
+    /// The clients that are connected.
+    fn clients(&self) -> Vec<ClientId> {
+        let mut ids = Vec::new();
+        self.display.borrow().handle().backend_handle().with_all_clients(|id| ids.push(id));
+        ids
     }
 
     fn dispatch(self: &Rc<Self>) {
@@ -474,20 +484,7 @@ impl Server {
     fn disconnect_all(&self) {
         error!("{}: a panic answering a client; disconnecting them all", self.socket_name);
         self.adopted_ids.borrow_mut().clear();
-        let cleaned = std::panic::catch_unwind(AssertUnwindSafe(|| {
-            let mut display = self.display.borrow_mut();
-            let mut state = self.state.borrow_mut();
-            let handle = display.handle().backend_handle();
-            let mut ids = Vec::new();
-            handle.with_all_clients(|id| ids.push(id));
-            for id in ids {
-                handle.kill_client(id.clone(), DisconnectReason::ConnectionClosed);
-                // As in `hang_up`.
-                let _ = display.backend().dispatch_single_client(&mut *state, id);
-            }
-            state.popups.cleanup();
-            state.menus_cleaned_up();
-        }));
+        let cleaned = std::panic::catch_unwind(AssertUnwindSafe(|| self.disconnect(self.clients())));
         if cleaned.is_err() {
             error!("{}: a panic disconnecting its clients; stopping", self.socket_name);
             self.stopped.set(true);
@@ -609,14 +606,16 @@ impl Server {
         // compositor even from namespaces where the socket file isn't
         // visible, and says which view the program was started for;
         // WAYLAND_DISPLAY is still there for helper processes, and for a
-        // program that's to find the compositor by it.
-        let ours = match launch.by_name {
-            true => {
+        // program that's to find the compositor by it. So does one whose
+        // connection would have a number past its own limit on open files,
+        // which `select` takes none of.
+        let pair = (!launch.by_name).then(UnixStream::pair).transpose()?;
+        let ours = match pair.filter(|(_, theirs)| child::within_starting_limit(theirs)) {
+            None => {
                 cmd.env_remove("WAYLAND_SOCKET");
                 None
             }
-            false => {
-                let (ours, theirs) = UnixStream::pair()?;
+            Some((ours, theirs)) => {
                 let theirs = OwnedFd::from(theirs);
                 cmd.env("WAYLAND_SOCKET", theirs.as_raw_fd().to_string()).passes(theirs);
                 Some(ours)
@@ -637,7 +636,7 @@ impl Server {
         // In its own process group, so stopping it stops its helpers, and
         // gone with this process if that dies. A keeper reads the signals
         // it blocks from a descriptor.
-        cmd.process_group(0).ends_with_parent().takes_signals();
+        cmd.process_group(0).ends_with_parent().takes_signals().lowers_file_limit();
         // In its own scope before it runs anything.
         crate::scope::starting(&launch.argv, &mut cmd);
         let child = cmd.spawn()?;
@@ -733,19 +732,33 @@ impl Server {
 impl Drop for Server {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.socket_path);
+        // A surface is among its own children until its client is
+        // disconnected, and keeps its buffers' files open.
+        let cleaned =
+            !self.stopped() && std::panic::catch_unwind(AssertUnwindSafe(|| self.disconnect(self.clients()))).is_ok();
         // The keyboard and a menu's hold on it keep each other, and with
         // them all it knows of its keys.
-        if !self.stopped() {
+        if cleaned {
             let state = self.state.get_mut();
             let keyboard = state.keyboard.clone();
             keyboard.unset_grab(state);
+            // smithay 0.7 has a seat keep each device for the primary selection
+            // that a client leaves behind, and the device its seat. Neither
+            // goes, so they're left without the rest: the keyboard alone has
+            // a file open, its keymap's.
+            state.seat.remove_keyboard();
+            state.seat.remove_pointer();
+            state.seat.remove_touch();
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::os::fd::AsFd;
+
     use super::*;
+    use crate::testing::{self, Ended, rogue};
 
     // The last hold on a compositor can go while it handles what its
     // server queued, and its dispose shuts the server down.
@@ -769,26 +782,109 @@ mod tests {
         assert_eq!(calls.get(), 1);
     }
 
+    /// How many files in memory of this name the process has open.
+    fn open(name: &str) -> usize {
+        let files = std::fs::read_dir("/proc/self/fd").unwrap().flatten();
+        let named = files.filter_map(|file| std::fs::read_link(file.path()).ok());
+        named.filter(|file| file.to_string_lossy().contains(name)).count()
+    }
+
+    // A browser asks for the primary selection's device, and is gone without
+    // having destroyed it. No other test here gives a server a keymap, which
+    // is what's in a file of this name.
+    #[test]
+    fn a_keymap_goes_with_its_server() {
+        let keymaps = || open("smithay-keymap-file");
+        let keymap = r#"xkb_keymap {
+            xkb_keycodes { include "evdev+aliases(qwerty)" };
+            xkb_types { include "complete" };
+            xkb_compat { include "complete" };
+            xkb_symbols { include "pc+us+inet(evdev)" };
+        };"#;
+        let server = Server::new(Options { keymap: Some(keymap.into()), ..Options::default() }).unwrap();
+        assert_eq!(keymaps(), 1);
+        assert_eq!(rogue(&server, |r| r.hear_of_selections()), Ended::Not);
+        server.shutdown();
+        drop(server);
+        assert_eq!(keymaps(), 0);
+    }
+
+    #[test]
+    fn buffers_go_with_a_server_that_has_clients() {
+        let server = Server::new(Options::default()).unwrap();
+        let (ours, theirs) = UnixStream::pair().unwrap();
+        server.insert_client(theirs, None);
+        let ((tell, drawn), (go, wait)) = (std::sync::mpsc::channel(), std::sync::mpsc::channel::<()>());
+        let client = testing::start(ours, move |r| {
+            let file = rustix::fs::memfd_create("drawn-and-left", rustix::fs::MemfdFlags::CLOEXEC).unwrap();
+            rustix::fs::ftruncate(&file, 64).unwrap();
+            let pool = r.shm.create_pool(file.as_fd(), 64, &r.qh, ());
+            drop(file);
+            let surface = r.surface();
+            surface.attach(Some(&r.buffer(&pool, (4, 4), 16)), 0, 0);
+            surface.commit();
+            r.roundtrip();
+            tell.send(()).unwrap();
+            let _ = wait.recv();
+        });
+        testing::wait(&drawn, &|| ());
+        // The server's alone.
+        assert_eq!(open("drawn-and-left"), 1);
+        server.shutdown();
+        drop(server);
+        // smithay closes it in a thread of its own.
+        assert!(testing::soon(|| open("drawn-and-left") == 0));
+        drop(go);
+        testing::ended(client);
+    }
+
     // A keeper blocks the signals that end it, to read them, and what it
     // starts is still ended by them.
     #[test]
     fn a_program_takes_the_signals_its_starter_blocks() {
         let server = Server::new(Options::default()).unwrap();
-        let said = std::env::temp_dir().join(format!("insulr-signals-test-{}", std::process::id()));
         signals::block(&[Signal::TERM]);
-        let argv = ["sh", "-c", "grep SigBlk /proc/self/status > \"$0.new\" && mv \"$0.new\" \"$0\""];
-        let argv = argv.iter().map(Into::into).chain([said.clone().into_os_string()]).collect();
+        let blocked = says(&server, "signals", "grep SigBlk /proc/self/status");
+        assert_eq!(blocked.split_whitespace().last(), Some("0000000000000000"));
+    }
+
+    // In a process of its own, as how many files there can be is for all
+    // of one.
+    #[test]
+    fn a_program_gets_no_connection_past_its_file_limit() {
+        use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
+        if std::env::var_os("INSULR_TEST_FILES").is_none() {
+            let mut own = std::process::Command::new(std::env::current_exe().unwrap());
+            own.args(["server::tests::a_program_gets_no_connection_past_its_file_limit", "--exact"]);
+            assert!(own.env("INSULR_TEST_FILES", "1").status().unwrap().success());
+            return;
+        }
+        let was = getrlimit(Resource::Nofile);
+        setrlimit(Resource::Nofile, Rlimit { current: Some(100), ..was }).unwrap();
+        child::raise_file_limit(400);
+        let server = Server::new(Options::default()).unwrap();
+        let limit = "echo $(ulimit -Sn) ${WAYLAND_SOCKET:+connected}";
+        assert_eq!(says(&server, "files", limit), "100 connected\n");
+        let file = std::fs::File::open("/dev/null").unwrap();
+        let _many: Vec<_> = (0..100).map(|_| file.try_clone().unwrap()).collect();
+        assert_eq!(says(&server, "files", limit), "100\n");
+    }
+
+    /// What a program `server` starts to run the shell's `script` writes.
+    fn says(server: &Rc<Server>, test: &str, script: &str) -> String {
+        let said = std::env::temp_dir().join(format!("insulr-{test}-test-{}", std::process::id()));
+        let script = format!("({script}) > \"$0.new\" && mv \"$0.new\" \"$0\"");
+        let argv = ["sh", "-c", &script].map(Into::into).into_iter().chain([said.clone().into_os_string()]).collect();
         server.spawn(1, Launch { argv, ..Launch::default() }).unwrap();
         let until = std::time::Instant::now() + Duration::from_secs(10);
-        let blocked = loop {
-            match std::fs::read_to_string(&said) {
-                Ok(blocked) => break blocked,
-                Err(_) => assert!(std::time::Instant::now() < until, "it said nothing"),
+        loop {
+            if let Ok(written) = std::fs::read_to_string(&said) {
+                std::fs::remove_file(&said).unwrap();
+                return written;
             }
+            assert!(std::time::Instant::now() < until, "it said nothing");
             std::thread::sleep(Duration::from_millis(10));
-        };
-        assert_eq!(blocked.split_whitespace().last(), Some("0000000000000000"));
-        std::fs::remove_file(&said).unwrap();
+        }
     }
 
     // A client that went leaves nothing open.
@@ -817,8 +913,9 @@ mod tests {
         assert_eq!(Arc::strong_count(&never), 2);
         drop(leave);
         crate::testing::ended(program);
-        reactor::current().turn(Some(Duration::ZERO));
-        assert_eq!(Arc::strong_count(&never), 1);
+        // A program another test starts has a copy of the connection until
+        // it runs.
+        assert!(testing::soon(|| Arc::strong_count(&never) == 1));
         server.shutdown();
     }
 

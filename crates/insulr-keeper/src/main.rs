@@ -13,6 +13,7 @@ fn main() -> ExitCode {
         )
         .with_writer(std::io::stderr)
         .init();
+    insulr_core::child::raise_file_limit(insulr_core::child::FILES);
     let args: Vec<String> = std::env::args().skip(1).collect();
     let fd = match args.as_slice() {
         [flag, fd] if flag == "--viewer-fd" => fd.parse::<i32>().ok().filter(|fd| *fd > 2),

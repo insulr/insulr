@@ -35,7 +35,7 @@ use insulr_core::terminals::{self, Info, Open, Size};
 use insulr_core::{Workspace, events, keys, paths, units, whole};
 use rustix::fs::{Mode, OFlags};
 use rustix::io::ioctl_fionbio;
-use rustix::process::{Pid, PidfdFlags, Resource, Rlimit, getrlimit, pidfd_open, setrlimit};
+use rustix::process::{Pid, PidfdFlags, pidfd_open};
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{
     InputModes, LocalModes, OptionalActions, Winsize, tcgetattr, tcgetpgrp, tcgetsid, tcgetwinsize, tcsetattr,
@@ -140,22 +140,6 @@ const ASKER_GONE: &str = "what asked for it has gone";
 /// How many terminals that are gone are kept in mind, with what became of
 /// them.
 const GONE_KEPT: usize = 64;
-
-/// The limit on open files insulrd started with, which the programs it
-/// starts get back: a program using `select` breaks on more.
-static STARTING_FILES: OnceLock<Rlimit> = OnceLock::new();
-
-/// Raises the limit on open files as far as it goes, since every terminal
-/// and connection holds some.
-pub fn raise_file_limit() {
-    let limit = getrlimit(Resource::Nofile);
-    if limit.current == limit.maximum {
-        return;
-    }
-    if setrlimit(Resource::Nofile, Rlimit { current: limit.maximum, ..limit }).is_ok() {
-        let _ = STARTING_FILES.set(limit);
-    }
-}
 
 /// Which of its terminals insulrd is asked from, as the token beside the
 /// request says.
@@ -892,9 +876,7 @@ impl Terminals {
             }
             None => None,
         };
-        if let Some(limit) = STARTING_FILES.get() {
-            process.limits_files(*limit);
-        }
+        process.lowers_file_limit();
         let gone = || asker.as_ref().is_some_and(|asker| asker.has_gone());
         if gone() {
             bail!(ASKER_GONE);

@@ -44,9 +44,9 @@ jobs:
       # cargo-fuzz builds for the triple it was built for, and the release
       # cargo-binstall fetches is a musl one, which nightly has no std for.
       TRIPLE: x86_64-unknown-linux-gnu
-      # smithay 0.7.0 keeps what a program had that leaves without
-      # destroying its xdg_dialog, or its primary selection device with a
-      # keymap of 182 KB, which would be all that's found.
+      # smithay 0.7.0 keeps the primary selection device of a program that
+      # leaves without destroying it, and the seat it's for, which would be
+      # all that's found.
       ASAN_OPTIONS: ${{ matrix.target == 'wayland' && 'detect_leaks=0' || '' }}
     strategy:
       fail-fast: false

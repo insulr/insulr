@@ -9,16 +9,17 @@
 
 use std::io::{self, Read};
 use std::net::Shutdown;
-use std::os::fd::{AsFd, OwnedFd};
+use std::os::fd::{AsFd, AsRawFd, OwnedFd};
 use std::os::unix::net::UnixStream;
 use std::os::unix::process::CommandExt;
 use std::process::Command;
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::io::{Errno, FdFlags, fcntl_getfd, fcntl_setfd, retry_on_intr};
 use rustix::net::{RecvFlags, SendFlags, recv, send};
-use rustix::process::{Resource, Rlimit, Signal, getpid, ioctl_tiocsctty, setrlimit, setsid};
+use rustix::process::{Resource, Rlimit, Signal, getpid, getrlimit, ioctl_tiocsctty, setrlimit, setsid};
 
 use crate::signals;
 
@@ -31,6 +32,44 @@ pub fn end_with_parent() {
 /// starts can be ended with it.
 pub fn lead_group() {
     let _ = rustix::process::setpgid(None, None);
+}
+
+/// How many files the app and a keeper can have open. Each window of a
+/// program in a pane takes 10 to 40, and most systems start a process with
+/// room for 1024.
+pub const FILES: u64 = 16_384;
+
+/// The limit on open files this process started with, once it has raised
+/// its own.
+static STARTING_FILES: OnceLock<Rlimit> = OnceLock::new();
+
+/// Raises this process's limit on open files to `most`, or as near as it
+/// may. The programs it starts for the user get the old one back (see
+/// `lower_file_limit`): one using `select` breaks on more.
+pub fn raise_file_limit(most: u64) {
+    let limit = getrlimit(Resource::Nofile);
+    let most = limit.maximum.map_or(most, |maximum| maximum.min(most));
+    if limit.current.is_none_or(|current| current >= most) {
+        return;
+    }
+    if setrlimit(Resource::Nofile, Rlimit { current: Some(most), ..limit }).is_ok() {
+        let _ = STARTING_FILES.set(limit);
+    }
+}
+
+/// Gives this process, just forked, the limit on open files its starter
+/// had before it raised it.
+pub fn lower_file_limit() {
+    if let Some(limit) = STARTING_FILES.get() {
+        let _ = setrlimit(Resource::Nofile, *limit);
+    }
+}
+
+/// Whether `fd` has a number that a program can have a file open by once
+/// it's started with the limit this process had before it raised it.
+pub fn within_starting_limit(fd: &impl AsRawFd) -> bool {
+    let limit = STARTING_FILES.get().and_then(|limit| limit.current);
+    limit.is_none_or(|limit| u64::try_from(fd.as_raw_fd()).is_ok_and(|fd| fd < limit))
 }
 
 /// How a program is started.
@@ -53,8 +92,8 @@ pub trait Starts {
     /// the command.
     fn passes(&mut self, fd: OwnedFd) -> &mut Self;
 
-    /// With `limit` on how many files it can have open.
-    fn limits_files(&mut self, limit: Rlimit) -> &mut Self;
+    /// With the limit on open files its starter had before it raised it.
+    fn lowers_file_limit(&mut self) -> &mut Self;
 
     /// Writing no file to more than `most` bytes, nor what it starts:
     /// writing more fails.
@@ -127,11 +166,11 @@ impl Starts for Command {
         }
     }
 
-    fn limits_files(&mut self, limit: Rlimit) -> &mut Command {
-        // SAFETY: one system call.
+    fn lowers_file_limit(&mut self) -> &mut Command {
+        // SAFETY: one system call, and no lock to read what's set once.
         unsafe {
-            self.pre_exec(move || {
-                let _ = setrlimit(Resource::Nofile, limit);
+            self.pre_exec(|| {
+                lower_file_limit();
                 Ok(())
             })
         }
@@ -310,8 +349,6 @@ pub(crate) mod tests {
     use std::process::Stdio;
     use std::time::Instant;
 
-    use std::os::fd::AsRawFd;
-
     use super::*;
 
     /// Writes `script` to `path`, for a test to run. Another process does,
@@ -339,10 +376,6 @@ pub(crate) mod tests {
         assert_eq!(says(session, |command| command), "ours");
         assert_eq!(says(session, |command| command.own_session()), "own");
 
-        let limit = rustix::process::getrlimit(Resource::Nofile);
-        let fewer = Rlimit { current: Some(64), ..limit };
-        assert_eq!(says("ulimit -Sn", |command| command.limits_files(fewer)), "64");
-
         // More than it may write fails, and doesn't end it.
         let file = std::env::temp_dir().join(format!("insulr-written-{}", std::process::id()));
         let writes =
@@ -360,6 +393,28 @@ pub(crate) mod tests {
         })
         .join()
         .unwrap();
+    }
+
+    // The other tests here have far fewer files open than any of these.
+    #[test]
+    fn a_program_gets_the_file_limit_its_starter_had() {
+        let ours = getrlimit(Resource::Nofile);
+        let limit = || getrlimit(Resource::Nofile).current;
+        let started = Rlimit { current: Some(500), ..ours };
+        setrlimit(Resource::Nofile, started).unwrap();
+        raise_file_limit(400);
+        assert_eq!(limit(), Some(500));
+        raise_file_limit(600);
+        assert_eq!(limit(), Some(600));
+        assert_eq!(says("ulimit -Sn", |command| command), "600");
+        assert_eq!(says("ulimit -Sn", |command| command.lowers_file_limit()), "500");
+        let file = std::fs::File::open("/dev/null").unwrap();
+        assert!(within_starting_limit(&file));
+        assert!(!within_starting_limit(&rustix::io::fcntl_dupfd_cloexec(&file, 500).unwrap()));
+        raise_file_limit(u64::MAX);
+        assert_eq!(limit(), ours.maximum);
+        assert_eq!(says("ulimit -Sn", |command| command.lowers_file_limit()), "500");
+        setrlimit(Resource::Nofile, ours).unwrap();
     }
 
     /// Longer than any machine takes to start a program and tell it
