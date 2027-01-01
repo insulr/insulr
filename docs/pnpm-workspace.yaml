@@ -1,3 +1,8 @@
 allowBuilds:
   esbuild: true
   workerd: true
+# miniflare, which wrangler brings in, asks for a ws with known
+# vulnerabilities (GitHub's advisories for ws before 8.23.4). This does
+# nothing once it asks for a later one.
+overrides:
+  ws@<8.23.4: ^8.23.4
