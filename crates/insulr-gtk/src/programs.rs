@@ -477,7 +477,10 @@ impl Picker {
         });
         picker.set_far(None);
         picker.connect();
-        WAITING.with(|waiting| waiting.borrow_mut().push(Rc::downgrade(&picker)));
+        WAITING.with_borrow_mut(|waiting| {
+            waiting.retain(|picker| picker.strong_count() > 0);
+            waiting.push(Rc::downgrade(&picker));
+        });
         picker
     }
 

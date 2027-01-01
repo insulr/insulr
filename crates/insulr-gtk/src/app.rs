@@ -1388,7 +1388,10 @@ fn made(env: &Env, kind: Kind, command: Option<&str>, dir: Option<String>, view:
     if let Some(command) = command {
         picker.entry.set_text(command);
     }
-    LAUNCHERS.with(|l| l.borrow_mut().push(Rc::downgrade(&picker)));
+    LAUNCHERS.with_borrow_mut(|l| {
+        l.retain(|picker| picker.strong_count() > 0);
+        l.push(Rc::downgrade(&picker));
+    });
     let profile = adw::ToggleGroup::builder().build();
     let kept_for = env.status.borrow().profile_name(&env.profile).to_string();
     for (mode, tooltip) in [

@@ -9,7 +9,7 @@ use std::rc::{Rc, Weak};
 use std::time::{Duration, Instant};
 
 use adw::prelude::*;
-use gtk::glib;
+use gtk::{gio, glib};
 use insulr_core::connections::{self, Connection, File};
 
 use crate::browser_profiles::Sessions;
@@ -42,12 +42,9 @@ fn all_of(widget: &gtk::Widget) -> Vec<(String, glib::WeakRef<glib::Object>)> {
 /// The sections of the menus the buttons in `widget` have been given, which
 /// GTK 4.24 never lets go of, each with its button's tooltip. A menu that's
 /// only given as it opens isn't among them. A split button has no way to do
-/// that, so its menu is left out.
+/// that, so what it's for empties its sections.
 fn sections_of(widget: &gtk::Widget) -> Vec<(String, glib::WeakRef<glib::Object>)> {
     let mut all = Vec::new();
-    if widget.is::<adw::SplitButton>() {
-        return all;
-    }
     if let Some((button, menu)) = widget.downcast_ref::<gtk::MenuButton>().and_then(|b| Some((b, b.menu_model()?))) {
         let what = format!("a section of the menu of {}", button.tooltip_text().unwrap_or_default());
         let sections = (0..menu.n_items()).filter_map(|i| menu.item_link(i, "section"));
@@ -56,6 +53,12 @@ fn sections_of(widget: &gtk::Widget) -> Vec<(String, glib::WeakRef<glib::Object>
     let children = std::iter::successors(widget.first_child(), |child| child.next_sibling());
     all.extend(children.flat_map(|child| sections_of(&child)));
     all
+}
+
+/// Whether `part` of what has closed is still there, and isn't an empty
+/// section (see `sections_of`).
+fn is_left(part: &glib::WeakRef<glib::Object>) -> bool {
+    part.upgrade().is_some_and(|part| part.downcast_ref::<gio::MenuModel>().is_none_or(|menu| menu.n_items() > 0))
 }
 
 /// What of the pane, or the page of a dialog, that `new` makes is still
@@ -67,8 +70,8 @@ fn left_of(new: impl FnOnce() -> gtk::Widget) -> Vec<String> {
     assert!(all.len() > 20, "it has something in it");
     all.extend(sections_of(&made));
     drop(made);
-    run_until(Duration::ZERO, Duration::from_secs(5), || all.iter().all(|(_, part)| part.upgrade().is_none()));
-    all.into_iter().filter(|(_, part)| part.upgrade().is_some()).map(|(what, _)| what).collect()
+    run_until(Duration::ZERO, Duration::from_secs(5), || !all.iter().any(|(_, part)| is_left(part)));
+    all.into_iter().filter(|(_, part)| is_left(part)).map(|(what, _)| what).collect()
 }
 
 /// Set for the process that opens and closes them.

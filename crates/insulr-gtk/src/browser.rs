@@ -69,7 +69,9 @@ struct Pane {
     /// Steps through where the tabs show.
     tabs_button: gtk::Button,
     shown_tabs: Cell<BrowserTabs>,
-    /// The new-tab dropdown's tab-in-another-profile section.
+    /// The new-tab dropdown's sections: the kinds of tab, and a tab in
+    /// another profile.
+    related_menu: gio::Menu,
     profiles_menu: gio::Menu,
     /// Checked while the current tab's web inspector is open.
     inspect: gio::SimpleAction,
@@ -99,8 +101,9 @@ const TAB_LIST_WIDTH: i32 = 180;
 const MIN_TAB_LIST_WIDTH: i32 = 120;
 
 /// The new-tab dropdown, shared by the tab bar's and the tab list's
-/// buttons, and its profiles section, filled as it opens.
-fn new_tab_menu() -> (gio::Menu, gio::Menu) {
+/// buttons, and its two sections, of which the profiles are filled in as
+/// it opens.
+fn new_tab_menu() -> (gio::Menu, gio::Menu, gio::Menu) {
     let related = gio::Menu::new();
     for (label, action, id) in [
         // Translators: A child tab is indented under this one in the list of
@@ -122,7 +125,7 @@ fn new_tab_menu() -> (gio::Menu, gio::Menu) {
     let menu = gio::Menu::new();
     menu.append_section(None, &related);
     menu.append_section(None, &profiles);
-    (menu, profiles)
+    (menu, related, profiles)
 }
 
 /// A page that's fullscreen.
@@ -146,6 +149,9 @@ impl Drop for Pane {
     /// A pane closed with its tabs still open lets go of their containers,
     /// and of the window a page filled the screen with.
     fn drop(&mut self) {
+        // GTK 4.24 never lets go of the sections of a menu it has shown.
+        self.related_menu.remove_all();
+        self.profiles_menu.remove_all();
         if let Some(Fullscreen { screen: Some((window, _)), .. }) = self.fullscreen.take() {
             window.destroy();
         }
@@ -230,7 +236,7 @@ fn build(env: &Env) -> (gtk::Widget, Rc<Pane>) {
     let tabs = adw::TabView::builder().hexpand(true).vexpand(true).build();
     tabs.remove_shortcuts(adw::TabViewShortcuts::all());
     // New tab, with the other kinds of tab in its dropdown.
-    let (new_tab_menu, profiles_menu) = new_tab_menu();
+    let (new_tab_menu, related_menu, profiles_menu) = new_tab_menu();
     let new_tab_tip = shortcuts::hinted(gettext("New tab"), "browser-new-tab");
     let new_tab = adw::SplitButton::builder()
         .icon_name(crate::window::NEW_TAB_ICON)
@@ -332,6 +338,7 @@ fn build(env: &Env) -> (gtk::Widget, Rc<Pane>) {
         profile_button,
         tabs_button,
         shown_tabs: Cell::default(),
+        related_menu,
         profiles_menu,
         inspect: gio::SimpleAction::new_stateful("inspect", None, &false.to_variant()),
         agents: gio::SimpleAction::new_stateful("agents", None, &false.to_variant()),
