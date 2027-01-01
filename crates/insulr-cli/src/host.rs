@@ -459,8 +459,9 @@ pub fn install(host: &Host) -> Result<()> {
     println!("{} runs there", versions.next().unwrap_or("insulr"));
     let running = versions.next().and_then(|line| line.strip_prefix("insulrd ")).map(str::trim);
     if let Some(running) = running.filter(|running| *running != env!("CARGO_PKG_VERSION")) {
+        let next = if newer(running) { "older" } else { "new" };
         println!(
-            "insulrd {running} still runs there, and keeps its terminals. The new one takes over when it next starts."
+            "insulrd {running} still runs there, and keeps its terminals. The {next} one takes over when it next starts."
         );
     }
 
@@ -516,6 +517,18 @@ pub fn install(host: &Host) -> Result<()> {
     Ok(())
 }
 
+/// Whether `version` is newer than this insulr's.
+fn newer(version: &str) -> bool {
+    insulr_core::api::compare_versions(version, env!("CARGO_PKG_VERSION")).is_gt()
+}
+
+/// The version in what `insulr --version` said, when it's newer than this
+/// insulr's.
+fn newer_in(said: &str) -> Option<&str> {
+    let version = said.lines().find_map(|line| line.strip_prefix("insulr "))?.split_whitespace().next()?;
+    newer(version).then_some(version)
+}
+
 /// Copies `found`'s programs to `~/.local/bin` on `host` and tries them
 /// there, before they take the place of what's there, so that a machine
 /// they don't run on keeps the ones it has. `Ok` with what `insulr
@@ -542,12 +555,17 @@ fn send(host: &Host, found: &programs::Found) -> Result<std::result::Result<Stri
         let _ = there(host, "rm -f \"$HOME/.local/bin/insulr.new\" \"$HOME/.local/bin/insulrd.new\"");
         return Ok(Err(what_stops_them(&said)));
     }
+    // Nothing there, or one that doesn't run, has no version to lose.
+    let (_, had) = there(host, "\"$HOME/.local/bin/insulr\" --version 2>/dev/null")?;
     let (moved, why) = there(
         host,
         "mv \"$HOME/.local/bin/insulr.new\" \"$HOME/.local/bin/insulr\" && mv \"$HOME/.local/bin/insulrd.new\" \"$HOME/.local/bin/insulrd\"",
     )?;
     if !moved {
         bail!("couldn't put the programs in place on {name}: {why}");
+    }
+    if let Some(had) = newer_in(&had) {
+        println!("insulr {had} was there, which is newer: {} has taken its place", env!("CARGO_PKG_VERSION"));
     }
     Ok(Ok(said))
 }
@@ -561,6 +579,19 @@ mod tests {
     fn moved(line: &str) -> String {
         let args = line.split(' ').map(std::ffi::OsString::from).collect();
         after_the_command(args).into_iter().map(|arg| arg.into_string().unwrap()).collect::<Vec<_>>().join(" ")
+    }
+
+    #[test]
+    fn a_newer_insulr_there_is_told_from_an_older_one() {
+        let ours = env!("CARGO_PKG_VERSION");
+        assert_eq!(newer_in("insulr 999.0.0\ninsulrd 0.0.1"), Some("999.0.0"));
+        assert_eq!(newer_in("insulr 999.0.0 (development build)"), Some("999.0.0"));
+        assert_eq!(newer_in(&format!("insulr {ours}\ninsulrd 999.0.0")), None);
+        assert_eq!(newer_in(&format!("insulr {ours} (development build)")), None);
+        assert_eq!(newer_in("insulr 0.0.1"), None);
+        // none there, or one for another processor
+        assert_eq!(newer_in(""), None);
+        assert_eq!(newer_in("sh: 1: /home/me/.local/bin/insulr: Exec format error"), None);
     }
 
     #[test]

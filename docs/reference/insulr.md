@@ -1151,6 +1151,8 @@ Puts `insulr` and `insulrd` in `~/.local/bin` on the machine, without root. It s
 2. static ones built on this computer with [`make hosts`](/guide/install#for-other-machines)
 3. a release's static ones, for x86_64 and aarch64, when this `insulr` is from a release. They're downloaded from insulr.dev, checked against the release's signature, and kept in `~/.cache/insulr/hosts/`
 
+It replaces the ones already there, and says so when they were a newer version.
+
 Where the machine runs systemd user services with a session bus, it installs insulrd's service there and turns lingering on, so that terminals outlive your last login. It says when that needs root. Without a session bus, insulrd runs while it's needed. To have the service, install the bus, such as `dbus-user-session` on Debian and Ubuntu, and run the command again.
 
 ## `insulr daemon`
