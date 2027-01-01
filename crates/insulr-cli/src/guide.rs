@@ -3,7 +3,7 @@
 //! them. It writes into other programs' directories in your home, so only
 //! when asked, and it replaces only files it wrote itself.
 
-use std::io::{BufRead, IsTerminal, Write};
+use std::io::{BufRead, IsTerminal};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
@@ -33,7 +33,6 @@ pub fn run(install: bool, skill: bool, yes: bool) -> Result<()> {
             println!("  {}", file.display());
         }
         print!("Write it? [y/N] ");
-        std::io::stdout().flush()?;
         let mut answer = String::new();
         std::io::stdin().lock().read_line(&mut answer)?;
         if !matches!(answer.trim(), "y" | "Y" | "yes") {

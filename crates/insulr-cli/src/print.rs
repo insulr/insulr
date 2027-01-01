@@ -28,7 +28,16 @@ macro_rules! eprintln {
 pub fn out(text: &str) {
     let mut out = std::io::stdout().lock();
     let text = if out.is_terminal() { harmless(text) } else { text.into() };
-    out.write_all(text.as_bytes()).expect("writing to standard output");
+    if let Err(e) = out.write_all(text.as_bytes()).and_then(|()| out.flush()) {
+        unwritten(&e);
+    }
+}
+
+/// Ends `insulr` when what it prints can't be written, as on a full disk:
+/// what it was asked for may have been done by then, so it says only that.
+pub fn unwritten(e: &std::io::Error) -> ! {
+    eprintln!("insulr: couldn't write its output: {e}");
+    std::process::exit(1)
 }
 
 pub fn err(text: &str) {

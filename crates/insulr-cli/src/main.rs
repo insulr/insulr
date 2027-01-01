@@ -64,7 +64,19 @@ fn main() -> ExitCode {
         eprintln!("insulr: {mistake}");
         return ExitCode::from(2);
     }
-    let cli = Cli::parse_from(args);
+    let cli = match Cli::try_parse_from(args) {
+        Ok(cli) => cli,
+        // The help, or a mistake. clap's own `exit` passes over help that
+        // couldn't be written.
+        Err(said) => {
+            if let Err(e) = said.print()
+                && !said.use_stderr()
+            {
+                print::unwritten(&e);
+            }
+            return ExitCode::from(said.exit_code() as u8);
+        }
+    };
     match run(cli) {
         Ok(code) => code,
         Err(e) => {
@@ -311,7 +323,9 @@ fn help(words: &[String]) -> Result<()> {
         let name = found.get_name().to_string();
         found = found.find_subcommand_mut(word).with_context(|| format!("{name} has no command {word}"))?;
     }
-    found.print_help()?;
+    if let Err(e) = found.print_help() {
+        print::unwritten(&e);
+    }
     Ok(())
 }
 

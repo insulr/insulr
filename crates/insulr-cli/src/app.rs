@@ -6,7 +6,7 @@
 //! where there's a desktop to show it on, and `insulr` alone opens it there
 //! as the desktop's launcher would.
 
-use std::io::{IsTerminal, Write as _};
+use std::io::IsTerminal;
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, ExitCode, Stdio};
@@ -158,10 +158,7 @@ pub fn desktop() -> bool {
 fn print(said: &Said) {
     match said.err {
         true => eprint!("{}", said.text),
-        false => {
-            print!("{}", said.text);
-            let _ = std::io::stdout().flush();
-        }
+        false => print!("{}", said.text),
     }
 }
 
